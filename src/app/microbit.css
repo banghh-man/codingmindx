@@ -227,6 +227,7 @@
 .lab-work {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 382px);
+  grid-template-rows: clamp(560px, 70dvh, 850px);
   overflow: hidden;
   scroll-margin-top: 12px;
 }
@@ -358,11 +359,20 @@ body:has(.lab-stage.wide) {
   gap: 6px;
 }
 .lab-instruction {
+  min-height: 0;
   border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   padding: clamp(20px, 2vw, 36px);
   min-width: 0;
+}
+.lab-step-content {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+.lab-instruction > :not(.lab-step-content) {
+  flex-shrink: 0;
 }
 .lab-timeline {
   display: flex;
@@ -561,6 +571,9 @@ body:has(.lab-stage.wide) {
 .lab-program li {
   margin-bottom: 11px;
 }
+.lab-scratch :is(li, p) {
+  line-height: 1.65;
+}
 .lab-program pre {
   background: #182033;
   color: white;
@@ -701,7 +714,7 @@ body:has(.lab-stage.wide) {
     gap: 6px;
     flex-wrap: nowrap;
   }
-  .lab-title .lab-actions button:not(.lab-cadasio) {
+  .lab-title .lab-actions button {
     font-size: 0;
     gap: 0;
     padding: 9px;
@@ -715,9 +728,11 @@ body:has(.lab-stage.wide) {
   .lab-program {
     grid-template-columns: minmax(0, 1fr);
   }
+  .lab-work {
+    grid-template-rows: clamp(440px, 58svh, 570px) 400px;
+  }
   .lab-stage:not(.wide) {
     min-height: 0;
-    height: clamp(310px, 48svh, 480px);
   }
   .lab-stage.wide {
     height: 100dvh;

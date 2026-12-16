@@ -47,81 +47,29 @@ const Viewer = dynamic(() => import("./viewer"), {
 });
 const icons = [CircuitBoard, TrafficCone, CloudRain, Radio, Ruler];
 const cadasioUrl =
-  "https://instructions.online/?id=26970-ket%20noi%20microbit%20iobit";
-const assemblySteps = [
-  [
-    "Nhận biết hai bo",
-    "Rút USB và tháo hộp pin. Trong hình, micro:bit màu hồng có nút A, B. IObit màu xanh xám có khe dài.",
-  ],
-  [
-    "Căn cạnh tiếp xúc",
-    "Đặt mặt có nút A, B hướng lên. Giữ hai bo song song. Đưa cạnh có 5 lỗ tròn đến sát khe dài.",
-  ],
-  [
-    "Trượt bo vào khe",
-    "Nhờ thầy cô kiểm tra chiều cắm. Đẩy nhẹ, đều hai bên. Nếu thấy kẹt, em dừng lại.",
-  ],
-  [
-    "Tìm cổng USB",
-    "Chỉ vào cổng nhỏ trên đỉnh micro:bit. Để trống cổng cạnh nút xanh trên IObit.",
-  ],
-  [
-    "Nối với máy tính",
-    "Khi thầy cô đồng ý, cắm đầu nhỏ vào micro:bit, đầu lớn vào máy tính. Tìm ổ MICROBIT.",
-  ],
-];
-
-function AssemblyDialog() {
+  "https://instructions.online/?id=26970-01%20%20microbit%20%20cad%20chi%20tit";
+function AssemblyStage() {
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button className="lab-cadasio" title="Xem 5 bước lắp ráp trên Cadasio">
-          <Box /> Xem Cadasio
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="p-4 md:w-[96vw] md:max-w-[1440px] md:p-6">
-        <DialogTitle className="pr-10 text-xl font-bold md:text-2xl">
-          Lắp micro:bit vào IObit
-        </DialogTitle>
-        <DialogDescription className="mt-1 mb-4 text-base">
-          Bấm ▶ để bắt đầu. Kéo để xoay mô hình. Dùng hai mũi tên để đổi bước.
-        </DialogDescription>
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_310px]">
-          <div>
-            <iframe
-              title="Cadasio · 5 bước lắp micro:bit và nối máy tính"
-              src={cadasioUrl}
-              allowFullScreen
-              referrerPolicy="no-referrer"
-              className="h-[48dvh] min-h-72 w-full rounded-lg border bg-muted lg:h-[62dvh]"
-            />
-            <a
-              className="mt-3 inline-flex items-center gap-2 font-semibold text-primary hover:underline"
-              href={cadasioUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Mở Cadasio ở thẻ mới <ExternalLink size={17} />
-            </a>
-          </div>
-          <ol className="space-y-3 lg:max-h-[69dvh] lg:overflow-y-auto lg:pr-2">
-            {assemblySteps.map(([title, text], i) => (
-              <li key={title} className="flex gap-3">
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary font-bold text-primary-foreground">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="font-bold leading-7">{title}</h3>
-                  <p className="text-base leading-snug">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <section className="lab-stage" aria-label="Lắp ráp với Cadasio">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <strong className="flex items-center gap-2"><Box size={19} /> 5 bước lắp ráp</strong>
+        <a href={cadasioUrl} target="_blank" rel="noreferrer"
+          className="inline-flex items-center gap-2 font-semibold text-primary hover:underline">
+          Mở ở thẻ mới <ExternalLink size={16} />
+        </a>
+      </div>
+      <iframe
+        title="Cadasio · Lắp micro:bit vào IObit và nối máy tính"
+        src={cadasioUrl}
+        allowFullScreen
+        referrerPolicy="no-referrer"
+        className="h-full w-full border-0"
+      />
+      <p className="px-4 py-3 text-sm">Bấm ▶ để bắt đầu. Kéo để xoay và dùng mũi tên trong mô hình để chuyển bước.</p>
+    </section>
   );
 }
+
 const scratchResults = [
   ["Trái tim", "Mặt cười"],
   ["Đèn xanh", "Đèn đỏ"],
@@ -455,7 +403,6 @@ export default function Guide() {
             </div>
             <div className="lab-actions">
               <Safety />
-              {lesson.id === "ketnoi" && <AssemblyDialog />}
               <Button onClick={program} variant="outline">
                 <CodeXml />
                 Chương trình
@@ -463,10 +410,10 @@ export default function Guide() {
             </div>
           </header>
           <div className="lab-work" ref={work}>
-            <Viewer lesson={lesson} step={step} />
+            {lesson.id === "ketnoi" ? <AssemblyStage /> : <Viewer lesson={lesson} step={step} />}
             <section className="lab-instruction">
               <div className="lab-counter">
-                Bước {step + 1} / {lesson.steps.length}
+                {lesson.id === "ketnoi" ? "Phần" : "Bước"} {step + 1} / {lesson.steps.length}
               </div>
               <div className="lab-timeline">
                 {lesson.steps.map((item, i) => (
@@ -480,7 +427,7 @@ export default function Guide() {
                   />
                 ))}
               </div>
-              <div aria-live="polite">
+              <div className="lab-step-content" aria-live="polite" key={lesson.id + step}>
                 <h2>{current.title}</h2>
                 {wire && (
                   <div className="lab-ends">
@@ -493,17 +440,14 @@ export default function Guide() {
                   </div>
                 )}
                 <p>{current.text}</p>
-                {index === 0 && step === 0 && (
-                  <div className="lab-key">
-                    <div>
-                      <CircuitBoard />
-                      micro:bit <small>Bên phải</small>
-                    </div>
-                    <div>
-                      <Cable />
-                      IObit V2.0 <small>Bên trái</small>
-                    </div>
-                  </div>
+                {lesson.id === "ketnoi" && !current.program && (
+                  <ol className="my-4 list-decimal space-y-2 pl-5 marker:font-bold">
+                    <li>Tìm <strong className="text-[#b20d49]">micro:bit</strong> có nút A, B và <strong className="text-[#095aa4]">IObit</strong> có khe dài.</li>
+                    <li>Để mặt A, B hướng lên. Căn cạnh vàng có 5 lỗ tròn song song với khe.</li>
+                    <li>Nhờ thầy cô kiểm tra chiều rồi đẩy đều hai bên. Dừng nếu thấy kẹt.</li>
+                    <li>Tìm cổng nhỏ trên đỉnh micro:bit. Để trống cổng cạnh nút xanh của IObit.</li>
+                    <li>Khi thầy cô đồng ý, cắm đầu nhỏ vào micro:bit và đầu USB-A vào máy tính.</li>
+                  </ol>
                 )}
                 <div className="lab-hint">
                   <Lightbulb />
@@ -520,8 +464,8 @@ export default function Guide() {
                   <ArrowLeft />
                   Trước
                 </Button>
-                <Button onClick={() => (last ? lesson.id === "ketnoi" && step < 5 ? change(step + 1) : openCourseMaterials() : change(step + 1))}>
-                  {last ? lesson.id === "ketnoi" && step < 5 ? "Tiếp theo" : "Bài tập" : "Tiếp theo"}
+                <Button onClick={() => last ? openCourseMaterials() : change(step + 1)}>
+                  {last ? "Bài tập" : lesson.id === "ketnoi" && !current.program ? "Thử MakeCode" : "Tiếp theo"}
                   <ArrowRight />
                 </Button>
               </div>

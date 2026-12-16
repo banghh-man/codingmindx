@@ -90,13 +90,7 @@ function connect(
   };
 }
 export const laptopOffset = 2.4;
-const usbPorts: NonNullable<Step["ports"]> = {
-  connected: false,
-  from: "micro:bit",
-  to: "Máy tính",
-  start: [-3, 0.468, -3.51],
-  end: [0.82 + laptopOffset, 0.29, 0.68],
-};
+
 
 export const lessons: Lesson[] = [
   {
@@ -109,34 +103,9 @@ export const lessons: Lesson[] = [
       "Rút pin và cáp USB trước khi lắp hoặc tháo bo. Cầm hai mép bo, không ấn vào màn hình.",
     steps: [
       {
-        title: "Tìm đúng hai bo mạch",
-        text: "Tìm bo micro:bit có hai nút A, B và 25 đèn nhỏ. Đặt cạnh mạch IObit có khe đen dài và ba hàng chân màu.",
-        check: "Đặt cả hai mặt có nút hướng lên. Rút hết nguồn điện.",
-      },
-      {
-        title: "Căn cạnh tiếp xúc",
-        text: "Đặt IObit với nút xanh ở góc dưới bên phải. Giữ mặt A, B hướng lên. Đưa cạnh vàng có 5 lỗ tròn đến sát miệng khe đen.",
-        check:
-          "Hai bo nằm song song. Nhờ thầy cô kiểm tra chiều trước khi đẩy.",
-      },
-      {
-        title: "Trượt micro:bit vào IObit",
-        text: "Cầm hai bên micro:bit, đẩy thẳng và đều vào khe. Dừng lại nếu thấy kẹt hoặc lệch.",
-        check: "Em vẫn nhìn thấy hai nút A, B và ba hàng chân màu trên IObit.",
-      },
-      {
-        title: "Tìm hai cổng USB",
-        text: "Bấm 1 để xem cổng nhỏ ở cạnh trên của micro:bit. Bấm 2 để xem cổng USB-A bên hông máy tính.",
-        check:
-          "Để trống cổng cạnh nút xanh của IObit. Nhờ thầy cô kiểm tra trước khi cắm dây.",
-        ports: usbPorts,
-      },
-      {
-        title: "Nối với máy tính",
-        text: "Dùng dây truyền dữ liệu. Cắm đầu nhỏ vào micro:bit (1), đầu USB-A vào máy tính (2).",
-        ports: { ...usbPorts, connected: true },
-        check:
-          "Mở máy tính và tìm ổ MICROBIT. Nếu chưa thấy, nhờ thầy cô đổi cáp truyền dữ liệu.",
+        title: "Lắp bo và nối USB",
+        text: "Rút cáp USB và tháo pin trước khi lắp. Cầm hai mép bo.",
+        check: "Tìm ổ MICROBIT trên máy tính. Nếu chưa thấy, nhờ thầy cô kiểm tra cáp truyền dữ liệu.",
       },
       {
         title: "Thử với MakeCode",
