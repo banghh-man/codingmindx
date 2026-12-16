@@ -1,0 +1,15 @@
+Buổi 07 · Cánh cửa thông minh · Phần 2
+
+Chú ý sự khác nhau giữa nhỏ hơn và nhỏ hơn hoặc bằng.
+
+Scratch · Tập tin → Tải từ máy tính
+
+Cờ xanh đóng cửa. A đặt khoảng cách 10 cm, B đặt 40 cm. Mở nếu khoảng cách nhỏ hơn hoặc bằng 10 cm, còn lại đóng.
+
+Tự kiểm tra · A mở cửa kể cả khi đúng 10 cm. B đóng cửa.
+
+MakeCode · Import → Import File → Blocks
+
+Tạo biến khoảng cách. A đặt 10, B đặt 40, A+B đặt 20. Hiện dấu tích nếu khoảng cách dưới 20, còn lại hiện X.
+
+Tự kiểm tra · A mở, B đóng. A+B đúng 20 cm nên cửa đóng.

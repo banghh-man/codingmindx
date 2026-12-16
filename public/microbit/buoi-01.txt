@@ -1,0 +1,15 @@
+Buổi 01 · Làm quen với micro:bit
+
+Trong Scratch dùng bàn phím. Trong MakeCode bấm nút trên bo ảo.
+
+Scratch · Tập tin → Tải từ máy tính
+
+Cho mèo xuất phát ở giữa. Phím A giảm x đi 20, phím B tăng x thêm 20.
+
+Tự kiểm tra · Từ giữa sân khấu, bấm A hai lần rồi B hai lần. Mèo phải trở về giữa.
+
+MakeCode · Import → Import File → Blocks
+
+Tạo hai sự kiện nút A và B. A hiện trái tim, B hiện hình ngôi nhà.
+
+Tự kiểm tra · Bấm A, B, A và kiểm tra hình thay đổi đúng thứ tự.

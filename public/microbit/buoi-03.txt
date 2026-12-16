@@ -1,0 +1,15 @@
+Buổi 03 · Nhiệt kế, la bàn và đèn vỗ tay
+
+N, E, S, W là Bắc, Đông, Nam, Tây. A+B thay cho tiếng vỗ tay.
+
+Scratch · Tập tin → Tải từ máy tính
+
+Cờ xanh đặt Đèn bằng 0 và chọn phông Tắt. Mỗi lần bấm phím cách, đổi Đèn giữa 0 và 1 rồi chọn phông tương ứng.
+
+Tự kiểm tra · Thử ba lần vỗ giả lập. Sau lần thứ ba, đèn phải sáng.
+
+MakeCode · Import → Import File → Blocks
+
+Lập trình A hiện nhiệt độ, B hiện hướng theo góc la bàn. Bấm A+B để đổi trạng thái đèn như một tiếng vỗ tay.
+
+Tự kiểm tra · Đặt góc 90° rồi bấm B để thấy E. Bấm A+B hai lần để đèn về như cũ.

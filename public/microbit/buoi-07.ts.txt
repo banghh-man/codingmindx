@@ -1,0 +1,17 @@
+let khoangCach = 40
+function kiemTra() {
+    if (khoangCach < 20) {
+        basic.showIcon(IconNames.Yes)
+    } else {
+        basic.showIcon(IconNames.No)
+    }
+}
+input.onButtonPressed(Button.A, function () {
+    khoangCach = 10
+    kiemTra()
+})
+input.onButtonPressed(Button.B, function () {
+    khoangCach = 40
+    kiemTra()
+})
+kiemTra()

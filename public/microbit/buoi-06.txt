@@ -1,0 +1,15 @@
+Buổi 06 · Cánh cửa thông minh · Phần 1
+
+Trong bài này 30° là đóng và 90° là mở. Các số đo là dữ liệu giả lập.
+
+Scratch · Tập tin → Tải từ máy tính
+
+Đặt giá trị ban đầu 800. A đặt 800, B đặt 200. Dưới 300 thì chọn phông Mở • Báo động, còn lại chọn Đóng.
+
+Tự kiểm tra · Bấm A để đóng, B để mở. Đổi ngưỡng thành 900 và thử lại.
+
+MakeCode · Import → Import File → Blocks
+
+Tạo biến từ trường. A đặt 800, B đặt 200. Nếu nhỏ hơn 300 thì hiện 90, còn lại hiện 30.
+
+Tự kiểm tra · Bấm A thấy 30, bấm B thấy 90. Đổi ngưỡng thành 900 và thử lại.

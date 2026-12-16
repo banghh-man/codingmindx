@@ -1,0 +1,37 @@
+let ban = game.createSprite(2, 2)
+let sao = game.createSprite(4, 0)
+let duoi = game.createSprite(0, 4)
+sao.set(LedSpriteProperty.Blink, 350)
+duoi.set(LedSpriteProperty.Brightness, 70)
+let luot = 0
+basic.forever(function () {
+    if (input.acceleration(Dimension.X) > 250) {
+        ban.change(LedSpriteProperty.X, 1)
+    } else if (input.acceleration(Dimension.X) < -250) {
+        ban.change(LedSpriteProperty.X, -1)
+    }
+    if (input.acceleration(Dimension.Y) > 250) {
+        ban.change(LedSpriteProperty.Y, 1)
+    } else if (input.acceleration(Dimension.Y) < -250) {
+        ban.change(LedSpriteProperty.Y, -1)
+    }
+    luot += 1
+    if (luot == 5) {
+        luot = 0
+        if (duoi.get(LedSpriteProperty.X) != ban.get(LedSpriteProperty.X)) {
+            duoi.change(LedSpriteProperty.X, duoi.get(LedSpriteProperty.X) < ban.get(LedSpriteProperty.X) ? 1 : -1)
+        } else if (duoi.get(LedSpriteProperty.Y) != ban.get(LedSpriteProperty.Y)) {
+            duoi.change(LedSpriteProperty.Y, duoi.get(LedSpriteProperty.Y) < ban.get(LedSpriteProperty.Y) ? 1 : -1)
+        }
+    }
+    if (ban.isTouching(duoi)) {
+        game.gameOver()
+    } else if (ban.isTouching(sao)) {
+        game.addScore(1)
+        while (ban.isTouching(sao) || duoi.isTouching(sao)) {
+            sao.set(LedSpriteProperty.X, randint(0, 4))
+            sao.set(LedSpriteProperty.Y, randint(0, 4))
+        }
+    }
+    basic.pause(220)
+})

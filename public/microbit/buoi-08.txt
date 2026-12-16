@@ -1,0 +1,15 @@
+Buổi 08 · Cánh cửa thông minh · Phần 3
+
+Các nút thay cho nhãn do AI gửi. Em không cần camera hoặc Bluetooth.
+
+Scratch · Tập tin → Tải từ máy tính
+
+Cờ xanh đóng cửa. A đặt nhãn Trai, B đặt Phai, phím cách đặt Khac. Chỉ mở khi nhãn là Phai.
+
+Tự kiểm tra · A và phím cách đóng cửa. B mở cửa.
+
+MakeCode · Import → Import File → Blocks
+
+Tạo biến nhãn. A đặt Trai, B đặt Phai, A+B đặt Khac. Chỉ Phai hiện dấu tích 2 giây rồi hiện X. Các nhãn khác hiện X ngay.
+
+Tự kiểm tra · Thử từng nút cách nhau 3 giây. Chỉ B hiện dấu tích.

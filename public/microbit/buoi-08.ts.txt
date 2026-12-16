@@ -1,0 +1,21 @@
+let nhan = "Khac"
+function kiemTra() {
+    if (nhan == "Trai" || nhan == "Phai") {
+        basic.showIcon(IconNames.Yes)
+        basic.pause(2000)
+    }
+    basic.showIcon(IconNames.No)
+}
+input.onButtonPressed(Button.A, function () {
+    nhan = "Trai"
+    kiemTra()
+})
+input.onButtonPressed(Button.B, function () {
+    nhan = "Phai"
+    kiemTra()
+})
+input.onButtonPressed(Button.AB, function () {
+    nhan = "Khac"
+    kiemTra()
+})
+kiemTra()

@@ -1,0 +1,15 @@
+Buổi 04 · Ánh sáng và đèn giao thông
+
+Một giây bằng 1.000 mili giây. Dùng chữ trên màn hình thay cho đèn rời.
+
+Scratch · Tập tin → Tải từ máy tính
+
+Khi bấm cờ, lặp mãi ba phông Xanh 6 giây, Vàng 3 giây và Đỏ 6 giây.
+
+Tự kiểm tra · Một vòng mới phải kéo dài 15 giây. Mỗi lúc chỉ có một màu sáng.
+
+MakeCode · Import → Import File → Blocks
+
+Tạo vòng lặp hiện X trong 6 giây, V trong 3 giây và D trong 6 giây. Nút A hiện độ sáng.
+
+Tự kiểm tra · Đo một vòng khi chưa nhấn A. Tổng thời gian khoảng 15 giây.

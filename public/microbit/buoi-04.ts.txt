@@ -1,0 +1,11 @@
+input.onButtonPressed(Button.A, function () {
+    basic.showNumber(input.lightLevel())
+})
+basic.forever(function () {
+    basic.showString("X", 100)
+    basic.pause(10000)
+    basic.showString("V", 100)
+    basic.pause(5000)
+    basic.showString("D", 100)
+    basic.pause(10000)
+})

@@ -1,0 +1,25 @@
+let sang = false
+input.onButtonPressed(Button.A, function () {
+    basic.showNumber(input.temperature())
+    basic.showString("C")
+})
+input.onButtonPressed(Button.B, function () {
+    let goc = input.compassHeading()
+    if (goc < 45 || goc >= 315) {
+        basic.showString("N")
+    } else if (goc < 135) {
+        basic.showString("E")
+    } else if (goc < 225) {
+        basic.showString("S")
+    } else {
+        basic.showString("W")
+    }
+})
+input.onButtonPressed(Button.AB, function () {
+    sang = !sang
+    if (sang) {
+        basic.showIcon(IconNames.Square)
+    } else {
+        basic.clearScreen()
+    }
+})

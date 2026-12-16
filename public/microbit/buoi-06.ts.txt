@@ -1,0 +1,16 @@
+let tuTruong = 800
+function kiemTra() {
+    if (tuTruong < 600) {
+        basic.showNumber(90)
+    } else {
+        basic.showNumber(30)
+    }
+}
+input.onButtonPressed(Button.A, function () {
+    tuTruong = 800
+    kiemTra()
+})
+input.onButtonPressed(Button.B, function () {
+    tuTruong = 200
+    kiemTra()
+})

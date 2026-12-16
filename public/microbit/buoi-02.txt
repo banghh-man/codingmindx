@@ -1,0 +1,15 @@
+Buổi 02 · Trò chơi trên lưới 5 × 5
+
+Scratch dùng tâm (0,0). Trên lưới LED, cả hai trục chạy từ 0 đến 4.
+
+Scratch · Tập tin → Tải từ máy tính
+
+Cờ xanh đặt Bạn ở giữa, điểm bằng 0. Bốn phím mũi tên đổi x hoặc y 30 bước. Khi chạm Sao, cộng 2 điểm và đưa Sao đến vị trí ngẫu nhiên.
+
+Tự kiểm tra · Chạm sao hai lần và kiểm tra điểm bằng 4. Bấm cờ xanh để chơi lại.
+
+MakeCode · Import → Import File → Blocks
+
+Tạo chấm ở (2,2), sao ở (4,0). Dùng gia tốc X, Y để di chuyển. Khi chạm sao, cộng 1 điểm và đổi vị trí sao.
+
+Tự kiểm tra · Nghiêng sang phải và lên trên để nhặt sao. Thêm nút A hiện điểm rồi bấm A để kiểm tra.
