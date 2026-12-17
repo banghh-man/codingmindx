@@ -14,6 +14,7 @@ import {
   View,
   Box,
 } from "lucide-react";
+import { assemblyMotion, simulation } from "./motion";
 import type { Lesson } from "./lessons";
 import { createAssembly, disposeAssembly } from "./scene";
 
@@ -29,7 +30,7 @@ function init(el: HTMLDivElement, renderer: T.WebGLRenderer) {
   const light = new T.DirectionalLight(0xfff9ef, 2.18);
   light.position.set(-5, 15, 4);
   light.castShadow = true;
-  light.shadow.mapSize.set(2048, 2048);
+  light.shadow.mapSize.set(1024, 1024);
   Object.assign(light.shadow.camera, {
     left: -11,
     right: 11,
@@ -61,15 +62,28 @@ function init(el: HTMLDivElement, renderer: T.WebGLRenderer) {
   controls.zoomToCursor = true;
   const markers = Array.from(el.querySelectorAll<HTMLElement>("i"));
   let points: T.Vector3[] = [];
-  const bounds = new T.Box3();
-  const projected = new T.Box2();
   let model = new T.Group(),
-    key = "",
     tag = true,
-    top = false,
-    focused = false,
     usb = false;
+  let lesson: Lesson,
+    step = 0,
+    progress = 0,
+    input = 0,
+    elapsed = 0;
+  let move: ReturnType<typeof assemblyMotion>,
+    simulate: ReturnType<typeof simulation>;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let width = 6.4,
+    height = 4.4,
+    animation = 0,
+    flight = 0;
+  // Camera, controls and assembly can all invalidate the same frame.
+  let pending = 0;
   function render() {
+    if (!pending) pending = requestAnimationFrame(paint);
+  }
+  function paint() {
+    pending = 0;
     camera.updateMatrixWorld();
     renderer.render(scene, camera);
     const positions = points.map((p) => {
@@ -99,87 +113,184 @@ function init(el: HTMLDivElement, renderer: T.WebGLRenderer) {
     });
   }
   controls.addEventListener("change", render);
-  function frame() {
+
+  function projection() {
     const w = el.clientWidth,
       h = el.clientHeight;
-    if (!w || !h || bounds.isEmpty()) return;
-    renderer.setSize(w, h, false);
-    const size = projected.getSize(new T.Vector2());
-    const half = 0.5 * Math.max(size.y / 0.89, (size.x * h) / w / 0.92);
+    if (!w || !h) return;
+    const half = Math.max(height, (width * h) / w);
     camera.top = half;
     camera.bottom = -half;
-    camera.left = (-half * w) / h;
-    camera.right = -camera.left;
+    camera.right = (half * w) / h;
+    camera.left = -camera.right;
     camera.updateProjectionMatrix();
+  }
+  const resize = new ResizeObserver(() => {
+    renderer.setSize(el.clientWidth, el.clientHeight, false);
+    projection();
     render();
-  }
-  function reset() {
-    focused = false;
-    // Fit actual silhouettes rather than the mostly empty corners between parts.
-    const dir = top ? new T.Vector3(0, 30, 0.001) : new T.Vector3(2.5, 30, 16);
-    const axis = new T.Vector3().crossVectors(camera.up, dir).normalize();
-    const up = new T.Vector3().crossVectors(dir, axis).normalize();
-    const p = new T.Vector3(),
-      q = new T.Vector2();
-    projected.makeEmpty();
-    model.updateMatrixWorld(true);
-    model.traverse((m) => {
-      if (!(m instanceof T.Mesh)) return;
-      const vertices = m.geometry.getAttribute("position");
-      for (let i = 0; i < vertices.count; i++) {
-        p.fromBufferAttribute(vertices, i).applyMatrix4(m.matrixWorld);
-        projected.expandByPoint(q.set(p.dot(axis), p.dot(up)));
-      }
-    });
-    const middle = projected.getCenter(q);
-    controls.target
-      .copy(axis)
-      .multiplyScalar(middle.x)
-      .addScaledVector(up, middle.y);
-    camera.position.copy(controls.target).add(dir);
-    camera.zoom = 1;
-    controls.update();
-    frame();
-  }
-  const resize = new ResizeObserver(frame);
+  });
   resize.observe(el);
+  function stopFlight() {
+    cancelAnimationFrame(flight);
+  }
+  controls.addEventListener("start", stopFlight);
+  function fly(
+    target: T.Vector3,
+    dir: T.Vector3,
+    w: number,
+    h: number,
+    zoom = 1,
+    instant = false,
+  ) {
+    stopFlight();
+    const start = performance.now(),
+      a = controls.target.clone(),
+      b = camera.position.clone().sub(a).normalize(),
+      oldWidth = width,
+      oldHeight = height,
+      z = camera.zoom;
+    dir.normalize();
+    function update(now: number) {
+      const t =
+        reduced || instant ? 1 : T.MathUtils.smootherstep(now - start, 0, 820);
+      width = T.MathUtils.lerp(oldWidth, w, t);
+      height = T.MathUtils.lerp(oldHeight, h, t);
+      controls.target.copy(a).lerp(target, t);
+      camera.position.copy(b).lerp(dir, t).setLength(32).add(controls.target);
+      camera.zoom = T.MathUtils.lerp(z, zoom, t);
+      projection();
+      controls.update();
+      render();
+      if (t < 1) flight = requestAnimationFrame(update);
+    }
+    update(start);
+  }
+  function reset(top = false, instant = false) {
+    const intro = lesson.id === "ketnoi";
+    const sonar = lesson.id === "sieum" && step === lesson.steps.length - 1;
+    const v = T.Vector3;
+    const target = intro
+      ? usb
+        ? new v(1.9, 0.8, -1.45)
+        : new v(-3, 0.5, [-1.35, -0.65, -0.2][step])
+      : new v(-0.3, sonar ? 1.5 : 0.65, lesson.id === "mua" ? 0 : 0.45);
+    const dir = top
+      ? new v(0, 30, 0.001)
+      : intro
+        ? usb
+          ? new v(-3, 28, 10)
+          : new v(0, 30, step === 2 ? 14 : 2)
+        : new v(step % 2 ? -1.4 : 1.4, 30, sonar ? 29 : 13);
+    fly(
+      target,
+      dir,
+      intro ? (usb ? 9.1 : 3.45) : 6.55,
+      intro
+        ? usb
+          ? 6.35
+          : [5.65, 4.9, 4.25][step]
+        : lesson.id === "mua" || sonar
+          ? 5.1
+          : 4.5,
+      1,
+      instant,
+    );
+  }
+  let demo = 0,
+    timer = 0;
+  function stopDemo() {
+    cancelAnimationFrame(demo);
+    window.clearTimeout(timer);
+  }
+  function play() {
+    stopDemo();
+    const active = step === lesson.steps.length - 1;
+    const base = lesson.id === "den" ? elapsed : 0;
+    const start = performance.now();
+    function tick(now: number) {
+      elapsed = base + (now - start) / 1000;
+      simulate(active, input, elapsed, reduced);
+      render();
+      if (
+        active &&
+        !reduced &&
+        (lesson.id === "sieum" ||
+          (lesson.id === "hongngoai" && input) ||
+          (lesson.id === "mua" && input && elapsed < 1))
+      )
+        demo = requestAnimationFrame(tick);
+      if (active && lesson.id === "den" && !input) {
+        const phase = elapsed % 25;
+        const remaining = (phase < 10 ? 10 : phase < 15 ? 15 : 25) - phase;
+        timer = window.setTimeout(
+          () => tick(performance.now()),
+          Math.ceil(remaining * 1000),
+        );
+      }
+    }
+    tick(start);
+  }
   return {
-    show(lesson: Lesson, step: number) {
-      const current = lesson.steps[step];
-      const newKey =
-        lesson.id === "ketnoi"
-          ? current.program || current.ports?.connected
-            ? "connected"
-            : "setup" + step
-          : lesson.id;
-      const wire = current.wire ?? current.ports;
+    test(value: number) {
+      input = value;
+      play();
+    },
+    show(next: Lesson, index: number) {
+      const initial = !lesson;
+      lesson = next;
+      step = index;
+      const current = lesson.steps[step],
+        wire = current.wire ?? current.ports;
       usb = !!current.ports;
-      canvas.setAttribute(
-        "aria-label",
-        lesson.name + " · " + lesson.steps[step].title,
-      );
+      canvas.setAttribute("aria-label", lesson.name + " · " + current.title);
       points = wire
         ? [wire.start, wire.end].map((p) =>
             new T.Vector3(...p).add(new T.Vector3(0, usb ? 0.08 : 0.43, 0)),
           )
         : [];
-      scene.remove(model);
-      disposeAssembly(model);
-      model = createAssembly(lesson, step);
-      scene.add(model);
-      if (newKey !== key) {
-        key = newKey;
-        top = false;
-        bounds.setFromObject(model);
-
-        reset();
-      } else if (focused) reset();
-      else render();
+      cancelAnimationFrame(animation);
+      stopDemo();
+      if (initial) {
+        model = createAssembly(lesson, lesson.steps.length - 1);
+        scene.add(model);
+        move = assemblyMotion(model);
+        simulate = simulation(model, lesson.id);
+      }
+      elapsed = 0;
+      input = lesson.id === "sieum" ? 20 : lesson.id === "ketnoi" ? -1 : 0;
+      simulate(false, input, 0, reduced);
+      const target =
+        lesson.id === "ketnoi"
+          ? step
+          : Math.min(
+              step,
+              lesson.steps.findLastIndex((item) => item.wire),
+            );
+      const from = initial ? target : progress;
+      const duration = reduced
+        ? 0
+        : Math.min(2600, Math.abs(target - from) * (usb ? 1450 : 870));
+      const start = performance.now();
+      function tick(now: number) {
+        const t = duration
+          ? T.MathUtils.clamp((now - start) / duration, 0, 1)
+          : 1;
+        progress = T.MathUtils.lerp(from, target, t);
+        move(progress);
+        if (t < 1) {
+          render();
+          animation = requestAnimationFrame(tick);
+        } else play();
+      }
+      move(from);
+      reset(false, initial);
+      tick(start);
     },
     action(id: string) {
+      stopFlight();
       if (id === "reset" || id === "top") {
-        top = id === "top";
-        reset();
+        reset(id === "top");
         return;
       }
       if (id === "labels") tag = !tag;
@@ -197,21 +308,24 @@ function init(el: HTMLDivElement, renderer: T.WebGLRenderer) {
       if (id === "1" || id === "2") {
         const p = points[Number(id) - 1];
         if (!p) return;
-        focused = true;
-        controls.target.copy(p);
+
         const direction = usb
           ? id === "1"
             ? new T.Vector3(0, 14, -30)
             : new T.Vector3(-30, 13, 4)
           : new T.Vector3(0, 30, 6);
-        camera.position.copy(p).add(direction);
-        camera.zoom = 3.4;
+        fly(p, direction, width, height, 3.4);
+        return;
       }
       camera.updateProjectionMatrix();
       controls.update();
       render();
     },
     dispose() {
+      cancelAnimationFrame(animation);
+      stopFlight();
+      stopDemo();
+      cancelAnimationFrame(pending);
       resize.disconnect();
       controls.dispose();
       light.shadow.dispose();
@@ -225,9 +339,11 @@ function init(el: HTMLDivElement, renderer: T.WebGLRenderer) {
 export default function Viewer({
   lesson,
   step,
+  onStep,
 }: {
   lesson: Lesson;
   step: number;
+  onStep: (n: number) => void;
 }) {
   const host = useRef<HTMLDivElement>(null),
     view = useRef<ReturnType<typeof init> | null>(null);
@@ -270,7 +386,7 @@ export default function Viewer({
     >
       <div className="lab-tool">
         <span>
-          <Box /> Mô hình 3D
+          <Box /> {lesson.steps.length} bước lắp ráp
         </span>
         <div>
           {wire && (
@@ -330,7 +446,9 @@ export default function Viewer({
       </div>
       <div className="lab-tools-bottom">
         <div>
-          {wire ? (
+          {step === lesson.steps.length - 1 ? (
+            <Experiment id={lesson.id} test={(n) => view.current?.test(n)} />
+          ) : wire ? (
             [wire.from, wire.to].map((name, i) => (
               <button
                 key={i}
@@ -349,6 +467,24 @@ export default function Viewer({
           )}
         </div>
         <div>
+          {wide && (
+            <>
+              <button
+                disabled={!step}
+                aria-label="Bước trước"
+                onClick={() => onStep(step - 1)}
+              >
+                ←
+              </button>
+              <button
+                disabled={step === lesson.steps.length - 1}
+                aria-label="Bước tiếp theo"
+                onClick={() => onStep(step + 1)}
+              >
+                →
+              </button>
+            </>
+          )}
           <button aria-label="Thu nhỏ" onClick={() => act("out")}>
             <Minus />
           </button>
@@ -358,5 +494,57 @@ export default function Viewer({
         </div>
       </div>
     </section>
+  );
+}
+
+function Experiment({ id, test }: { id: string; test: (n: number) => void }) {
+  const [value, set] = useState(id === "sieum" ? 20 : id === "ketnoi" ? -1 : 0);
+  function choose(n: number) {
+    set(n);
+    test(n);
+  }
+  return (
+    <div className="lab-demo">
+      <strong>Mô phỏng</strong>
+      {id === "ketnoi" ? (
+        ["A · Trái tim", "B · Mặt cười"].map((x, i) => (
+          <button key={i} aria-pressed={value === i} onClick={() => choose(i)}>
+            {x}
+          </button>
+        ))
+      ) : id === "sieum" ? (
+        <label>
+          <input
+            aria-label="Khoảng cách đến vật cản"
+            type="range"
+            min="10"
+            max="30"
+            value={value}
+            onChange={(e) => choose(+e.target.value)}
+          />{" "}
+          {value} cm · {value * 58} µs
+        </label>
+      ) : id === "den" ? (
+        <>
+          <button onClick={() => choose(value ? 0 : 1)}>
+            {value ? "Tiếp tục" : "Tạm dừng"}
+          </button>
+          <span>Xanh 10s · Vàng 5s · Đỏ 10s</span>
+        </>
+      ) : (
+        <>
+          <button aria-pressed={!!value} onClick={() => choose(1 - value)}>
+            {id === "mua"
+              ? value
+                ? "Lau khô"
+                : "Nhỏ nước"
+              : value
+                ? "Tắt IR"
+                : "Phát IR"}
+          </button>
+          <output>P0 giả lập = {1 - value}</output>
+        </>
+      )}
+    </div>
   );
 }

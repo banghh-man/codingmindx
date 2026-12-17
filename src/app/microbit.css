@@ -1270,3 +1270,166 @@ body:has(.lab-stage.wide) {
     display: none;
   }
 }
+
+.lab-work.lab-assembly {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: clamp(580px, 76svh, 900px);
+}
+.assembly-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  background: #fff;
+}
+
+.assembly-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid #e3e4e8;
+  font-size: 16px;
+  color: #434e5f;
+}
+.assembly-footer button {
+  flex: none;
+}
+@media (max-width: 520px) {
+  .assembly-footer {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .assembly-footer button {
+    padding-inline: 10px;
+  }
+}
+
+.wiring-stage {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 160px auto;
+}
+.wiring-stage > .lab-stage {
+  min-height: 0;
+  background: #ededed;
+}
+.wiring-stage .lab-tool,
+.wiring-stage .lab-tools-bottom {
+  padding: 8px 16px;
+}
+.wiring-stage .lab-tool {
+  background: white;
+  font-size: 16px;
+}
+.wiring-stage .lab-tool > span {
+  display: flex;
+}
+.wiring-step {
+  min-width: 0;
+  grid-template-rows: minmax(0, 1fr);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 32%);
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-top: 1px solid #e3e4e8;
+}
+.wiring-step > div {
+  max-height: 100%;
+  overflow-y: auto;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.wiring-step h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.wiring-step h2 span {
+  color: var(--red);
+  margin-right: 8px;
+  font-size: 16px;
+}
+.wiring-check {
+  margin-top: 4px;
+  color: #526074;
+}
+.wiring-step nav {
+  display: grid;
+  grid-template-columns: 40px minmax(0,1fr) 40px;
+  gap: 6px;
+}
+.wiring-step nav button {
+  padding: 0;
+}
+.wiring-step select {
+  width: 100%;
+  padding-inline: 8px;
+  border: 1px solid #dfe2e8;
+  border-radius: 7px;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+@media (max-width: 900px) {
+  .wiring-stage {
+    grid-template-rows: minmax(0,1fr) 222px auto;
+  }
+  .wiring-step {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr) auto;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .wiring-stage .lab-tools-bottom,
+  .wiring-stage .lab-tool {
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+  .wiring-stage .lab-tool > div {
+    flex-shrink: 0;
+    gap: 3px;
+  }
+  .wiring-stage .lab-tool button {
+    min-width: 32px;
+  }
+  .wiring-stage .lab-tool > span {
+    gap: 4px;
+  }
+  .wiring-stage .lab-tools-bottom > div:first-child {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .wiring-stage .lab-tools-bottom > div:last-child {
+    flex-shrink: 0;
+  }
+  .lab-work:has(.wiring-stage) {
+    grid-template-rows: clamp(690px, 90svh, 860px);
+  }
+}
+
+.lab-demo {
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:8px;
+}
+.lab-demo strong {color:var(--red);margin-right:6px}
+.lab-demo input {accent-color:var(--red);vertical-align:middle}
+.lab-demo button[aria-pressed=true] {color:var(--red);background:#fff4f4;border-color:var(--red)}
+@media (max-width:650px){
+ .lab-demo {font-size:12px}
+ .lab-demo strong {display:none}
+ .lab-demo input {width:80px}
+}
+@media (prefers-reduced-motion:no-preference){
+ .lab-canvas i:after {animation:pin-ring 1.6s ease-out infinite}
+ @keyframes pin-ring {to{box-shadow:0 0 0 2px white,0 0 0 12px #ba151500}}
+}
+.lab-challenge {display:flex; flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0}
+.lab-challenge select {border:1px solid var(--border);max-width:100%;border-radius:7px;padding:6px;background:#fff;font-weight:600}
+.lab-challenge select:focus-visible {outline:2px solid var(--red)}
+@media(max-width:720px){
+  .assembly-footer {min-height:104px}
+  .lab-challenge {font-size:14px;line-height:1.2}
+  .lab-challenge select {width:100%}
+}

@@ -14,7 +14,6 @@ export type Step = {
   check: string;
   wire?: Wire;
   ports?: Pick<Wire, "from" | "to" | "start" | "end"> & { connected: boolean };
-  program?: "MakeCode" | "Scratch";
 };
 export type Lesson = {
   id: string;
@@ -91,10 +90,17 @@ function connect(
 }
 export const laptopOffset = 2.4;
 
-
+const usbPorts = (connected: boolean): Step["ports"] => ({
+  from: "micro:bit",
+  to: "Máy tính",
+  start: [-3, 0.468, -3.51],
+  end: [laptopOffset + 0.82, 0.29, 0.68],
+  connected,
+});
 export const lessons: Lesson[] = [
   {
     id: "ketnoi",
+
     name: "Kết nối micro:bit",
     subtitle: "Lắp bo mạch và thử chương trình đầu tiên",
     materials:
@@ -103,22 +109,32 @@ export const lessons: Lesson[] = [
       "Rút pin và cáp USB trước khi lắp hoặc tháo bo. Cầm hai mép bo, không ấn vào màn hình.",
     steps: [
       {
-        title: "Lắp bo và nối USB",
-        text: "Rút cáp USB và tháo pin trước khi lắp. Cầm hai mép bo.",
-        check: "Tìm ổ MICROBIT trên máy tính. Nếu chưa thấy, nhờ thầy cô kiểm tra cáp truyền dữ liệu.",
+        title: "Nhận biết hai bo",
+        text: "Rút USB và tháo pin. Cầm hai mép bo, tìm hai nút A, B trên micro:bit và khe dài trên IObit.",
+        check: "Không ấn vào màn hình LED.",
       },
       {
-        title: "Thử với MakeCode",
-        program: "MakeCode",
-        text: "Mở MakeCode, chọn Dự án mới rồi dùng mã bên dưới. Chọn Tải xuống và chép tệp .hex vào ổ MICROBIT. Chờ đèn báo ngừng nháy.",
-        check: "Nhấn A để thấy trái tim. Nhấn B để thấy mặt cười.",
+        title: "Căn cạnh tiếp xúc",
+        text: "Để mặt có nút A, B hướng lên. Căn cạnh vàng có 5 lỗ tròn song song với khe đen.",
+        check: "Hai đầu cạnh vàng nằm thẳng với hai đầu khe.",
       },
       {
-        title: "Thử với Scratch",
-        program: "Scratch",
-        text: "Lưu bài MakeCode trước. Cùng thầy cô mở mục Scratch bên dưới, nạp tệp riêng của Scratch rồi kết nối qua Bluetooth.",
+        title: "Trượt bo vào khe",
+        text: "Nhờ thầy cô kiểm tra chiều cắm. Đẩy nhẹ và đều hai bên.",
+        check: "Dừng lại nếu thấy kẹt hoặc bo bị lệch.",
+      },
+      {
+        title: "Tìm đúng cổng USB",
+        ports: usbPorts(false),
+        text: "Tìm cổng micro-USB trên đỉnh micro:bit và cổng USB-A bên hông máy tính.",
+        check: "Để trống cổng trên IObit. Dùng cáp truyền dữ liệu.",
+      },
+      {
+        title: "Nối dây với máy tính",
+        ports: usbPorts(true),
+        text: "Khi thầy cô đồng ý, nối micro:bit với máy tính. Tìm ổ MICROBIT rồi nạp chương trình tham khảo.",
         check:
-          "Bấm A trên bo. Nếu sân khấu đổi hình, máy tính đã nhận được nút bấm.",
+          "Thử A để hiện trái tim, B để hiện mặt cười trong mô phỏng MakeCode.",
       },
     ],
     code: `input.onButtonPressed(Button.A, function () {

@@ -20,7 +20,6 @@ import {
   Download,
   ExternalLink,
   Copy,
-  Lightbulb,
   CodeXml,
   Blocks,
   Cable,
@@ -46,26 +45,75 @@ const Viewer = dynamic(() => import("./viewer"), {
   ),
 });
 const icons = [CircuitBoard, TrafficCone, CloudRain, Radio, Ruler];
-const cadasioUrl =
-  "https://instructions.online/?id=26970-01%20%20microbit%20%20cad%20chi%20tit";
-function AssemblyStage() {
+function AssemblyStage({
+  lesson,
+  step,
+  onStep,
+  onPractice,
+}: {
+  lesson: Lesson;
+  step: number;
+  onStep: (i: number) => void;
+  onPractice: () => void;
+}) {
+  const { steps } = lesson;
+  const current = steps[step];
+  const count = steps.length;
   return (
-    <section className="lab-stage" aria-label="Lắp ráp với Cadasio">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <strong className="flex items-center gap-2"><Box size={19} /> 5 bước lắp ráp</strong>
-        <a href={cadasioUrl} target="_blank" rel="noreferrer"
-          className="inline-flex items-center gap-2 font-semibold text-primary hover:underline">
-          Mở ở thẻ mới <ExternalLink size={16} />
-        </a>
+    <section className="assembly-stage wiring-stage" aria-label={lesson.name}>
+      <Viewer onStep={onStep} lesson={lesson} step={step} />
+      <div className="wiring-step">
+        <div aria-live="polite" aria-atomic="true">
+          <h2>
+            <span>
+              Bước {step + 1}/{count}
+            </span>{" "}
+            {current.title}
+          </h2>
+          <p>{current.text}</p>
+          <p className="wiring-check">{current.check}</p>
+        </div>
+        <nav aria-label="Các bước lắp ráp">
+          <Button
+            variant="outline"
+            aria-label="Bước trước"
+            disabled={!step}
+            onClick={() => onStep(step - 1)}
+          >
+            <ArrowLeft />
+          </Button>
+          <select
+            aria-label="Chọn bước lắp ráp"
+            value={step}
+            onChange={(e) => onStep(Number(e.target.value))}
+          >
+            {steps.map((s, i) => (
+              <option key={s.title} value={i}>
+                {i + 1}. {s.title}
+              </option>
+            ))}
+          </select>
+          <Button
+            aria-label="Bước tiếp theo"
+            disabled={step === count - 1}
+            onClick={() => onStep(step + 1)}
+          >
+            <ArrowRight />
+          </Button>
+        </nav>
       </div>
-      <iframe
-        title="Cadasio · Lắp micro:bit vào IObit và nối máy tính"
-        src={cadasioUrl}
-        allowFullScreen
-        referrerPolicy="no-referrer"
-        className="h-full w-full border-0"
-      />
-      <p className="px-4 py-3 text-sm">Bấm ▶ để bắt đầu. Kéo để xoay và dùng mũi tên trong mô hình để chuyển bước.</p>
+
+      <div className="assembly-footer">
+        <Challenge
+          key={step}
+          lesson={lesson}
+          step={step}
+          advance={() => onStep(step + 1)}
+        />
+        <Button onClick={onPractice}>
+          Bài tập <ArrowRight />
+        </Button>
+      </div>
     </section>
   );
 }
@@ -281,23 +329,25 @@ function Program({
 export default function Guide() {
   const [catalog, setCatalog] = useState(false);
   const [practice, setPractice] = useState(false);
-  const [guideIndex,setGuideIndex]=useState(0);
-  const [guideStep,setGuideStep]=useState(0);
+  const [guideIndex, setGuideIndex] = useState(0);
+  const [guideStep, setGuideStep] = useState(0);
   const [index, setIndex] = useState(0),
     [step, setStep] = useState(0),
     [scratch, setScratch] = useState(false);
-  const lesson = lessons[index],
-    current = lesson.steps[step],
-    wire = current.wire ?? current.ports;
+  const lesson = lessons[index];
+
   const work = useRef<HTMLDivElement>(null);
-  const last = step === lesson.steps.length - 1;
+
   function change(i: number) {
     setStep(i);
-    const platform = lesson.steps[i].program;
-    if (platform) setScratch(platform === "Scratch");
   }
   function choose(i: number) {
-    if(i===-1){setCatalog(true);setPractice(false);window.scrollTo(0,0);return;}
+    if (i === -1) {
+      setCatalog(true);
+      setPractice(false);
+      window.scrollTo(0, 0);
+      return;
+    }
     setCatalog(false);
     setPractice(false);
     setIndex(i);
@@ -316,22 +366,43 @@ export default function Guide() {
       ),
     );
   }
-  function openCourseMaterials(){setGuideIndex(index);setGuideStep(step);setPractice(true);setCatalog(false);window.scrollTo(0,0);}
-  function returnToCourse(){setPractice(false);setCatalog(false);setIndex(guideIndex);setStep(guideStep);window.scrollTo(0,0);}
+  function openCourseMaterials() {
+    setGuideIndex(index);
+    setGuideStep(step);
+    setPractice(true);
+    setCatalog(false);
+    window.scrollTo(0, 0);
+  }
+  function returnToCourse() {
+    setPractice(false);
+    setCatalog(false);
+    setIndex(guideIndex);
+    setStep(guideStep);
+    window.scrollTo(0, 0);
+  }
   function program() {
-    if (current.program) setScratch(current.program === "Scratch");
     document.getElementById("chuong-trinh")?.scrollIntoView({ block: "start" });
   }
   function jump(i: number) {
     change(i);
+
     work.current?.scrollIntoView({ block: "start" });
   }
   return (
     <div className="lab">
       <aside className="lab-side">
         <div className="lab-brand">
-          <Image src="/microbit/mindx.svg" alt="" width={48} height={48} unoptimized />
-          <div><b>Coding MindX</b><small>Xưởng lắp ráp 3D</small></div>
+          <Image
+            src="/microbit/mindx.svg"
+            alt=""
+            width={48}
+            height={48}
+            unoptimized
+          />
+          <div>
+            <b>Coding MindX</b>
+            <small>Xưởng lắp ráp 3D</small>
+          </div>
         </div>
         <div className="lab-overline">Bài hướng dẫn</div>
         <nav aria-label="Bài hướng dẫn">
@@ -389,7 +460,10 @@ export default function Guide() {
         </div>
       </aside>
       {practice ? (
-        <Practice onMaterial={openLessonMaterials} returnToCourse={returnToCourse} />
+        <Practice
+          onMaterial={openLessonMaterials}
+          returnToCourse={returnToCourse}
+        />
       ) : catalog ? (
         <Catalog />
       ) : (
@@ -409,67 +483,14 @@ export default function Guide() {
               </Button>
             </div>
           </header>
-          <div className="lab-work" ref={work}>
-            {lesson.id === "ketnoi" ? <AssemblyStage /> : <Viewer lesson={lesson} step={step} />}
-            <section className="lab-instruction">
-              <div className="lab-counter">
-                {lesson.id === "ketnoi" ? "Phần" : "Bước"} {step + 1} / {lesson.steps.length}
-              </div>
-              <div className="lab-timeline">
-                {lesson.steps.map((item, i) => (
-                  <button
-                    key={i}
-                    className={i <= step ? "done" : ""}
-                    title={item.title}
-                    aria-current={i === step ? "step" : undefined}
-                    aria-label={"Bước " + (i + 1) + ". " + item.title}
-                    onClick={() => change(i)}
-                  />
-                ))}
-              </div>
-              <div className="lab-step-content" aria-live="polite" key={lesson.id + step}>
-                <h2>{current.title}</h2>
-                {wire && (
-                  <div className="lab-ends">
-                    {[wire.from, wire.to].map((value, i) => (
-                      <div key={i}>
-                        <b>{i + 1}</b>
-                        {value}
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <p>{current.text}</p>
-                {lesson.id === "ketnoi" && !current.program && (
-                  <ol className="my-4 list-decimal space-y-2 pl-5 marker:font-bold">
-                    <li>Tìm <strong className="text-[#b20d49]">micro:bit</strong> có nút A, B và <strong className="text-[#095aa4]">IObit</strong> có khe dài.</li>
-                    <li>Để mặt A, B hướng lên. Căn cạnh vàng có 5 lỗ tròn song song với khe.</li>
-                    <li>Nhờ thầy cô kiểm tra chiều rồi đẩy đều hai bên. Dừng nếu thấy kẹt.</li>
-                    <li>Tìm cổng nhỏ trên đỉnh micro:bit. Để trống cổng cạnh nút xanh của IObit.</li>
-                    <li>Khi thầy cô đồng ý, cắm đầu nhỏ vào micro:bit và đầu USB-A vào máy tính.</li>
-                  </ol>
-                )}
-                <div className="lab-hint">
-                  <Lightbulb />
-                  <p>{current.check}</p>
-                </div>
-              </div>
-              <div className="lab-move">
-                <Button
-                  variant="outline"
-                  aria-label="Bước trước"
-                  onClick={() => change(step - 1)}
-                  disabled={!step}
-                >
-                  <ArrowLeft />
-                  Trước
-                </Button>
-                <Button onClick={() => last ? openCourseMaterials() : change(step + 1)}>
-                  {last ? "Bài tập" : lesson.id === "ketnoi" && !current.program ? "Thử MakeCode" : "Tiếp theo"}
-                  <ArrowRight />
-                </Button>
-              </div>
-            </section>
+          <div className="lab-work lab-assembly" ref={work}>
+            <AssemblyStage
+              key={lesson.id}
+              lesson={lesson}
+              step={step}
+              onStep={change}
+              onPractice={openCourseMaterials}
+            />
           </div>
           {index !== 0 && (
             <div className="lab-warning">
@@ -495,6 +516,25 @@ export default function Guide() {
                 >
                   <span>{i < step ? <Check /> : i + 1}</span>
                   {item.title}
+
+                  <ChevronRight />
+                </button>
+              ))}
+
+              {["MakeCode", "Scratch"].map((name, i) => (
+                <button
+                  key={name}
+                  className="lab-row"
+                  onClick={() => {
+                    setScratch(i === 1);
+                    requestAnimationFrame(() =>
+                      document
+                        .getElementById("chuong-trinh")
+                        ?.scrollIntoView({ block: "start" }),
+                    );
+                  }}
+                >
+                  <span>{i ? <Blocks /> : <CodeXml />}</span>Thử với {name}
                   <ChevronRight />
                 </button>
               ))}
@@ -594,5 +634,62 @@ export default function Guide() {
         </main>
       )}
     </div>
+  );
+}
+
+function Challenge({
+  lesson,
+  step,
+  advance,
+}: {
+  lesson: Lesson;
+  step: number;
+  advance: () => void;
+}) {
+  const [wrong, setWrong] = useState(false);
+  const next = lesson.steps[step + 1];
+  const wire = next?.wire;
+  const intro = [
+    ["Căn cạnh nào?", "Cạnh vàng", "Cạnh USB"],
+    ["Lắp bo thế nào?", "Đẩy đều hai bên", "Ấn vào LED"],
+    ["Dùng cổng trên bo nào?", "micro:bit", "IObit"],
+    ["Chọn cáp USB", "Cáp dữ liệu", "Cáp chỉ sạc"],
+  ][step];
+  if (!wire && (!intro || lesson.id !== "ketnoi"))
+    return (
+      <p>
+        {next
+          ? "Chọn bước cuối để thử mô phỏng."
+          : "Thử các nút mô phỏng bên dưới mô hình."}
+      </p>
+    );
+  const question = wire ? "Nối từ " + wire.from + " đến đâu?" : intro[0];
+  const correct = wire?.to ?? intro[1];
+  const options = wire
+    ? lesson.steps.flatMap((s) => (s.wire ? [s.wire.to] : []))
+    : intro.slice(1);
+  return (
+    <label className="lab-challenge">
+      <span aria-live="polite">
+        {wrong ? "Chưa đúng. Thử lại nhé!" : question}
+      </span>
+      <select
+        value=""
+        aria-label={question}
+        onChange={(e) => {
+          if (e.target.value === correct) advance();
+          else setWrong(true);
+        }}
+      >
+        <option disabled value="">
+          Tự lắp thử
+        </option>
+        {[...new Set(options)]
+          .sort((a, b) => a.localeCompare(b, "vi"))
+          .map((option) => (
+            <option key={option}>{option}</option>
+          ))}
+      </select>
+    </label>
   );
 }

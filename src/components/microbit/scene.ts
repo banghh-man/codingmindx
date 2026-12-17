@@ -22,7 +22,11 @@ const black = "#161923",
   blue = "#095aa4",
   pink = "#d20d53";
 type Hole = [number, number, number];
-export function createAssembly(lesson: Lesson, step: number) {
+export function createAssembly(
+  lesson: Lesson,
+  step: number,
+  separateParts = false,
+) {
   const root = new T.Group();
   const intro = lesson.id === "ketnoi";
   let group = root;
@@ -141,6 +145,11 @@ export function createAssembly(lesson: Lesson, step: number) {
     color = "white",
     back = false,
   ) {
+    if (separateParts) {
+      group.userData.labels ??= [];
+      group.userData.labels.push({ s, x, y, z, w, d, color, back });
+      return;
+    }
     if (typeof document === "undefined") return;
     const canvas = document.createElement("canvas");
     canvas.width = Math.ceil((192 * w) / d);
@@ -330,18 +339,7 @@ export function createAssembly(lesson: Lesson, step: number) {
       const u = x + i * 0.4,
         v = z + 0.075 + j * 0.382;
       box(u, y + 0.022, v, 0.115, 0.042, 0.222, silver);
-      box(
-        u,
-        y + 0.055,
-        v,
-        0.102,
-        0.051,
-        0.14,
-        lesson.steps[step].program === "MakeCode" &&
-          ["01010", "11111", "11111", "01110", "00100"][j + 2][i + 2] === "1"
-          ? "#ff133b"
-          : "#e4cf9e",
-      );
+      box(u, y + 0.055, v, 0.102, 0.051, 0.14, "#e4cf9e");
       box(u + 0.105, y + 0.005, v - 0.16, 0.014, 0.009, 0.38, "#303342");
       box(u, y + 0.005, v - 0.16, 0.212, 0.009, 0.014, "#303342");
     }
@@ -383,8 +381,8 @@ export function createAssembly(lesson: Lesson, step: number) {
       gold,
     );
 
-  const { ports, program } = lesson.steps[step];
-  if (intro && (ports || program)) {
+  const { ports } = lesson.steps[step];
+  if (intro && ports) {
     part("Laptop");
     group.position.x = laptopOffset;
     box(4, 0.28, 0.1, 6.3, 0.43, 4.7, silver, 0.16);
@@ -403,15 +401,7 @@ export function createAssembly(lesson: Lesson, step: number) {
         );
     box(4, 0.501, 1.593, 2.23, 0.03, 1.18, "#94a2b6", 0.05);
     box(4, 2.49, -2.14, 6.29, 4.17, 0.21, black, 0.09);
-    box(
-      4,
-      2.49,
-      -2.02,
-      5.92,
-      3.79,
-      0.028,
-      program === "Scratch" ? "#417fed" : "#174b68",
-    );
+    box(4, 2.49, -2.02, 5.92, 3.79, 0.028, "#174b68");
     for (let i = 0; i < 4; i++)
       box(
         3.8 + Math.sin(i) * 0.61,
@@ -428,7 +418,7 @@ export function createAssembly(lesson: Lesson, step: number) {
     for (let pin = 0; pin < 4; pin++)
       box(0.807, 0.304, 0.29 + pin * 0.26, 0.008, 0.03, 0.09, gold);
   }
-  if (intro && (program || ports?.connected)) {
+  if (intro && ports?.connected) {
     part("USB-A_micro-USB");
     box(-3, 0.468, -3.99, 0.91, 0.414, 1.03, "#1560b2", 0.098);
     box(laptopOffset + 0.1, 0.29, 0.68, 1.42, 0.478, 1.34, "#185cac", 0.116);
@@ -615,14 +605,24 @@ export function createAssembly(lesson: Lesson, step: number) {
       [c, k + 0.43, d],
       [c, k, d],
     ];
-    pipe(path, i === step ? 0.079 : 0.055, wire.color);
+    pipe(path, 0.06, wire.color);
     for (const [u, t, v] of [wire.start, wire.end]) {
       box(u, t + 0.14, v, 0.202, 0.548, 0.2, plastic, 0.02);
       box(u, t + 0.33, v, 0.119, 0.108, 0.217, silver);
     }
   });
+  if (separateParts) return root;
   // Batch parts by material so the pin headers and fine electronics share draw calls.
   for (const p of root.children) {
+    // Keep the tube and its two plugs separate for the wiring animation.
+    if (p.name === "USB-A_micro-USB") continue;
+    if (p.name.startsWith("Wire_")) {
+      p.children.forEach((child, i) => {
+        child.castShadow = true;
+        child.name = i === 0 ? "Cable" : i <= 2 ? "StartPlug" : "EndPlug";
+      });
+      continue;
+    }
     const batches = new Map<T.Material, T.BufferGeometry[]>();
     for (const m of [...p.children]) {
       if (!(m instanceof T.Mesh) || m.material.map) continue;
@@ -649,6 +649,7 @@ export function disposeAssembly(root: T.Object3D) {
   const materials = new Set<T.Material>();
   root.traverse((m) => {
     if (m instanceof T.Mesh) {
+      if (m instanceof T.InstancedMesh) m.dispose();
       m.geometry.dispose();
       if (!materials.has(m.material)) {
         m.material.map?.dispose();
