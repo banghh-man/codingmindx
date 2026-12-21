@@ -312,15 +312,16 @@ const parts: Part[] = [
   },
 ];
 
-const tips: Record<string,string> = {
- bo:"Trong MakeCode, cho nút A hiện trái tim và nút B hiện mặt cười. Bấm thử hai nút trên bo ảo.",
- io:"Tìm số 2 trên mạch rồi lần theo cột đó. Em có nhận ra ba hàng màu vàng, đỏ và đen không?",
- usb:"So sánh hai đầu cáp trong ảnh. Tìm đầu nhỏ vừa với cổng trên đỉnh micro:bit.",
- day:"Lần theo dây đỏ từ tấm dò tới mạch xanh. Sau đó tìm hai đầu của dây nâu.",
- den:"Vẽ ba ô màu xanh, vàng, đỏ. Nếu mỗi màu sáng lần lượt 6, 3 và 6 giây, một vòng kéo dài bao lâu?",
- rain:"Quan sát các đường đồng trên tấm dò. Em hãy chỉ vị trí có thể nhỏ nước và phần cần giữ khô.",
- ir:"Phóng to ảnh và tìm ba chữ DO, GND, VCC. Chân nào gửi tín hiệu về micro:bit?",
- sonar:"Hãy tưởng tượng em vỗ tay trước một bức tường. Khi em đứng xa hơn, tiếng vọng đến sớm hay muộn hơn?"
+const tips: Record<string, string> = {
+  bo: "Trong MakeCode, cho nút A hiện trái tim và nút B hiện mặt cười. Bấm thử hai nút trên bo ảo.",
+  io: "Tìm số 2 trên mạch rồi lần theo cột đó. Em có nhận ra ba hàng màu vàng, đỏ và đen không?",
+  usb: "So sánh hai đầu cáp trong ảnh. Tìm đầu nhỏ vừa với cổng trên đỉnh micro:bit.",
+  day: "Lần theo dây đỏ từ tấm dò tới mạch xanh. Sau đó tìm hai đầu của dây nâu.",
+  den: "Vẽ ba ô màu xanh, vàng, đỏ. Nếu mỗi màu sáng lần lượt 6, 3 và 6 giây, một vòng kéo dài bao lâu?",
+  rain: "Quan sát các đường đồng trên tấm dò. Em hãy chỉ vị trí có thể nhỏ nước và phần cần giữ khô.",
+  ir: "Phóng to ảnh và tìm ba chữ DO, GND, VCC. Chân nào gửi tín hiệu về micro:bit?",
+  sonar:
+    "Hãy tưởng tượng em vỗ tay trước một bức tường. Khi em đứng xa hơn, tiếng vọng đến sớm hay muộn hơn?",
 };
 
 export function Catalog() {
@@ -350,10 +351,11 @@ export function Catalog() {
   const photo = photos[active];
   return (
     <main>
-      <header className="lab-title">
+      <header className="lab-title" data-banner="kit">
         <div>
           <div className="lab-overline">Bài 00</div>
           <h1>Giới thiệu linh kiện</h1>
+          <p>Khám phá các bo mạch, cảm biến và dây nối trong bộ kit.</p>
         </div>
       </header>
       <p>
@@ -445,7 +447,13 @@ export function Catalog() {
               }
             }}
           >
-            {!large && <div aria-hidden="true" className="part-backdrop" style={{backgroundImage: 'url("' + selectedImage.src + '")'}} />}
+            {!large && (
+              <div
+                aria-hidden="true"
+                className="part-backdrop"
+                style={{ backgroundImage: 'url("' + selectedImage.src + '")' }}
+              />
+            )}
             <div className="part-layout">
               <div className="part-gallery">
                 <button
@@ -476,15 +484,15 @@ export function Catalog() {
                 )}
               </div>
               <section>
-                            <header>
-              <span className="part-dialog-kind">{selected.kind}</span>
-              <DialogTitle className="mt-2 text-2xl font-bold md:text-3xl">
-                {selected.name}
-              </DialogTitle>
-              <DialogDescription className="mt-2 text-base text-muted-foreground">
-                {selected.details[0].value}
-              </DialogDescription>
-            </header>
+                <header>
+                  <span className="part-dialog-kind">{selected.kind}</span>
+                  <DialogTitle className="mt-2 text-2xl font-bold md:text-3xl">
+                    {selected.name}
+                  </DialogTitle>
+                  <DialogDescription className="mt-2 text-base text-muted-foreground">
+                    {selected.details[0].value}
+                  </DialogDescription>
+                </header>
 
                 <Table className="part-details-table">
                   <thead>
@@ -502,7 +510,10 @@ export function Catalog() {
                     ))}
                   </tbody>
                 </Table>
-                <aside className="part-tip"><strong>Em thử nhé</strong><p>{tips[selected.id]}</p></aside>
+                <aside className="part-tip">
+                  <strong>Em thử nhé</strong>
+                  <p>{tips[selected.id]}</p>
+                </aside>
               </section>
             </div>
           </DialogContent>

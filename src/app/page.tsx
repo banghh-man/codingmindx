@@ -10,3 +10,4 @@ export const metadata: Metadata = {
 export default function Page() {
   return <MicrobitGuide />;
 }
+import "./studio.css";

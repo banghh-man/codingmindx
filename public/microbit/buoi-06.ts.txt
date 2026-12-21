@@ -1,6 +1,6 @@
 let tuTruong = 800
 function kiemTra() {
-    if (tuTruong < 600) {
+    if (tuTruong < 300) {
         basic.showNumber(90)
     } else {
         basic.showNumber(30)

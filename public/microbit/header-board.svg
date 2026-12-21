@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="170" viewBox="0 0 450 170" fill="none">
+<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff" opacity=".25"/></pattern>
+<pattern id="led" width="13" height="13" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#fff" opacity=".29"/></pattern></defs>
+<rect width="450" height="170" fill="url(#dots)"/>
+<g stroke="#ffcbbe" stroke-width="2" opacity=".55"><path d="M0 56H99L134 21H224M0 89H146L183 126H242M62 142H125L161 106H260M450 34H386L348 72M450 129H392L349 86"/><circle cx="224" cy="21" r="4"/><circle cx="62" cy="142" r="4"/><circle cx="386" cy="34" r="4"/></g>
+<g transform="translate(208 2) rotate(-13 91 75)">
+<rect width="182" height="150" rx="17" stroke="#fff" stroke-width="2" fill="#670e15"/>
+<path d="M4 40V17Q4 4 17 4H40ZM46 4H65L39 30V11Z" fill="#fc7478"/>
+<g transform="translate(58 38)"><rect width="65" height="65" fill="url(#led)"/>
+<path d="M6 19H19V32H32V19H45V6H58" stroke="#ffcf86" stroke-width="6" transform="translate(0 8)"/></g>
+<g stroke="white" stroke-width="2"><circle cx="24" cy="71" r="11"/><circle cx="158" cy="71" r="11"/><rect x="71" y="9" width="40" height="17" rx="8"/></g>
+<path d="M2 127H180V137Q180 149 166 149H15Q2 149 2 137Z" fill="#ffd183"/>
+<g stroke="#771919" stroke-width="10" stroke-linecap="round"><path d="M20 137h1m34 0h1m34 0h1m34 0h1m34 0h1"/></g></g></svg>

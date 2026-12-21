@@ -1,6 +1,16 @@
 "use client";
-import { useState, useRef } from "react";
+import {
+  PanelLeftClose,
+  PanelLeftOpen,
+  LayoutGrid,
+  PanelLeft,
+  FlaskConical,
+  Clapperboard,
+} from "lucide-react";
+import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
+
+import { Projects } from "./projects";
 import { Catalog } from "./catalog";
 import { Practice } from "./practice";
 import dynamic from "next/dynamic";
@@ -15,7 +25,6 @@ import {
   CloudRain,
   Radio,
   Ruler,
-  Unplug,
   BookOpen,
   Download,
   ExternalLink,
@@ -36,6 +45,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { lessons, type Lesson } from "./lessons";
+const Traffic = dynamic(() => import("./traffic"), { ssr: false });
 const Viewer = dynamic(() => import("./viewer"), {
   ssr: false,
   loading: () => (
@@ -128,7 +138,11 @@ const scratchResults = [
 function Safety() {
   return (
     <Dialog>
-      <DialogTrigger className="lab-help">
+      <DialogTrigger
+        className="lab-help"
+        title="Quy tắc an toàn"
+        aria-label="Quy tắc an toàn"
+      >
         <ShieldCheck />
         Quy tắc an toàn
       </DialogTrigger>
@@ -326,7 +340,36 @@ function Program({
   );
 }
 
-export default function Guide() {
+export default function Guide({ lab = false }: { lab?: boolean }) {
+  const [sidebar, setSide] = useState("full");
+  useEffect(() => {
+    let side = "";
+    try {
+      side = localStorage.getItem("mindx-sidebar") || "";
+    } catch {}
+    const value = ["dock", "hidden", "full"].includes(side)
+      ? side
+      : lab
+        ? "dock"
+        : "full";
+    queueMicrotask(() => setSide(value));
+  }, [lab]);
+  function sidebarMode(mode: string) {
+    setSide(mode);
+    try {
+      localStorage.setItem("mindx-sidebar", mode);
+    } catch {}
+  }
+  const [extra, show] = useState(lab ? "Xưởng nghiên cứu" : "");
+  const [initial, begin] = useState(0);
+  const [workshop, setWorkshop] = useState("");
+  function navigate(page: string, session = "") {
+    setWorkshop(session);
+    show(page);
+    setPractice(false);
+    setCatalog(false);
+    window.scrollTo(0, 0);
+  }
   const [catalog, setCatalog] = useState(false);
   const [practice, setPractice] = useState(false);
   const [guideIndex, setGuideIndex] = useState(0);
@@ -342,6 +385,7 @@ export default function Guide() {
     setStep(i);
   }
   function choose(i: number) {
+    show("");
     if (i === -1) {
       setCatalog(true);
       setPractice(false);
@@ -369,6 +413,8 @@ export default function Guide() {
   function openCourseMaterials() {
     setGuideIndex(index);
     setGuideStep(step);
+    show("");
+    begin(0);
     setPractice(true);
     setCatalog(false);
     window.scrollTo(0, 0);
@@ -389,7 +435,17 @@ export default function Guide() {
     work.current?.scrollIntoView({ block: "start" });
   }
   return (
-    <div className="lab">
+    <div className={"lab nav-" + sidebar}>
+      {sidebar === "hidden" && (
+        <button
+          title="Hiện thanh bên"
+          aria-label="Hiện thanh bên"
+          className="restore-nav"
+          onClick={() => sidebarMode("full")}
+        >
+          <PanelLeftOpen />
+        </button>
+      )}
       <aside className="lab-side">
         <div className="lab-brand">
           <Image
@@ -408,6 +464,8 @@ export default function Guide() {
         <nav aria-label="Bài hướng dẫn">
           <button
             aria-current={!practice && catalog ? "page" : undefined}
+            title="Giới thiệu linh kiện"
+            aria-label="Giới thiệu linh kiện"
             onClick={() => choose(-1)}
           >
             <Box />
@@ -421,8 +479,12 @@ export default function Guide() {
             return (
               <button
                 key={l.id}
+                title={l.name}
+                aria-label={l.name}
                 aria-current={
-                  !practice && !catalog && i === index ? "page" : undefined
+                  !extra && !practice && !catalog && i === index
+                    ? "page"
+                    : undefined
                 }
                 onClick={() => choose(i)}
               >
@@ -437,30 +499,69 @@ export default function Guide() {
           })}
         </nav>
         <div className="lab-overline">Bài thực hành</div>
-        <nav aria-label="Bài thực hành" className="practice-nav">
+        <nav aria-label="Bài thực hành" className="practice-nav expanded">
+          {["Xưởng nghiên cứu", "Dự án thực tế"].map((title, i) => {
+            const Icon = [FlaskConical, Clapperboard][i];
+            return (
+              <button
+                key={title}
+                title={title}
+                aria-label={title}
+                aria-current={extra === title ? "page" : undefined}
+                onClick={() => navigate(title, extra === title ? workshop : "")}
+              >
+                <Icon />
+                <span>{title}</span>
+                <ChevronRight />
+              </button>
+            );
+          })}
           <button
+            title="Bài tập về nhà"
+            aria-label="Bài tập về nhà"
             aria-current={practice ? "page" : undefined}
             onClick={() => {
+              show("");
+              begin(0);
               setPractice(true);
               window.scrollTo(0, 0);
             }}
           >
             <GraduationCap />
-            <span>
-              <small>7 buổi</small>Bài tập theo buổi
-            </span>
+            <span>Bài tập về nhà</span>
             <ChevronRight />
           </button>
         </nav>
-        <div className="lab-bottom">
-          <Unplug />
-          <b>Rút nguồn trước khi lắp</b>
-          <p>Nhờ thầy cô kiểm tra dây trước khi cấp điện.</p>
-          <Safety />
-        </div>
+        <div className="nav-footer">
+          <Safety />{" "}
+          <div className="side-actions">
+            <button
+              aria-label={
+                sidebar === "dock" ? "Mở rộng thanh bên" : "Chế độ Dock"
+              }
+              title={sidebar === "dock" ? "Mở rộng thanh bên" : "Chế độ Dock"}
+              onClick={() => sidebarMode(sidebar === "dock" ? "full" : "dock")}
+            >
+              {sidebar === "dock" ? <PanelLeft /> : <LayoutGrid />}
+            </button>
+            <button
+              title="Ẩn thanh bên"
+              aria-label="Ẩn thanh bên"
+              onClick={() => sidebarMode("hidden")}
+            >
+              <PanelLeftClose />
+            </button>
+          </div>
+        </div>{" "}
       </aside>
-      {practice ? (
+      {extra === "Xưởng nghiên cứu" ? (
+        <Traffic key={workshop} sessionId={workshop} onSession={setWorkshop} />
+      ) : extra ? (
+        <Projects />
+      ) : practice ? (
         <Practice
+          initial={initial}
+          lab={(session) => navigate("Xưởng nghiên cứu", session)}
           onMaterial={openLessonMaterials}
           returnToCourse={returnToCourse}
         />
@@ -468,15 +569,39 @@ export default function Guide() {
         <Catalog />
       ) : (
         <main>
-          <header className="lab-title">
+          <header className="lab-title" data-banner={lesson.id}>
+            {lesson.id === "ketnoi" && (
+              <svg className="banner-heart" viewBox="0 0 480 360" aria-hidden="true">
+                {/* Align the 5×5 LEDs with the angled board in banner-ketnoi.png. */}
+                <g transform="matrix(22 12.5 -15 16.6 221 123)">
+                  {["01010", "11111", "11111", "01110", "00100"].map((row, y) =>
+                    [...row].map((bit, x) => bit === "1" && (
+                      <rect key={y * 5 + x} x={x - 0.19} y={y - 0.25}
+                        width=".38" height=".5" rx=".06" />
+                    )),
+                  )}
+                </g>
+              </svg>
+            )}
+            {["den", "hongngoai", "sieum"].includes(lesson.id) && (
+              <span
+                className="banner-signal"
+                aria-hidden="true"
+                key={lesson.id}
+              >
+                <i />
+                <i />
+                <i />
+              </span>
+            )}
             <div>
               <div className="lab-overline">
                 Bài 0{index + 1} <span> / 05</span>
               </div>
               <h1>{lesson.name}</h1>
+              <p>{lesson.subtitle}</p>
             </div>
             <div className="lab-actions">
-              <Safety />
               <Button onClick={program} variant="outline">
                 <CodeXml />
                 Chương trình

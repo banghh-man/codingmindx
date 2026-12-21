@@ -81,7 +81,7 @@ export const course = [
     short: "Nam châm và servo",
     pages: "6–15, 18–24",
     guide: 0,
-    goal: "So sánh từ trường giả lập để biết cửa đang đóng hay mở.",
+    goal: "Bài tải về mô phỏng báo động khi nam châm rời cửa. Trong xưởng, thử khóa từ mở cửa khi đưa nam châm lại gần micro:bit.",
     scratch: [
       "Bấm cờ xanh. Nhấn A để đặt nam châm ở gần, B để đặt ở xa. Quan sát số đo giả lập.",
       "Đặt giá trị ban đầu 800. A đặt 800, B đặt 200. Dưới 300 thì chọn phông Mở • Báo động, còn lại chọn Đóng.",

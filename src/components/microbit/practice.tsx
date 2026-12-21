@@ -1,3 +1,4 @@
+import { Extras } from "./projects";
 import { useState } from "react";
 import {
   Blocks,
@@ -11,35 +12,55 @@ import { Button } from "@/components/ui/button";
 import { course } from "./course";
 import { lessons } from "./lessons";
 
-export function Practice({ onMaterial, returnToCourse }: { onMaterial: (index: number) => void; returnToCourse?: () => void }) {
-  const [active, setActive] = useState(0);
+export function Practice({
+  initial,
+  lab,
+  onMaterial,
+  returnToCourse,
+}: {
+  initial: number;
+  lab: (session: string) => void;
+  onMaterial: (index: number) => void;
+  returnToCourse?: () => void;
+}) {
+  const [active, setActive] = useState(initial);
   const item = course[active];
   const base = "/microbit/buoi-" + item.n;
-  const materialLinks = item.n === "07"
-    ? [
-        { index: 4, label: "Cảm biến khoảng cách" },
-        { index: 2, label: "Cảm biến mưa" },
-        { index: 3, label: "Cảm biến hồng ngoại" },
-      ]
-    : [{ index: item.guide, label: `Bài hướng dẫn · ${lessons[item.guide].name}` }];
+  const materialLinks =
+    item.n === "07"
+      ? [
+          { index: 4, label: "Cảm biến khoảng cách" },
+          { index: 2, label: "Cảm biến mưa" },
+          { index: 3, label: "Cảm biến hồng ngoại" },
+        ]
+      : [
+          {
+            index: item.guide,
+            label: `Bài hướng dẫn · ${lessons[item.guide].name}`,
+          },
+        ];
   return (
-    <main>
-      <header className="lab-title">
+    <main className="homework">
+      <header className="lab-title" data-banner="homework">
         <div>
-          <div className="lab-overline">{item.short} · Bài {item.n}</div>
-          <h1>{item.title}</h1>
+          <div className="lab-overline">
+            Buổi {item.n} · {item.short}
+          </div>
+          <h1>Bài tập về nhà</h1>
+          <p>Chọn một buổi, làm bài chính rồi thử sức với phần mở rộng.</p>
         </div>
-        <div className="lab-actions"><Button variant="outline" onClick={returnToCourse}>Quay lại hướng dẫn</Button><Button variant="outline" asChild><a href="/microbit/bai-thuc-hanh.zip" download><Download />Tải đủ 7 buổi</a></Button></div>
+        <div className="lab-actions">
+          <Button variant="outline" onClick={returnToCourse}>
+            Quay lại hướng dẫn
+          </Button>
+          <Button variant="outline" asChild>
+            <a href="/microbit/bai-thuc-hanh.zip" download>
+              <Download />
+              Tải toàn bộ bài tập
+            </a>
+          </Button>
+        </div>
       </header>
-      <div className="lab-actions mb-5">
-        <strong>Ôn tập tại nhà · Không cần bộ micro:bit</strong>
-        <Button variant="outline" asChild>
-          <a download href="/microbit/hoc-vien.zip">
-            <Download />
-            Gói học viên · Chỉ đề và bài cho học viên
-          </a>
-        </Button>
-      </div>
       <nav aria-label="Chọn buổi học" className="practice-tabs">
         {course.map((entry, i) => (
           <button
@@ -53,29 +74,43 @@ export function Practice({ onMaterial, returnToCourse }: { onMaterial: (index: n
         ))}
       </nav>
       <section key={item.n} className="practice-lesson" aria-live="polite">
-            <div className="practice-heading">
-          <div className="lab-overline">
-            Buổi {item.n} · {item.short}
+        <div className="practice-heading">
+          <div>
+            <div className="lab-overline">Bài tập chính · Buổi {item.n}</div>
+            <h2>{item.title}</h2>
+            <p>{item.goal}</p>
           </div>
-          <h2>{item.title}</h2>
-          <p>{item.goal}</p>
+          <Button onClick={() => lab(item.n)}>
+            Mở buổi {item.n} trong xưởng →
+          </Button>
         </div>
-        <div className="lab-hint practice-hint" id="tom-tat-bai">
-          <Lightbulb />
+        <details className="homework-resources" id="tom-tat-bai">
+          <summary>
+            <Lightbulb /> Gợi ý, học liệu và đề bài
+          </summary>
           <div className="practice-hint-content">
             <p>{item.note}</p>
             <div className="practice-material-links">
-              <strong>Đi đến học liệu</strong>
               {materialLinks.map(({ index, label }) => (
-                <button className="practice-material-button" key={index} type="button" onClick={() => onMaterial(index)}>
+                <button
+                  className="practice-material-button"
+                  key={index}
+                  type="button"
+                  onClick={() => onMaterial(index)}
+                >
                   <Cable />
                   {label}
                 </button>
               ))}
-              <a download href={base + ".txt"}>Tải đề bài buổi {item.n} <Download /></a>
+              <a download href={base + ".txt"}>
+                Tải đề bài buổi {item.n} <Download />
+              </a>
+              <a download href="/microbit/hoc-vien.zip">
+                Gói bài tập học viên <Download />
+              </a>
             </div>
           </div>
-        </div>
+        </details>
         <div className="lab-grid">
           {[true, false].map((s) => {
             const tool = s ? "Scratch" : "MakeCode",
@@ -94,7 +129,7 @@ export function Practice({ onMaterial, returnToCourse }: { onMaterial: (index: n
                           [
                             "1 · Chạy bài mẫu",
                             "2 · Mở bài cho học viên",
-                            "Tự kiểm tra",
+                            "3 · Tự kiểm tra",
                           ][i]
                         }
                       </b>
@@ -142,6 +177,7 @@ export function Practice({ onMaterial, returnToCourse }: { onMaterial: (index: n
           })}
         </div>
       </section>
+      <Extras key={active} index={active} />
     </main>
   );
 }

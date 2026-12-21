@@ -101,8 +101,7 @@
 .lab-counter,
 .lab-side nav small {
   font:
-    700 12px/1.5 Arial,
-    sans-serif;
+    700 12px/1.5 Cambria, Georgia, serif;
   letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--red);
@@ -277,7 +276,7 @@ body:has(.lab-stage.wide) {
   z-index: 1;
   transform: translate(-50%, -145%);
   pointer-events: none;
-  font: bold 15px/25px Arial;
+  font: bold 15px/25px Cambria, Georgia, serif;
   width: 30px;
   height: 30px;
   border-radius: 50%;
@@ -309,7 +308,7 @@ body:has(.lab-stage.wide) {
 .lab-tool,
 .lab-tools-bottom {
   padding: 16px 18px;
-  font: 600 14px/1.3 Arial;
+  font: 600 14px/1.3 Cambria, Georgia, serif;
   color: #414b5a;
 }
 .lab-tool > span {
@@ -428,7 +427,7 @@ body:has(.lab-stage.wide) {
   border-radius: 50%;
   background: var(--red);
   color: white;
-  font: bold 14px Arial;
+  font: bold 14px Cambria, Georgia, serif;
 }
 .lab-hint,
 .lab-warning {
