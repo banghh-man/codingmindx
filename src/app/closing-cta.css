@@ -1,0 +1,276 @@
+.home .closing-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(1560px, calc(100% - 80px));
+  margin: 24px auto 0;
+  border: 1px solid #f8dce3;
+  border-radius: 28px;
+  container-type: inline-size;
+  background-color: #fff0f3;
+  background-image:
+    radial-gradient(ellipse at 20% 40%, #fff9fbd9, transparent 65%),
+    repeating-linear-gradient(25deg, #ec385310 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(-25deg, #ec385310 0 1px, transparent 1px 48px);
+  color: #080809;
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+}
+.home .closing-cta::before,
+.home .closing-cta::after {
+  content: "";
+  position: absolute;
+  width: clamp(90px, 8cqw, 130px);
+  height: clamp(45px, 4.5cqw, 72px);
+  background: linear-gradient(135deg, #c80025, #f00035 70%, #b90025);
+  clip-path: polygon(0 0, 100% 0, 26% 100%, 0 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+.home .closing-cta::before {
+  top: 0;
+  left: -2%;
+}
+.home .closing-cta::after {
+  bottom: 0;
+  right: -2%;
+  transform: rotate(180deg);
+}
+.home .closing-circuits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #f40035;
+  opacity: 0.8;
+  z-index: -1;
+  pointer-events: none;
+}
+.home .closing-cta-layout {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: calc(100% - 64px);
+  margin-inline: auto;
+  min-height: clamp(300px, 24cqw, 375px);
+  padding-block: 28px;
+}
+.home .closing-cta-copy {
+  position: relative;
+  width: 31%;
+  z-index: 2;
+}
+.home .closing-cta h2 {
+  margin: 0;
+  font-size: clamp(27px, 2.8cqw, 44px);
+  font-weight: 700;
+  line-height: 1.27;
+  letter-spacing: -2px;
+  color: #080809;
+}
+.home .closing-cta h2 > span {
+  display: block;
+  white-space: nowrap;
+}
+.home .closing-cta h2 > .closing-title-accent {
+  color: #e1002e;
+  font-size: 1.1em;
+}
+.home .closing-cta-copy p {
+  margin: 21px 0 0;
+  color: #45454c;
+  font-size: clamp(14px, 1.3cqw, 21px);
+  font-weight: 600;
+  line-height: 1.65;
+  letter-spacing: -0.6px;
+  white-space: nowrap;
+}
+.home .closing-cta-copy p::before {
+  content: "";
+  display: block;
+  width: 76px;
+  height: 5px;
+  margin-bottom: 18px;
+  background: #e60032;
+}
+.home .closing-cta-artwork {
+  position: absolute;
+  left: 32%;
+  bottom: 2%;
+  width: auto;
+  max-width: 49%;
+  height: 94%;
+  z-index: 1;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 4%, #000 97%, transparent);
+  mask-composite: intersect;
+}
+.home .closing-cta-action {
+  position: relative;
+  z-index: 3;
+  width: 27%;
+  transform: translateY(-12px);
+}
+.home .closing-start-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 62px;
+  padding: 14px 22px;
+  border-radius: 100px;
+  border: 1px solid #f01847;
+  background: linear-gradient(135deg, #ec002e, #cb0029);
+  box-shadow:
+    0 13px 23px -9px #bf002c77,
+    inset 0 1px 0 #ffffff36;
+  color: #fff;
+  font-size: clamp(17px, 1.85cqw, 29px);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.home .closing-start-button svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  stroke-width: 2;
+}
+.home .closing-start-button:hover {
+  background: linear-gradient(135deg, #d9002b, #af0022);
+  box-shadow: 0 15px 26px -9px #bf002c88;
+}
+.home .closing-start-button:focus-visible {
+  outline: 3px solid #8a0026;
+  outline-offset: 5px;
+}
+@media (max-width: 1200px) and (min-width: 1001px) {
+  .home .closing-cta-layout {
+    width: calc(100% - 48px);
+    min-height: 300px;
+  }
+  .home .closing-cta h2 {
+    font-size: 2.8cqw;
+    letter-spacing: -1.5px;
+  }
+  .home .closing-cta-copy p {
+    font-size: 1.3cqw;
+  }
+  .home .closing-start-button {
+    min-height: 61px;
+    padding-inline: 16px;
+    font-size: 1.8cqw;
+    gap: 10px;
+  }
+}
+@media (max-width: 1000px) {
+  .home .closing-cta {
+    width: calc(100% - 64px);
+    border-radius: 24px;
+  }
+  .home .closing-cta-layout {
+    width: calc(100% - 48px);
+    min-height: 0;
+    padding-block: 30px 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 12px 10px;
+  }
+  .home .closing-cta-copy {
+    width: auto;
+  }
+  .home .closing-cta h2 {
+    font-size: clamp(25px, 3.7cqw, 34px);
+    letter-spacing: -1.3px;
+  }
+  .home .closing-cta-copy p {
+    font-size: 14px;
+    white-space: normal;
+    max-width: 280px;
+    margin-top: 22px;
+  }
+  .home .closing-cta-copy p::before {
+    width: 52px;
+    height: 4px;
+    margin-bottom: 17px;
+  }
+  .home .closing-cta-artwork {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 112%;
+    max-width: none;
+    height: auto;
+    margin-left: -8%;
+  }
+  .home .closing-cta-action {
+    width: auto;
+    grid-column: 1 / -1;
+    justify-self: center;
+    transform: none;
+  }
+  .home .closing-start-button {
+    width: auto;
+    min-height: 52px;
+    padding: 12px 26px;
+    font-size: 19px;
+  }
+}
+@media (max-width: 580px) {
+  .home .closing-cta {
+    width: calc(100% - 48px);
+    border-radius: 20px;
+    margin-top: 10px;
+  }
+  .home .closing-cta-layout {
+    width: calc(100% - 36px);
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 28px 24px;
+    gap: 8px;
+  }
+  .home .closing-cta-copy {
+    text-align: center;
+  }
+  .home .closing-cta h2 {
+    font-size: clamp(22px, 6.4vw, 30px);
+    letter-spacing: -1.1px;
+  }
+  .home .closing-cta-copy p {
+    max-width: none;
+    font-size: 14px;
+    margin-top: 13px;
+  }
+  .home .closing-cta-copy p::before {
+    margin: 0 auto 12px;
+  }
+  .home .closing-cta-artwork {
+    width: 100%;
+    max-width: 290px;
+    max-height: 205px;
+    margin: -5px auto -7px;
+    justify-self: center;
+  }
+  .home .closing-cta-action {
+    width: 100%;
+  }
+  .home .closing-start-button {
+    min-height: 50px;
+    font-size: 17px;
+    padding-inline: 16px;
+    gap: 15px;
+  }
+  .home .closing-circuits {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home .closing-start-button {
+    transition: none;
+  }
+}

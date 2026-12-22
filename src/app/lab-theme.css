@@ -1,0 +1,1145 @@
+/* Shared visual language for lessons, parts, homework, projects and the studio. */
+.learning-shell {
+  --primary: #404040;
+  --primary-hover: #323232;
+  --accent: #efefef;
+  --accent-foreground: #404040;
+  --ring: #515151;
+  --border: #dadada;
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+  background: #f9f9f9;
+  color: #313131;
+}
+.learning-topbar {
+  min-height: 76px;
+  padding: 12px 30px;
+  border-bottom: 1px solid #dadada;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  background: #fbfbfb;
+}
+.learning-topbar a {
+  text-decoration: none;
+}
+.learning-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+.learning-brand img {
+  width: 80px;
+  height: 39px;
+  object-fit: contain;
+}
+.learning-brand > span {
+  font-size: 14px;
+  border-left: 1px solid #dadada;
+  padding-left: 14px;
+}
+.learning-breadcrumb {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #858585;
+  font-size: 14px;
+}
+.learning-topbar > div {
+  margin-left: auto;
+  display: flex;
+  gap: 25px;
+  font-size: 14px;
+}
+.learning-topbar > div a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.learning-topbar > div a:last-child {
+  background: #ececec;
+  padding: 9px 12px;
+  border-radius: 6px;
+}
+.learning-shell .lab {
+  --red: #424242;
+  --ink: #313131;
+  --sub: #6d6d6d;
+  --primary: #404040;
+  --primary-hover: #323232;
+  --accent: #e7e7e7;
+  --accent-foreground: #404040;
+  background: #f9f9f9;
+  font-size: 15px;
+  min-height: calc(100dvh - 76px);
+}
+.learning-shell .lab .lab-side {
+  background: #303030;
+  color: #e2e2e2;
+  top: 0;
+  height: 100dvh;
+  padding-top: 22px;
+  gap: 15px;
+  border-right: 1px solid #292929;
+}
+.learning-shell .lab.nav-full .lab-brand {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #ffffff20;
+  border-radius: 0;
+  padding: 5px 4px 22px;
+  gap: 10px;
+}
+.learning-shell .lab.nav-full .lab-brand b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.learning-shell .lab.nav-full .lab-brand small {
+  font-size: 14px;
+  color: #acacac;
+  margin-top: 5px;
+  letter-spacing: 0;
+}
+.learning-shell .lab-brand img {
+  width: 33px;
+  height: 33px;
+  border-radius: 8px;
+}
+.learning-shell .lab.nav-full .lab-side .lab-overline {
+  font-size: 14px;
+  letter-spacing: 1.3px;
+  color: #969696;
+  padding: 7px 9px;
+}
+.learning-shell .lab.nav-full .lab-side .lab-overline:after {
+  display: none;
+}
+.learning-shell .lab.nav-full .lab-side nav button {
+  background: transparent;
+  border-radius: 8px;
+  padding: 10px 8px;
+  font-size: 14px;
+  gap: 9px;
+  box-shadow: none;
+}
+.learning-shell .lab.nav-full .lab-side nav button:hover {
+  background: #ffffff0e;
+}
+.learning-shell .lab.nav-full .lab-side nav button[aria-current] {
+  background: #dbdbdb;
+  color: #303030;
+}
+.learning-shell .lab-side nav button[aria-current] small {
+  color: #414141;
+}
+.learning-shell .lab.nav-full .lab-side nav button > svg:first-child {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  stroke-width: 1.6;
+}
+.learning-shell
+  .lab.nav-full
+  .lab-side
+  nav
+  button[aria-current]
+  > svg:first-child {
+  background: #30303010;
+  color: #303030;
+}
+.learning-shell .lab-side nav small {
+  font-size: 14px;
+  color: #9d9d9d;
+}
+.learning-shell .lab.nav-dock .lab-side nav button[aria-current] {
+  background: #dbdbdb;
+  color: #303030;
+}
+.learning-shell .nav-footer {
+  border-top: 1px solid #ffffff20;
+  padding-top: 14px;
+}
+.learning-shell .nav-footer .lab-help {
+  font-size: 14px;
+  color: #acacac;
+}
+.learning-shell .lab .side-actions button {
+  background: #ffffff0a;
+  border-color: #ffffff20;
+  color: #bbbbbb;
+}
+.learning-shell .lab main {
+  padding: 28px;
+  min-width: 0;
+}
+.learning-shell .lab main > .lab-title {
+  background: #ececec;
+  color: #303030;
+  border: 1px solid #d5d5d5;
+  border-radius: 12px;
+  box-shadow: none;
+  min-height: 135px;
+  padding: 24px 28px;
+}
+.learning-shell .lab main > .lab-title h1 {
+  color: #303030;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -1px;
+}
+.learning-shell .lab main > .lab-title p {
+  color: #646464;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.learning-shell .lab main > .lab-title .lab-overline,
+.learning-shell .lab main > .lab-title .lab-overline span {
+  color: #787878;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.learning-shell .lab main > .lab-title .lab-actions :is(a, button) {
+  background: #fbfbfb;
+  color: #404040;
+  border-color: #cbcbcb;
+  font-size: 14px;
+  border-radius: 7px;
+}
+.learning-shell .lab main > .lab-title .lab-actions :is(a, button):hover {
+  background: #c7c7c7;
+}
+.learning-shell .lab main > .lab-title:before {
+  opacity: 0.65;
+}
+.learning-shell .lab main > .lab-title:after {
+  display: none;
+}
+.learning-shell .lab .lab-work,
+.learning-shell .lab .lab-paper {
+  box-shadow: none;
+  border-color: #dadada;
+  border-radius: 12px;
+}
+.learning-shell .lab .lab-stage {
+  background:
+    radial-gradient(#bfbfbf85 0.75px, transparent 1px) 0 0/20px 20px,
+    linear-gradient(155deg, #f8f8f8, #e9e9e9);
+}
+.learning-shell .lab h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.learning-shell .lab h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.learning-shell .lab .lab-paper {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.learning-shell .lab .lab-paper h2 {
+  font-size: 19px;
+}
+.learning-shell .lab .lab-row {
+  font-size: 14px;
+}
+.learning-shell .lab .lab-overline {
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.learning-shell .lab .lab-tool,
+.learning-shell .lab .lab-tools-bottom {
+  background: #fbfbfb;
+  border-color: #dadada;
+  font-size: 14px;
+}
+.learning-shell .lab .lab-tool button,
+.learning-shell .lab .lab-tools-bottom button {
+  border-color: #d5d5d5;
+  border-radius: 6px;
+}
+.learning-shell .lab .wiring-step {
+  background: #fff;
+  border-color: #dadada;
+}
+.learning-shell .lab .wiring-step h2 {
+  font-size: 18px;
+}
+.learning-shell .lab .wiring-step h2 span {
+  font-size: 14px;
+}
+.learning-shell .lab .wiring-step p {
+  font-size: 14px;
+}
+.learning-shell .lab .wiring-step .wiring-check {
+  font-size: 14px;
+  color: #6d6d6d;
+}
+.learning-shell .lab .wiring-step select {
+  font-size: 14px;
+  border-color: #dadada;
+}
+.learning-shell .lab .assembly-footer {
+  background: #eeeeee;
+  border-color: #dadada;
+  font-size: 14px;
+}
+.learning-shell .lab .assembly-footer button {
+  font-size: 14px;
+}
+.learning-shell .lab .lab-warning {
+  border: 1px solid #dedede;
+  border-radius: 8px;
+  background: #f8f8f8;
+  font-size: 14px;
+}
+.learning-shell .lab .lab-switch button[aria-pressed="true"],
+.learning-shell .lab .lab-demo button[aria-pressed="true"] {
+  background: #e2e2e2;
+  color: #404040;
+  border-color: #949494;
+}
+.learning-shell .lab .lab-switch {
+  border-color: #dadada;
+}
+.learning-shell .lab .lab-challenge select {
+  font-size: 14px;
+}
+.learning-shell .lab .lab-actions {
+  font-size: 14px;
+  gap: 10px;
+}
+.learning-shell .lab .lab-help {
+  font-size: 14px;
+}
+.learning-shell .lab .lab-key {
+  font-size: 14px;
+}
+.learning-shell .lab footer {
+  font-size: 14px;
+  color: #777777;
+}
+.learning-shell .studio section,
+.learning-shell .extras,
+.learning-shell .part-card {
+  border-color: #dadada;
+  box-shadow: none;
+  border-radius: 12px;
+}
+.learning-shell .studio p,
+.learning-shell .extras p {
+  color: #6d6d6d;
+  font-size: 14px;
+}
+.learning-shell .studio button,
+.learning-shell .studio select,
+.learning-shell .studio input:not([type="checkbox"]) {
+  font-size: 14px;
+  border-color: #cfcfcf;
+  border-radius: 6px;
+}
+.learning-shell .studio button:hover,
+.learning-shell .studio button[aria-pressed="true"] {
+  background: #e6e6e6;
+  color: #404040;
+}
+.learning-shell .studio button.primary {
+  background: #404040;
+  color: white;
+}
+.learning-shell .lab main.studio > .lab-title {
+  min-height: 100px;
+  padding: 18px 22px;
+}
+.learning-shell .lab main.studio > .lab-title h1 {
+  font-size: 25px;
+}
+.learning-shell .bench-tabs,
+.learning-shell .homework .practice-tabs {
+  background: #e4e4e4;
+  border: 1px solid #dadada;
+  border-radius: 10px;
+}
+.learning-shell .bench-tabs button[aria-pressed="true"],
+.learning-shell .homework .practice-tabs button[aria-pressed="true"] {
+  background: #404040;
+  color: #fff;
+}
+.learning-shell .bench-brief,
+.learning-shell .lab .creative {
+  background: #e7e7e7;
+  border-color: #dadada;
+  border-radius: 10px;
+}
+.learning-shell .lab .creative {
+  font-size: 14px;
+}
+.learning-shell .practice-card {
+  border-color: #dadada;
+}
+.learning-shell .part-card-name {
+  font-size: 18px;
+}
+.learning-shell .part-card-description {
+  font-size: 14px;
+}
+.learning-shell .part-card-prompt {
+  font-size: 14px;
+}
+.learning-shell .lab :focus-visible,
+.learning-topbar :focus-visible {
+  outline: 3px solid #666666;
+  outline-offset: 3px;
+}
+@media (min-width: 1001px) {
+  .learning-shell .lab.nav-full {
+    grid-template-columns: 245px minmax(0, 1fr);
+  }
+  .learning-shell .lab.nav-dock {
+    grid-template-columns: 68px minmax(0, 1fr);
+  }
+}
+@media (max-width: 1000px) {
+  .learning-breadcrumb {
+    display: none;
+  }
+  .learning-shell .lab main {
+    padding: 18px;
+  }
+  .learning-shell .lab.nav-full .lab-side {
+    padding-inline: 9px;
+  }
+  .learning-shell .lab.nav-full .lab-brand small {
+    font-size: 14px;
+  }
+  .learning-shell .lab main > .lab-title h1 {
+    font-size: 26px;
+  }
+}
+@media (max-width: 650px) {
+  .learning-topbar {
+    padding: 10px 15px;
+    min-height: 65px;
+    gap: 12px;
+  }
+  .learning-brand {
+    gap: 9px;
+  }
+  .learning-brand img {
+    width: 66px;
+  }
+  .learning-brand > span {
+    font-size: 14px;
+    padding-left: 9px;
+  }
+  .learning-topbar > div {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .learning-topbar > div a:last-child {
+    display: none;
+  }
+  .learning-shell .lab main {
+    padding: 12px;
+  }
+  .learning-shell .lab main > .lab-title {
+    padding: 18px;
+    min-height: 120px;
+  }
+  .learning-shell .lab main > .lab-title h1 {
+    font-size: 24px;
+  }
+  .learning-shell .lab main > .lab-title p {
+    font-size: 14px;
+  }
+  .learning-shell .lab .lab-side {
+    height: auto;
+    min-height: 0;
+    padding-top: 12px;
+  }
+  .learning-shell .lab.nav-full .lab-brand {
+    padding-bottom: 10px;
+  }
+  .learning-shell .lab.nav-full .lab-brand small {
+    font-size: 14px;
+  }
+  .learning-shell .lab.nav-full .lab-side nav button {
+    font-size: 14px;
+    padding: 7px;
+  }
+  .learning-shell .lab .lab-paper {
+    font-size: 14px;
+  }
+  .learning-shell .lab .wiring-step h2 {
+    font-size: 16px;
+  }
+  .learning-shell .lab .wiring-step p {
+    font-size: 14px;
+  }
+  .learning-shell .lab h2 {
+    font-size: 18px;
+  }
+  .learning-shell .lab main.studio > .lab-title h1 {
+    font-size: 22px;
+  }
+}
+.learning-shell
+  .lab
+  :is(
+    .lab-overline,
+    .lab-counter,
+    .lab-side nav small,
+    .lab-tool button,
+    .lab-tools-bottom button,
+    .lab-canvas i,
+    .lab-challenge
+  ) {
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+}
+.learning-shell .lab .restore-nav {
+  top: 85px;
+  background: #3c3c3c;
+}
+.learning-shell .lab main > .lab-title > .banner-signal,
+.learning-shell .lab main > .lab-title > .banner-heart {
+  display: none;
+}
+.learning-shell .lab main > .lab-title {
+  justify-content: space-between;
+  flex-direction: row;
+}
+.learning-shell .lab main > .lab-title > div:first-of-type {
+  max-width: 100%;
+  margin-left: 0;
+}
+.learning-shell .lab main > .lab-title .lab-actions {
+  margin-left: auto;
+}
+@media (max-width: 1000px) {
+  .learning-shell .lab:not(.nav-hidden) .lab-side {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    height: auto;
+    padding: 12px;
+    overflow: hidden;
+  }
+  .learning-shell .lab .lab-side .lab-brand,
+  .learning-shell .lab .lab-side .lab-overline {
+    display: none;
+  }
+  .learning-shell .lab .lab-side nav,
+  .learning-shell .lab .lab-side nav.practice-nav.expanded {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 7px;
+    width: 100%;
+    overflow-x: auto;
+    margin: 0;
+    padding: 0 0 5px;
+    border: 0;
+  }
+  .learning-shell .lab .lab-side nav button,
+  .learning-shell .lab .lab-side nav.practice-nav.expanded button {
+    width: auto;
+    height: auto;
+    flex: 0 0 auto;
+    border: 1px solid #ffffff20;
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 14px;
+    margin: 0;
+    gap: 7px;
+    justify-content: flex-start;
+  }
+  .learning-shell .lab .lab-side nav button span {
+    display: block;
+    font-size: 14px;
+  }
+  .learning-shell .lab .lab-side nav button span:after {
+    content: none;
+  }
+  .learning-shell .lab .lab-side nav button small {
+    display: none;
+  }
+  .learning-shell .lab .lab-side nav button > svg:first-child {
+    display: block;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+  }
+  .learning-shell .lab .lab-side nav button > svg:last-child {
+    display: none;
+  }
+  .learning-shell .lab .lab-side .nav-footer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0 0;
+    margin: 0;
+    gap: 10px;
+  }
+  .learning-shell .lab .lab-side .nav-footer .lab-help {
+    font-size: 14px;
+    display: flex;
+    gap: 7px;
+  }
+  .learning-shell .lab .lab-side .side-actions {
+    display: flex;
+    flex-direction: row;
+  }
+  .learning-shell .lab .lab-side .side-actions button {
+    width: 28px;
+    height: 28px;
+  }
+  .learning-shell .lab .lab-side .side-actions button:first-child {
+    display: none;
+  }
+  .learning-shell .lab main > .lab-title h1 {
+    font-size: 24px;
+  }
+  .learning-shell .lab.nav-hidden main {
+    padding-top: 20px;
+  }
+}
+/* Quiet navigation and readable lesson content, with red reserved for actions. */
+.learning-shell {
+  --primary: #b21e35;
+  --primary-hover: #95192d;
+  --accent: #fff1f2;
+  --accent-foreground: #a41e32;
+  --border: #e1e6ec;
+  --ring: #2563eb;
+  color: #263244;
+  background: #f6f8fa;
+  font-size: 16px;
+}
+.learning-topbar {
+  background: white;
+  border-color: #e1e6ec;
+}
+.learning-brand > span {
+  color: #374151;
+  border-color: #e1e6ec;
+  font-size: 14px;
+}
+.learning-breadcrumb {
+  font-size: 13px;
+  color: #667080;
+}
+.learning-topbar > div {
+  font-size: 14px;
+}
+.learning-topbar > div a:last-child {
+  background: #f1f4f7;
+  color: #45576d;
+  min-height: 44px;
+}
+.learning-shell .lab {
+  --red: #b21e35;
+  --ink: #263244;
+  --sub: #586271;
+  --primary: #b21e35;
+  --primary-hover: #95192d;
+  --accent: #fff1f2;
+  --accent-foreground: #a41e32;
+  background: #f6f8fa;
+  color: #263244;
+  font-size: 16px;
+}
+.learning-shell .lab .lab-side {
+  background: #fff;
+  border-right: 1px solid #e1e6ec;
+  color: #45576d;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.learning-shell .lab .lab-side::-webkit-scrollbar {
+  display: none;
+}
+.learning-shell .lab.nav-full .lab-brand {
+  border-bottom-color: #e5e9ef;
+  color: #263244;
+  padding-bottom: 20px;
+}
+.learning-shell .lab.nav-full .lab-brand b {
+  font-size: 17px;
+}
+.learning-shell .lab.nav-full .lab-brand small {
+  font-size: 11px;
+  color: #667080;
+  line-height: 1.6;
+}
+.learning-shell .lab.nav-full .lab-side .lab-overline {
+  font-size: 11px;
+  color: #667080;
+  letter-spacing: 0.8px;
+}
+.learning-shell .lab.nav-full .lab-side nav button {
+  font-size: 14px;
+  font-weight: 500;
+  color: #45576d;
+  min-height: 48px;
+  padding: 11px 9px;
+  gap: 10px;
+}
+.learning-shell .lab .lab-side nav button:hover {
+  background: #f3f6f9;
+  color: #263244;
+}
+.learning-shell .lab.nav-full .lab-side nav button[aria-current],
+.learning-shell .lab.nav-dock .lab-side nav button[aria-current] {
+  background: #fff1f2;
+  color: #a41e32;
+  box-shadow: inset 3px 0 0 #b21e35;
+}
+.learning-shell .lab-side nav small,
+.learning-shell .lab-side nav button[aria-current] small {
+  font-size: 11px;
+  color: #667080;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+}
+.learning-shell .lab.nav-full .lab-side nav button > svg:first-child {
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  color: #6b7c92;
+}
+.learning-shell
+  .lab.nav-full
+  .lab-side
+  nav
+  button[aria-current]
+  > svg:first-child {
+  background: transparent;
+  color: #b21e35;
+}
+.learning-shell .lab .nav-footer {
+  border-color: #e5e9ef;
+}
+.learning-shell .lab .nav-footer .lab-help {
+  font-size: 12px;
+  color: #667080;
+}
+.learning-shell .lab .side-actions button {
+  background: #f7f9fb;
+  color: #667080;
+  border-color: #e1e6ec;
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+}
+.learning-shell .lab.nav-dock .lab-side nav + div + nav {
+  border-color: #e5e9ef;
+}
+.learning-shell .lab main > .lab-title,
+.learning-shell .lab main.studio > .lab-title {
+  background: #fff;
+  color: #263244;
+  border-color: #e1e6ec;
+  min-height: 115px;
+  padding: 23px 27px;
+}
+.learning-shell .lab main > .lab-title h1,
+.learning-shell .lab main.studio > .lab-title h1 {
+  color: #263244;
+  font-size: 30px;
+  line-height: 1.4;
+}
+.learning-shell .lab main > .lab-title p {
+  font-size: 15px;
+  color: #586271;
+}
+.learning-shell .lab main > .lab-title .lab-overline,
+.learning-shell .lab main > .lab-title .lab-overline span {
+  font-size: 12px;
+  color: #667080;
+}
+.learning-shell .lab main > .lab-title .lab-actions :is(a, button) {
+  background: #fff;
+  color: #45576d;
+  border-color: #d7dfe8;
+  font-size: 14px;
+  min-height: 44px;
+}
+.learning-shell .lab main > .lab-title .lab-actions :is(a, button):hover {
+  background: #f4f7fa;
+}
+.learning-shell .lab main > .lab-title:before {
+  opacity: 0.15;
+}
+.learning-shell .lab .lab-stage {
+  background:
+    radial-gradient(#ccd5e080 0.75px, transparent 1px) 0 0/20px 20px,
+    #f4f7fa;
+}
+.learning-shell .lab .lab-work,
+.learning-shell .lab .lab-paper {
+  border-color: #e1e6ec;
+}
+.learning-shell .lab .lab-paper {
+  font-size: 15px;
+}
+.learning-shell .lab .lab-paper h2 {
+  font-size: 21px;
+  color: #263244;
+}
+.learning-shell .lab .lab-row {
+  font-size: 14px;
+  min-height: 44px;
+}
+.learning-shell .lab .lab-tool,
+.learning-shell .lab .lab-tools-bottom {
+  background: #fff;
+  border-color: #e1e6ec;
+  font-size: 13px;
+  color: #586271;
+}
+.learning-shell .lab .lab-tool button,
+.learning-shell .lab .lab-tools-bottom button {
+  border-color: #d7dfe8;
+  min-height: 36px;
+  color: #45576d;
+}
+.learning-shell .lab .wiring-step {
+  border-color: #e1e6ec;
+}
+.learning-shell .lab .wiring-step h2 {
+  font-size: 20px;
+  color: #263244;
+}
+.learning-shell .lab .wiring-step h2 span {
+  font-size: 13px;
+  color: #667080;
+}
+.learning-shell .lab .wiring-step p {
+  font-size: 15px;
+  color: #45576d;
+  line-height: 1.8;
+}
+.learning-shell .lab .wiring-step .wiring-check {
+  font-size: 14px;
+  color: #586271;
+}
+.learning-shell .lab .wiring-step select {
+  font-size: 14px;
+  border-color: #d7dfe8;
+  min-height: 44px;
+}
+.learning-shell .lab .assembly-footer {
+  background: #f7f9fc;
+  border-color: #e1e6ec;
+  font-size: 14px;
+  color: #45576d;
+}
+.learning-shell .lab .assembly-footer button {
+  font-size: 14px;
+  min-height: 44px;
+}
+.learning-shell .lab .lab-challenge select {
+  font-size: 14px;
+  min-height: 40px;
+}
+.learning-shell .lab .lab-warning {
+  background: #fffbef;
+  border-color: #e9dfbd;
+  color: #75551a;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.learning-shell .lab .lab-switch button[aria-pressed="true"],
+.learning-shell .lab .lab-demo button[aria-pressed="true"] {
+  background: #fff1f2;
+  color: #a41e32;
+  border-color: #df9aa5;
+}
+.learning-shell .lab .lab-actions,
+.learning-shell .lab .lab-help,
+.learning-shell .lab .lab-key {
+  font-size: 14px;
+}
+.learning-shell .lab footer {
+  font-size: 13px;
+  color: #667080;
+}
+.learning-shell .studio p,
+.learning-shell .extras p {
+  font-size: 14px;
+  color: #586271;
+}
+.learning-shell .studio button,
+.learning-shell .studio select,
+.learning-shell .studio input:not([type="checkbox"]) {
+  font-size: 13px;
+  border-color: #d7dfe8;
+  min-height: 38px;
+}
+.learning-shell .studio button.primary {
+  background: #b21e35;
+  color: #fff;
+}
+.learning-shell .studio button:hover {
+  background: #f3f6f9;
+  color: #45576d;
+}
+.learning-shell .studio button.primary:hover {
+  background: #95192d;
+  color: #fff;
+}
+.learning-shell .studio button[aria-pressed="true"] {
+  background: #fff1f2;
+  color: #a41e32;
+}
+.learning-shell .bench-tabs,
+.learning-shell .homework .practice-tabs {
+  background: #edf1f5;
+  border-color: #e1e6ec;
+}
+.learning-shell .bench-tabs button[aria-pressed="true"],
+.learning-shell .homework .practice-tabs button[aria-pressed="true"] {
+  background: #fff;
+  color: #a41e32;
+  box-shadow: 0 2px 7px #26324412;
+}
+.learning-shell .bench-brief,
+.learning-shell .lab .creative {
+  background: #f3f6fa;
+  border-color: #e1e6ec;
+  color: #45576d;
+  font-size: 14px;
+}
+.learning-shell .part-card-description {
+  font-size: 14px;
+}
+.learning-shell .part-card-prompt {
+  font-size: 14px;
+}
+.learning-shell .lab :focus-visible,
+.learning-topbar :focus-visible {
+  outline-color: #2563eb;
+}
+.mobile-lesson-picker {
+  display: none;
+}
+@media (min-width: 1001px) {
+  .learning-shell .lab.nav-full {
+    grid-template-columns: 270px minmax(0, 1fr);
+  }
+}
+@media (max-width: 1000px) {
+  .learning-shell .lab:not(.nav-hidden) .lab-side {
+    background: white;
+    border-bottom: 1px solid #e1e6ec;
+    border-right: 0;
+    padding: 16px 20px;
+    gap: 12px;
+  }
+  .learning-shell .lab .lab-side nav,
+  .learning-shell .lab .lab-side nav.practice-nav.expanded {
+    display: none;
+  }
+  .learning-shell .lab .lab-side .mobile-lesson-picker {
+    display: grid;
+    gap: 7px;
+    width: 100%;
+    color: #586271;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .mobile-lesson-picker select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    color: #263244;
+    background: white;
+    font-family: inherit;
+    font-size: 14px;
+    text-overflow: ellipsis;
+  }
+  .learning-shell .lab .lab-side .nav-footer {
+    border-color: #e5e9ef;
+    padding-top: 10px;
+  }
+  .learning-shell .lab .lab-side .nav-footer .lab-help {
+    color: #586271;
+    font-size: 12px;
+  }
+  .learning-shell .lab .lab-side .side-actions button {
+    border-color: #d7dfe8;
+    background: #f7f9fb;
+    color: #667080;
+    width: 36px;
+    height: 36px;
+  }
+  .learning-shell .lab main > .lab-title h1 {
+    font-size: 27px;
+  }
+}
+@media (max-width: 650px) {
+  .learning-topbar {
+    min-height: 70px;
+    padding: 10px 16px;
+  }
+  .learning-brand > span {
+    font-size: 11px;
+  }
+  .learning-topbar > div {
+    font-size: 13px;
+  }
+  .learning-topbar > div a {
+    min-height: 44px;
+  }
+  .learning-shell .lab:not(.nav-hidden) .lab-side {
+    padding: 13px 16px;
+  }
+  .learning-shell .lab main {
+    padding: 15px;
+  }
+  .learning-shell .lab main > .lab-title,
+  .learning-shell .lab main.studio > .lab-title {
+    padding: 20px;
+    gap: 15px;
+    min-height: 0;
+  }
+  .learning-shell .lab main > .lab-title h1,
+  .learning-shell .lab main.studio > .lab-title h1 {
+    font-size: 25px;
+  }
+  .learning-shell .lab main > .lab-title p {
+    font-size: 14px;
+  }
+  .learning-shell .lab main > .lab-title .lab-actions {
+    margin-left: 0;
+  }
+  .learning-shell .lab main > .lab-title .lab-actions :is(a, button) {
+    font-size: 13px;
+    min-height: 44px;
+    padding: 10px 13px;
+  }
+  .learning-shell .lab .lab-paper {
+    font-size: 14px;
+  }
+  .learning-shell .lab .lab-paper h2 {
+    font-size: 21px;
+  }
+  .learning-shell .lab .lab-row {
+    font-size: 14px;
+  }
+  .learning-shell .lab .wiring-step h2 {
+    font-size: 18px;
+  }
+  .learning-shell .lab .wiring-step p {
+    font-size: 14px;
+  }
+  .learning-shell .lab .wiring-step .wiring-check {
+    font-size: 13px;
+  }
+  .learning-shell .lab .wiring-step select {
+    font-size: 13px;
+  }
+  .learning-shell .lab .wiring-step {
+    padding: 15px;
+    gap: 12px;
+  }
+  .learning-shell .lab .lab-warning {
+    font-size: 13px;
+  }
+  .learning-shell .lab .lab-tools-bottom {
+    font-size: 12px;
+  }
+  .learning-shell .lab .assembly-footer {
+    padding: 14px;
+    font-size: 13px;
+  }
+  .learning-shell .lab .lab-challenge select {
+    font-size: 13px;
+  }
+  .learning-shell .lab .lab-work:has(.wiring-stage) {
+    grid-template-rows: 800px;
+  }
+  .learning-shell .lab .wiring-stage {
+    grid-template-rows: minmax(0, 1fr) 255px auto;
+  }
+  .learning-shell .lab footer {
+    font-size: 12px;
+  }
+}
+.learning-shell .learning-brand {
+  flex-shrink: 0;
+}
+.learning-shell .learning-brand img {
+  width: 280px;
+  height: 56px;
+  object-fit: cover;
+}
+.learning-shell .learning-topbar > div a {
+  white-space: nowrap;
+  min-height: 44px;
+}
+@media (max-width: 1000px) {
+  .learning-shell .learning-topbar {
+    gap: 20px;
+  }
+  .learning-shell .learning-brand img {
+    width: 250px;
+    height: 50px;
+  }
+  .learning-shell .learning-topbar > div {
+    gap: 16px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 650px) {
+  .learning-shell .learning-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+  .learning-shell .learning-brand img {
+    width: 240px;
+    height: 48px;
+  }
+  .learning-shell .learning-topbar > div {
+    display: flex;
+    width: 100%;
+    gap: 10px;
+    margin-left: 0;
+    font-size: 12px;
+  }
+  .learning-shell .learning-topbar > div a:first-child {
+    display: none;
+  }
+  .learning-shell .learning-topbar > div a:not(:first-child) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 6px;
+    border: 1px solid #e1e6ec;
+    border-radius: 7px;
+    background: #f7f9fb;
+    padding: 8px;
+    color: #45576d;
+    min-height: 44px;
+  }
+  .learning-shell .lab .restore-nav {
+    top: 125px;
+  }
+}

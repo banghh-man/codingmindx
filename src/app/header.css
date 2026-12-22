@@ -1,0 +1,203 @@
+/* One sizing system for the logo group, navigation and primary action. */
+.home {
+  --site-header-height: 80px;
+}
+.home .site-header {
+  height: var(--site-header-height);
+  box-sizing: border-box;
+  background: #fffffff5;
+}
+.home .site-header .nav-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px;
+  width: min(1720px, calc(100% - 64px));
+  height: 100%;
+  min-height: 0;
+}
+.home .site-header .brand {
+  justify-self: start;
+}
+.home .site-header .brand-lockup {
+  --brand-mindx-width: 104px;
+  --brand-board-size: 38px;
+  gap: 12px;
+}
+.home .site-header .brand-rule {
+  height: 30px;
+  background: #dfe2e7;
+}
+.home .site-header .brand-product {
+  gap: 7px;
+}
+.home .site-header .brand-name {
+  font-size: 24px;
+  letter-spacing: -0.7px;
+}
+.home .site-header .main-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: static;
+  gap: 22px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #404958;
+}
+.home .site-header .main-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 5px;
+  text-decoration: none;
+}
+.home .site-header .main-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ce002b;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 260ms ease;
+  pointer-events: none;
+}
+.home .site-header .main-nav a:hover::after,
+.home .site-header .main-nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+.home .site-header .main-nav a:hover {
+  color: #c9002b;
+}
+.home .site-header .nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 19px;
+  margin: 0;
+  gap: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.home .site-header .nav-cta svg {
+  width: 16px;
+  height: 16px;
+}
+.home .site-header .menu-toggle {
+  display: none;
+}
+@media (max-width: 1200px) {
+  .home .site-header .nav-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 16px;
+  }
+  .home .site-header .menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #e3e6eb;
+    border-radius: 8px;
+    background: white;
+    color: #404958;
+  }
+  .home .site-header .menu-toggle svg {
+    width: 20px;
+    height: 20px;
+  }
+  .home .site-header .main-nav {
+    display: none;
+    position: absolute;
+    top: calc(var(--site-header-height) - 1px);
+    left: 0;
+    right: 0;
+    padding: 12px 32px 18px;
+    background: white;
+    border-bottom: 1px solid #e3e6eb;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .home .site-header .main-nav.open {
+    display: flex;
+    flex-direction: column;
+  }
+  .home .site-header .main-nav a {
+    padding: 0 12px;
+    min-height: 44px;
+    font-size: 14px;
+    align-self: flex-start;
+  }
+  .home .site-header .main-nav a::after {
+    left: 12px;
+    right: 12px;
+  }
+  .home .site-header .main-nav a:hover {
+    background: #f7f8fa;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home .site-header .main-nav a::after {
+    transition: none;
+  }
+}
+@media (max-width: 580px) {
+  .home {
+    --site-header-height: 72px;
+  }
+  .home .site-header .nav-row {
+    width: calc(100% - 32px);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .home .site-header .brand-lockup {
+    --brand-mindx-width: 76px;
+    --brand-board-size: 30px;
+    gap: 9px;
+  }
+  .home .site-header .brand-rule {
+    height: 25px;
+  }
+  .home .site-header .brand-product {
+    gap: 5px;
+  }
+  .home .site-header .brand-name {
+    font-size: 19px;
+    letter-spacing: -0.5px;
+  }
+  .home .site-header .nav-cta {
+    display: none;
+  }
+  .home .site-header .main-nav {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .home .site-header .brand-lockup {
+    --brand-mindx-width: 66px;
+    --brand-board-size: 28px;
+    gap: 8px;
+  }
+  .home .site-header .brand-name {
+    font-size: 18px;
+  }
+}

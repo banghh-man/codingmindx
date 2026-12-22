@@ -1,5 +1,14 @@
 # Coding MindX – Xưởng lắp ráp 3D
 
+## Giao diện và không gian học tập
+
+- `/`: Trang giới thiệu micro:bit Lab, với nội dung cho học viên và giáo viên, bộ lọc bài học, câu hỏi thường gặp và liên kết tải học liệu.
+- `/learn`: Hướng dẫn lắp ráp 3D và các bài học hiện có. Có thể mở trực tiếp bằng `?lesson=den`, `?lesson=mua`, `?lesson=hongngoai`, `?lesson=sieum` hoặc `?lesson=ketnoi`.
+- `/learn?view=catalog`: Bộ linh kiện; `?view=homework`: Bài tập và học liệu; `?view=projects`: Dự án thực tế.
+- `/lab`: Xưởng lập trình và mô phỏng.
+
+Thiết kế tham khảo bố cục từ thư mục `robotics.tpsmindx.com`, dùng nền trắng và xám nhạt, chữ xám đậm `#202733`; đỏ mindX `#B21E35` dành cho nút chính và trạng thái được chọn. Thẻ bài học dùng các nền pastel nhẹ để dễ phân biệt chủ đề. Trang chủ có hai lối vào theo vai trò, ưu tiên bài học và cho phép mở rộng danh sách. Trên điện thoại, người dùng chọn bài và khu thực hành bằng danh sách có nhãn. Logo và font Be Vietnam Pro được lưu trong `public/brand` và `public/fonts`, không cần tải font từ dịch vụ bên ngoài. Các bài học, mô phỏng và bộ tải học liệu vẫn được sử dụng từ dự án gốc.
+
 ## Chạy lần đầu
 
 Cài [Git](https://git-scm.com/downloads) và [Node.js](https://nodejs.org/en/download) kèm npm. Dự án yêu cầu Node.js từ 22 trở lên. Nên dùng Node.js 22.x để khớp với môi trường đã kiểm thử.

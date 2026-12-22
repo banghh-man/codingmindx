@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
-import MicrobitGuide from "@/components/microbit/guide";
-import "./microbit.css";
+import Home from "@/components/home";
+import "./home.css";
+import "./hero.css";
+import "./lessons-home.css";
+import "./header.css";
+import "./explore-home.css";
+import "./audience-home.css";
+import "./faq-home.css";
+import "./closing-cta.css";
+import "./footer-home.css";
+import "./hero-carousel.css";
 export const metadata: Metadata = {
   icons: { icon: "/microbit/mindx.svg" },
-  title: { absolute: "Xưởng khám phá micro:bit · Hướng dẫn 3D" },
+  title: { absolute: "mindX micro:bit Lab · Ý tưởng nhỏ. Khám phá lớn." },
   description:
-    "Hướng dẫn nối dây micro:bit từng bước bằng mô hình 3D, dành cho học viên lớp 5.",
+    "Không gian sáng tạo micro:bit cho học viên và giáo viên. Lắp mạch 3D, lập trình kéo thả và khám phá dự án thực tế.",
 };
 export default function Page() {
-  return <MicrobitGuide />;
+  return <Home />;
 }
 import "./studio.css";

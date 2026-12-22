@@ -1,0 +1,78 @@
+/* Keep the wordmark and the product label independent of raster lockup scaling. */
+.brand-lockup {
+  --brand-mindx-width: 108px;
+  --brand-board-size: 43px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex: none;
+}
+.brand-lockup .brand-rule {
+  width: 1px;
+  height: 33px;
+  background: #cbd0d6;
+  flex: none;
+}
+.brand-lockup .brand-product {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.brand-lockup .brand-name {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+  color: #111;
+}
+.brand-lockup .brand-name b {
+  color: #ed1426;
+  font-size: inherit;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+@media (max-width: 1240px) {
+  .brand-lockup {
+    --brand-mindx-width: 100px;
+    --brand-board-size: 40px;
+    gap: 12px;
+  }
+  .brand-lockup .brand-name {
+    font-size: 24px;
+  }
+}
+@media (max-width: 580px) {
+  .brand-lockup {
+    --brand-mindx-width: 78px;
+    --brand-board-size: 32px;
+    gap: 10px;
+  }
+  .brand-lockup .brand-rule {
+    height: 27px;
+  }
+  .brand-lockup .brand-product {
+    gap: 5px;
+  }
+  .brand-lockup .brand-name {
+    font-size: 20px;
+    letter-spacing: -0.5px;
+  }
+  .home .nav-row > .nav-cta {
+    display: none;
+  }
+  .home .nav-row > .menu-toggle {
+    margin-left: auto;
+  }
+}
+@media (max-width: 360px) {
+  .brand-lockup {
+    --brand-mindx-width: 68px;
+    --brand-board-size: 29px;
+    gap: 8px;
+  }
+  .brand-lockup .brand-name {
+    font-size: 18px;
+  }
+}

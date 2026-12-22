@@ -1,4 +1,6 @@
 "use client";
+
+import Brand from "@/components/brand";
 import {
   PanelLeftClose,
   PanelLeftOpen,
@@ -9,6 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 import { Projects } from "./projects";
 import { Catalog } from "./catalog";
@@ -340,7 +343,15 @@ function Program({
   );
 }
 
-export default function Guide({ lab = false }: { lab?: boolean }) {
+export default function Guide({
+  lab = false,
+  initialView = "",
+  initialLesson = "",
+}: {
+  lab?: boolean;
+  initialView?: string;
+  initialLesson?: string;
+}) {
   const [sidebar, setSide] = useState("full");
   useEffect(() => {
     let side = "";
@@ -360,7 +371,13 @@ export default function Guide({ lab = false }: { lab?: boolean }) {
       localStorage.setItem("mindx-sidebar", mode);
     } catch {}
   }
-  const [extra, show] = useState(lab ? "Xưởng nghiên cứu" : "");
+  const [extra, show] = useState(
+    lab
+      ? "Xưởng nghiên cứu"
+      : initialView === "projects"
+        ? "Dự án thực tế"
+        : "",
+  );
   const [initial, begin] = useState(0);
   const [workshop, setWorkshop] = useState("");
   function navigate(page: string, session = "") {
@@ -370,11 +387,16 @@ export default function Guide({ lab = false }: { lab?: boolean }) {
     setCatalog(false);
     window.scrollTo(0, 0);
   }
-  const [catalog, setCatalog] = useState(false);
-  const [practice, setPractice] = useState(false);
+  const [catalog, setCatalog] = useState(initialView === "catalog");
+  const [practice, setPractice] = useState(initialView === "homework");
   const [guideIndex, setGuideIndex] = useState(0);
   const [guideStep, setGuideStep] = useState(0);
-  const [index, setIndex] = useState(0),
+  const [index, setIndex] = useState(
+      Math.max(
+        0,
+        lessons.findIndex((l) => l.id === initialLesson),
+      ),
+    ),
     [step, setStep] = useState(0),
     [scratch, setScratch] = useState(false);
   const lesson = lessons[index];
@@ -435,329 +457,404 @@ export default function Guide({ lab = false }: { lab?: boolean }) {
     work.current?.scrollIntoView({ block: "start" });
   }
   return (
-    <div className={"lab nav-" + sidebar}>
-      {sidebar === "hidden" && (
-        <button
-          title="Hiện thanh bên"
-          aria-label="Hiện thanh bên"
-          className="restore-nav"
-          onClick={() => sidebarMode("full")}
+    <div className="learning-shell">
+      <header className="learning-topbar">
+        <Link
+          href="/"
+          className="learning-brand"
+          aria-label="mindX · micro:bit LAB, trang chủ"
         >
-          <PanelLeftOpen />
-        </button>
-      )}
-      <aside className="lab-side">
-        <div className="lab-brand">
-          <Image
-            src="/microbit/mindx.svg"
-            alt=""
-            width={48}
-            height={48}
-            unoptimized
-          />
-          <div>
-            <b>Coding MindX</b>
-            <small>Xưởng lắp ráp 3D</small>
-          </div>
+          <Brand />
+        </Link>
+        <span className="learning-breadcrumb">
+          Khám phá <ChevronRight size={14} /> Không gian học tập
+        </span>
+        <div>
+          <Link href="/">Trang chủ</Link>
+          <Link href="/learn?view=homework">Bài tập về nhà</Link>
+          <Link href="/lab">
+            Xưởng sáng tạo <ArrowRight size={14} />
+          </Link>
         </div>
-        <div className="lab-overline">Bài hướng dẫn</div>
-        <nav aria-label="Bài hướng dẫn">
+      </header>
+      <div className={"lab nav-" + sidebar}>
+        {sidebar === "hidden" && (
           <button
-            aria-current={!practice && catalog ? "page" : undefined}
-            title="Giới thiệu linh kiện"
-            aria-label="Giới thiệu linh kiện"
-            onClick={() => choose(-1)}
+            title="Hiện thanh bên"
+            aria-label="Hiện thanh bên"
+            className="restore-nav"
+            onClick={() => sidebarMode("full")}
           >
-            <Box />
-            <span>
-              <small>Bài 00</small>Giới thiệu linh kiện
-            </span>
-            <ChevronRight />
+            <PanelLeftOpen />
           </button>
-          {lessons.map((l, i) => {
-            const Icon = icons[i];
-            return (
-              <button
-                key={l.id}
-                title={l.name}
-                aria-label={l.name}
-                aria-current={
-                  !extra && !practice && !catalog && i === index
-                    ? "page"
-                    : undefined
-                }
-                onClick={() => choose(i)}
-              >
-                <Icon />
-                <span>
-                  <small>Bài 0{i + 1}</small>
-                  {l.name}
-                </span>
-                <ChevronRight />
-              </button>
-            );
-          })}
-        </nav>
-        <div className="lab-overline">Bài thực hành</div>
-        <nav aria-label="Bài thực hành" className="practice-nav expanded">
-          {["Xưởng nghiên cứu", "Dự án thực tế"].map((title, i) => {
-            const Icon = [FlaskConical, Clapperboard][i];
-            return (
-              <button
-                key={title}
-                title={title}
-                aria-label={title}
-                aria-current={extra === title ? "page" : undefined}
-                onClick={() => navigate(title, extra === title ? workshop : "")}
-              >
-                <Icon />
-                <span>{title}</span>
-                <ChevronRight />
-              </button>
-            );
-          })}
-          <button
-            title="Bài tập về nhà"
-            aria-label="Bài tập về nhà"
-            aria-current={practice ? "page" : undefined}
-            onClick={() => {
-              show("");
-              begin(0);
-              setPractice(true);
-              window.scrollTo(0, 0);
-            }}
-          >
-            <GraduationCap />
-            <span>Bài tập về nhà</span>
-            <ChevronRight />
-          </button>
-        </nav>
-        <div className="nav-footer">
-          <Safety />{" "}
-          <div className="side-actions">
-            <button
-              aria-label={
-                sidebar === "dock" ? "Mở rộng thanh bên" : "Chế độ Dock"
+        )}
+        <aside className="lab-side">
+          <label className="mobile-lesson-picker">
+            Bạn muốn khám phá gì?
+            <select
+              value={
+                extra === "Xưởng nghiên cứu"
+                  ? "studio"
+                  : extra
+                    ? "projects"
+                    : practice
+                      ? "homework"
+                      : catalog
+                        ? "catalog"
+                        : String(index)
               }
-              title={sidebar === "dock" ? "Mở rộng thanh bên" : "Chế độ Dock"}
-              onClick={() => sidebarMode(sidebar === "dock" ? "full" : "dock")}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (value === "studio") navigate("Xưởng nghiên cứu");
+                else if (value === "projects") navigate("Dự án thực tế");
+                else if (value === "homework") {
+                  show("");
+                  setCatalog(false);
+                  begin(0);
+                  setPractice(true);
+                } else choose(value === "catalog" ? -1 : Number(value));
+              }}
             >
-              {sidebar === "dock" ? <PanelLeft /> : <LayoutGrid />}
-            </button>
+              <optgroup label="Bài hướng dẫn">
+                <option value="catalog">Giới thiệu linh kiện</option>
+                {lessons.map((item, i) => (
+                  <option key={item.id} value={String(i)}>
+                    Bài 0{i + 1} · {item.name}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Thực hành và học liệu">
+                <option value="studio">Xưởng nghiên cứu</option>
+                <option value="projects">Dự án thực tế</option>
+                <option value="homework">Bài tập và học liệu</option>
+              </optgroup>
+            </select>
+          </label>
+          <div className="lab-overline">Bài hướng dẫn</div>
+          <nav aria-label="Bài hướng dẫn">
             <button
-              title="Ẩn thanh bên"
-              aria-label="Ẩn thanh bên"
-              onClick={() => sidebarMode("hidden")}
+              aria-current={!practice && catalog ? "page" : undefined}
+              title="Giới thiệu linh kiện"
+              aria-label="Giới thiệu linh kiện"
+              onClick={() => choose(-1)}
             >
-              <PanelLeftClose />
-            </button>
-          </div>
-        </div>{" "}
-      </aside>
-      {extra === "Xưởng nghiên cứu" ? (
-        <Traffic key={workshop} sessionId={workshop} onSession={setWorkshop} />
-      ) : extra ? (
-        <Projects />
-      ) : practice ? (
-        <Practice
-          initial={initial}
-          lab={(session) => navigate("Xưởng nghiên cứu", session)}
-          onMaterial={openLessonMaterials}
-          returnToCourse={returnToCourse}
-        />
-      ) : catalog ? (
-        <Catalog />
-      ) : (
-        <main>
-          <header className="lab-title" data-banner={lesson.id}>
-            {lesson.id === "ketnoi" && (
-              <svg className="banner-heart" viewBox="0 0 480 360" aria-hidden="true">
-                {/* Align the 5×5 LEDs with the angled board in banner-ketnoi.png. */}
-                <g transform="matrix(22 12.5 -15 16.6 221 123)">
-                  {["01010", "11111", "11111", "01110", "00100"].map((row, y) =>
-                    [...row].map((bit, x) => bit === "1" && (
-                      <rect key={y * 5 + x} x={x - 0.19} y={y - 0.25}
-                        width=".38" height=".5" rx=".06" />
-                    )),
-                  )}
-                </g>
-              </svg>
-            )}
-            {["den", "hongngoai", "sieum"].includes(lesson.id) && (
-              <span
-                className="banner-signal"
-                aria-hidden="true"
-                key={lesson.id}
-              >
-                <i />
-                <i />
-                <i />
+              <Box />
+              <span>
+                <small>Bài 00</small>Giới thiệu linh kiện
               </span>
-            )}
-            <div>
-              <div className="lab-overline">
-                Bài 0{index + 1} <span> / 05</span>
+              <ChevronRight />
+            </button>
+            {lessons.map((l, i) => {
+              const Icon = icons[i];
+              return (
+                <button
+                  key={l.id}
+                  title={l.name}
+                  aria-label={l.name}
+                  aria-current={
+                    !extra && !practice && !catalog && i === index
+                      ? "page"
+                      : undefined
+                  }
+                  onClick={() => choose(i)}
+                >
+                  <Icon />
+                  <span>
+                    <small>Bài 0{i + 1}</small>
+                    {l.name}
+                  </span>
+                  <ChevronRight />
+                </button>
+              );
+            })}
+          </nav>
+          <div className="lab-overline">Bài thực hành</div>
+          <nav aria-label="Bài thực hành" className="practice-nav expanded">
+            {["Xưởng nghiên cứu", "Dự án thực tế"].map((title, i) => {
+              const Icon = [FlaskConical, Clapperboard][i];
+              return (
+                <button
+                  key={title}
+                  title={title}
+                  aria-label={title}
+                  aria-current={extra === title ? "page" : undefined}
+                  onClick={() =>
+                    navigate(title, extra === title ? workshop : "")
+                  }
+                >
+                  <Icon />
+                  <span>{title}</span>
+                  <ChevronRight />
+                </button>
+              );
+            })}
+            <button
+              title="Bài tập về nhà"
+              aria-label="Bài tập về nhà"
+              aria-current={practice ? "page" : undefined}
+              onClick={() => {
+                show("");
+                begin(0);
+                setPractice(true);
+                window.scrollTo(0, 0);
+              }}
+            >
+              <GraduationCap />
+              <span>Bài tập về nhà</span>
+              <ChevronRight />
+            </button>
+          </nav>
+          <div className="nav-footer">
+            <Safety />{" "}
+            <div className="side-actions">
+              <button
+                aria-label={
+                  sidebar === "dock" ? "Mở rộng thanh bên" : "Chế độ Dock"
+                }
+                title={sidebar === "dock" ? "Mở rộng thanh bên" : "Chế độ Dock"}
+                onClick={() =>
+                  sidebarMode(sidebar === "dock" ? "full" : "dock")
+                }
+              >
+                {sidebar === "dock" ? <PanelLeft /> : <LayoutGrid />}
+              </button>
+              <button
+                title="Ẩn thanh bên"
+                aria-label="Ẩn thanh bên"
+                onClick={() => sidebarMode("hidden")}
+              >
+                <PanelLeftClose />
+              </button>
+            </div>
+          </div>{" "}
+        </aside>
+        {extra === "Xưởng nghiên cứu" ? (
+          <Traffic
+            key={workshop}
+            sessionId={workshop}
+            onSession={setWorkshop}
+          />
+        ) : extra ? (
+          <Projects />
+        ) : practice ? (
+          <Practice
+            initial={initial}
+            lab={(session) => navigate("Xưởng nghiên cứu", session)}
+            onMaterial={openLessonMaterials}
+            returnToCourse={returnToCourse}
+          />
+        ) : catalog ? (
+          <Catalog />
+        ) : (
+          <main>
+            <header className="lab-title" data-banner={lesson.id}>
+              {lesson.id === "ketnoi" && (
+                <svg
+                  className="banner-heart"
+                  viewBox="0 0 480 360"
+                  aria-hidden="true"
+                >
+                  {/* Align the 5×5 LEDs with the angled board in banner-ketnoi.png. */}
+                  <g transform="matrix(22 12.5 -15 16.6 221 123)">
+                    {["01010", "11111", "11111", "01110", "00100"].map(
+                      (row, y) =>
+                        [...row].map(
+                          (bit, x) =>
+                            bit === "1" && (
+                              <rect
+                                key={y * 5 + x}
+                                x={x - 0.19}
+                                y={y - 0.25}
+                                width=".38"
+                                height=".5"
+                                rx=".06"
+                              />
+                            ),
+                        ),
+                    )}
+                  </g>
+                </svg>
+              )}
+              {["den", "hongngoai", "sieum"].includes(lesson.id) && (
+                <span
+                  className="banner-signal"
+                  aria-hidden="true"
+                  key={lesson.id}
+                >
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              )}
+              <div>
+                <div className="lab-overline">
+                  Bài 0{index + 1} <span> / 05</span>
+                </div>
+                <h1>{lesson.name}</h1>
+                <p>{lesson.subtitle}</p>
               </div>
-              <h1>{lesson.name}</h1>
-              <p>{lesson.subtitle}</p>
+              <div className="lab-actions">
+                <Button onClick={program} variant="outline">
+                  <CodeXml />
+                  Chương trình
+                </Button>
+              </div>
+            </header>
+            <div className="lab-work lab-assembly" ref={work}>
+              <AssemblyStage
+                key={lesson.id}
+                lesson={lesson}
+                step={step}
+                onStep={change}
+                onPractice={openCourseMaterials}
+              />
             </div>
-            <div className="lab-actions">
-              <Button onClick={program} variant="outline">
-                <CodeXml />
-                Chương trình
-              </Button>
+            {index !== 0 && (
+              <div className="lab-warning">
+                <ShieldCheck />
+                <div>
+                  <b>Trước khi cắm dây</b>
+                  <p>{lesson.caution}</p>
+                </div>
+              </div>
+            )}
+            <div className="lab-grid">
+              <section className="lab-paper">
+                <h2>
+                  <BookOpen />
+                  Các bước thực hành
+                </h2>
+                {lesson.steps.map((item, i) => (
+                  <button
+                    className="lab-row"
+                    key={i}
+                    aria-current={i === step ? "step" : undefined}
+                    onClick={() => jump(i)}
+                  >
+                    <span>{i < step ? <Check /> : i + 1}</span>
+                    {item.title}
+
+                    <ChevronRight />
+                  </button>
+                ))}
+
+                {["MakeCode", "Scratch"].map((name, i) => (
+                  <button
+                    key={name}
+                    className="lab-row"
+                    onClick={() => {
+                      setScratch(i === 1);
+                      requestAnimationFrame(() =>
+                        document
+                          .getElementById("chuong-trinh")
+                          ?.scrollIntoView({ block: "start" }),
+                      );
+                    }}
+                  >
+                    <span>{i ? <Blocks /> : <CodeXml />}</span>Thử với {name}
+                    <ChevronRight />
+                  </button>
+                ))}
+              </section>
+              <section className="lab-paper" id="lesson-materials">
+                <h2>
+                  <Cable />
+                  Dụng cụ cần có
+                </h2>
+                <p>{lesson.materials}</p>
+                {index !== 0 && (
+                  <>
+                    <h3>Bảng nối dây</h3>
+                    <p>Mỗi bài lắp riêng. Tắt loa IObit trước khi dùng P0.</p>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Đầu 1</th>
+                          <th>Đầu 2</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {lesson.steps.map(
+                          ({ wire: w }, i) =>
+                            w && (
+                              <tr
+                                key={i}
+                                aria-current={i === step ? "step" : undefined}
+                              >
+                                <td>
+                                  <span style={{ background: w.color }} />
+                                  {w.from}
+                                </td>
+                                <td>{w.to}</td>
+                              </tr>
+                            ),
+                        )}
+                      </tbody>
+                    </table>
+                  </>
+                )}
+                {lesson.id === "sieum" && (
+                  <p>
+                    Thầy cô lắp sẵn cầu chia. Nối Echo qua R1 (2,2 kΩ) tới điểm
+                    giữa. Từ đây nối R2 (3,3 kΩ) về GND. Chỉ nối điểm giữa với
+                    P1 sau khi đã đo mức tín hiệu.
+                  </p>
+                )}
+                <h3>Kết quả cần tìm</h3>
+                <p>{lesson.result}</p>
+              </section>
             </div>
-          </header>
-          <div className="lab-work lab-assembly" ref={work}>
-            <AssemblyStage
+            <Program
               key={lesson.id}
               lesson={lesson}
-              step={step}
-              onStep={change}
-              onPractice={openCourseMaterials}
+              index={index}
+              scratch={scratch}
+              select={setScratch}
             />
-          </div>
-          {index !== 0 && (
-            <div className="lab-warning">
-              <ShieldCheck />
-              <div>
-                <b>Trước khi cắm dây</b>
-                <p>{lesson.caution}</p>
-              </div>
-            </div>
-          )}
-          <div className="lab-grid">
-            <section className="lab-paper">
-              <h2>
-                <BookOpen />
-                Các bước thực hành
-              </h2>
-              {lesson.steps.map((item, i) => (
-                <button
-                  className="lab-row"
-                  key={i}
-                  aria-current={i === step ? "step" : undefined}
-                  onClick={() => jump(i)}
-                >
-                  <span>{i < step ? <Check /> : i + 1}</span>
-                  {item.title}
-
-                  <ChevronRight />
-                </button>
-              ))}
-
-              {["MakeCode", "Scratch"].map((name, i) => (
-                <button
-                  key={name}
-                  className="lab-row"
-                  onClick={() => {
-                    setScratch(i === 1);
-                    requestAnimationFrame(() =>
-                      document
-                        .getElementById("chuong-trinh")
-                        ?.scrollIntoView({ block: "start" }),
-                    );
-                  }}
-                >
-                  <span>{i ? <Blocks /> : <CodeXml />}</span>Thử với {name}
-                  <ChevronRight />
-                </button>
-              ))}
-            </section>
-            <section className="lab-paper" id="lesson-materials">
-              <h2>
-                <Cable />
-                Dụng cụ cần có
-              </h2>
-              <p>{lesson.materials}</p>
-              {index !== 0 && (
-                <>
-                  <h3>Bảng nối dây</h3>
-                  <p>Mỗi bài lắp riêng. Tắt loa IObit trước khi dùng P0.</p>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Đầu 1</th>
-                        <th>Đầu 2</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {lesson.steps.map(
-                        ({ wire: w }, i) =>
-                          w && (
-                            <tr
-                              key={i}
-                              aria-current={i === step ? "step" : undefined}
-                            >
-                              <td>
-                                <span style={{ background: w.color }} />
-                                {w.from}
-                              </td>
-                              <td>{w.to}</td>
-                            </tr>
-                          ),
-                      )}
-                    </tbody>
-                  </table>
-                </>
-              )}
-              {lesson.id === "sieum" && (
-                <p>
-                  Thầy cô lắp sẵn cầu chia. Nối Echo qua R1 (2,2 kΩ) tới điểm
-                  giữa. Từ đây nối R2 (3,3 kΩ) về GND. Chỉ nối điểm giữa với P1
-                  sau khi đã đo mức tín hiệu.
-                </p>
-              )}
-              <h3>Kết quả cần tìm</h3>
-              <p>{lesson.result}</p>
-            </section>
-          </div>
-          <Program
-            key={lesson.id}
-            lesson={lesson}
-            index={index}
-            scratch={scratch}
-            select={setScratch}
-          />
-          <details className="lab-paper">
-            <summary>
-              <GraduationCap />
-              Tài liệu dành cho giáo viên
-            </summary>
-            <p>
-              Mô hình dựng theo ảnh, kích thước ước lượng. Đối chiếu chữ in trên
-              bo thật, xác nhận nguồn và thử từng chương trình trước giờ học.
-              Phần cứng chưa được kiểm thử trực tiếp. Màu dây chỉ giúp theo dõi.
-            </p>
-            <div className="lab-actions">
-              {[
-                ["Chân micro:bit", "https://makecode.microbit.org/device/pins"],
-                [
-                  "IObit V2.0",
-                  "https://docs.rs-online.com/a4bf/A700000007295351.pdf",
-                ],
-                [
-                  "Scratch Link",
-                  "https://support.microbit.org/support/solutions/articles/19000026080-using-the-micro-bit-with-scratch",
-                ],
-                ["HC-SR04", "https://make.cs.umass.edu/uc/ultrasonic.html"],
-              ].map(([name, url]) => (
-                <a key={name} target="_blank" rel="noreferrer" href={url}>
-                  {name} ↗
+            <details className="lab-paper">
+              <summary>
+                <GraduationCap />
+                Tài liệu dành cho giáo viên
+              </summary>
+              <p>
+                Mô hình dựng theo ảnh, kích thước ước lượng. Đối chiếu chữ in
+                trên bo thật, xác nhận nguồn và thử từng chương trình trước giờ
+                học. Phần cứng chưa được kiểm thử trực tiếp. Màu dây chỉ giúp
+                theo dõi.
+              </p>
+              <div className="lab-actions">
+                {[
+                  [
+                    "Chân micro:bit",
+                    "https://makecode.microbit.org/device/pins",
+                  ],
+                  [
+                    "IObit V2.0",
+                    "https://docs.rs-online.com/a4bf/A700000007295351.pdf",
+                  ],
+                  [
+                    "Scratch Link",
+                    "https://support.microbit.org/support/solutions/articles/19000026080-using-the-micro-bit-with-scratch",
+                  ],
+                  ["HC-SR04", "https://make.cs.umass.edu/uc/ultrasonic.html"],
+                ].map(([name, url]) => (
+                  <a key={name} target="_blank" rel="noreferrer" href={url}>
+                    {name} ↗
+                  </a>
+                ))}
+                <a href="/microbit/huong-dan.md" download>
+                  Tải tài liệu
                 </a>
-              ))}
-              <a href="/microbit/huong-dan.md" download>
-                Tải tài liệu
-              </a>
-            </div>
-          </details>
-          <footer>
-            <MousePointerClick />
-            Chọn một bước để xem lại. Em có thể xoay mô hình bằng chuột hoặc
-            ngón tay.
-          </footer>
-        </main>
-      )}
+              </div>
+            </details>
+            <footer>
+              <MousePointerClick />
+              Chọn một bước để xem lại. Em có thể xoay mô hình bằng chuột hoặc
+              ngón tay.
+            </footer>
+          </main>
+        )}
+      </div>
     </div>
   );
 }

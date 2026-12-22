@@ -1,0 +1,484 @@
+/* Two roles share a stable panel, with a dedicated product illustration for each. */
+.home #dong-hanh {
+  padding-block: 40px 60px;
+  background: #fff;
+  border: 0;
+}
+.home #dong-hanh .audience-layout {
+  display: grid;
+  grid-template-columns: 0.9fr 2fr;
+  gap: 34px;
+  align-items: center;
+}
+.home #dong-hanh .audience-intro {
+  min-width: 0;
+}
+.home #dong-hanh .audience-intro::before {
+  content: "";
+  display: block;
+  width: 63px;
+  height: 7px;
+  border-radius: 20px;
+  background: #d9002c;
+  margin-bottom: 27px;
+}
+.home #dong-hanh .audience-intro h2 {
+  color: #09090b;
+  font-size: clamp(32px, 2.8vw, 48px);
+  font-weight: 700;
+  letter-spacing: -1.6px;
+  line-height: 1.3;
+}
+.home #dong-hanh .audience-intro h2 span {
+  color: #d3002a;
+}
+.home #dong-hanh .audience-intro > p {
+  color: #292b33;
+  font-size: 18px;
+  line-height: 1.8;
+  margin: 25px 0 0;
+}
+.home #dong-hanh .audience-tabs {
+  display: flex;
+  width: 100%;
+  max-width: 420px;
+  padding: 0;
+  margin-top: 45px;
+  border: 1px solid #fff;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #f0f1f5, #f8f8fb);
+  box-shadow: 0 7px 14px #24233709;
+  gap: 0;
+}
+.home #dong-hanh .audience-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  flex: 1;
+  min-height: 66px;
+  border: 0;
+  border-radius: 23px;
+  padding: 13px 17px;
+  color: #30333e;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  background: transparent;
+  box-shadow: none;
+}
+.home #dong-hanh .audience-tabs button svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.6;
+  flex: none;
+}
+.home #dong-hanh .audience-tabs button[aria-selected="true"] {
+  color: white;
+  background: linear-gradient(135deg, #e70032, #c70029);
+  box-shadow: 0 9px 18px #d8002c26;
+}
+.home #dong-hanh .audience-tabs button:not([aria-selected="true"]):hover {
+  background: #e9eaf0;
+}
+.home #dong-hanh .audience-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 548px;
+  padding: 0;
+  border: 1px solid #f9e9ed;
+  border-radius: 28px;
+  background: #fceff3;
+}
+.home #dong-hanh .audience-panel::before,
+.home #dong-hanh .audience-panel::after {
+  content: "";
+  position: absolute;
+  width: 135px;
+  height: 80px;
+  border-radius: 18px;
+  background: #ed17461a;
+  transform: skew(-37deg);
+  pointer-events: none;
+  z-index: -1;
+}
+.home #dong-hanh .audience-panel::before {
+  top: -13px;
+  right: 26%;
+}
+.home #dong-hanh .audience-panel::after {
+  bottom: -20px;
+  left: 38%;
+}
+.home #dong-hanh .audience-artwork {
+  position: absolute;
+  inset: 0 -3% 0 auto;
+  width: 40%;
+  height: 100%;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 12%);
+  z-index: -1;
+}
+.home #dong-hanh .audience-artwork .audience-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+}
+.home #dong-hanh .audience-artwork .audience-photo.is-active {
+  opacity: 1;
+}
+.home #dong-hanh .audience-content {
+  position: relative;
+  width: 68%;
+  min-height: 548px;
+  padding: 32px 0 32px 30px;
+  display: flex;
+  flex-direction: column;
+}
+.home #dong-hanh .audience-panel-label {
+  display: block;
+  min-height: 19px;
+  margin-bottom: 10px;
+  color: #62626b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.home #dong-hanh .audience-student .audience-panel-label {
+  visibility: hidden;
+}
+.home #dong-hanh .audience-panel h3 {
+  font-size: clamp(30px, 2.6vw, 44px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -1.2px;
+  color: #101014;
+  margin: 0 0 26px;
+}
+.home #dong-hanh .audience-panel h3 span {
+  color: #d3002a;
+}
+.home #dong-hanh .audience-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+}
+.home #dong-hanh .audience-benefits article {
+  min-width: 0;
+  padding: 16px 13px;
+  border: 1px solid #ffffff8c;
+  border-radius: 17px;
+  background: #ffffffe0;
+  backdrop-filter: blur(3px);
+}
+.home #dong-hanh .audience-benefit-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 65px;
+}
+.home #dong-hanh .audience-benefit-heading > span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex: none;
+  background: #ffebf0;
+  color: #dc002f;
+}
+.home #dong-hanh .audience-benefit-heading svg {
+  width: 27px;
+  height: 27px;
+  stroke-width: 1.7;
+}
+.home #dong-hanh .audience-benefit-heading h4 {
+  color: #17171d;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.35px;
+  margin: 0;
+}
+.home #dong-hanh .audience-benefits article > p {
+  color: #4b4b55;
+  font-size: 14px;
+  line-height: 1.75;
+  min-height: 91px;
+  margin: 16px 0 0;
+}
+.home #dong-hanh .audience-actions {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 28px;
+}
+.home #dong-hanh .audience-actions .btn {
+  min-height: 50px;
+  padding: 13px 23px;
+  font-size: 15px;
+  border-radius: 11px;
+  gap: 19px;
+  box-shadow: 0 8px 14px #d6002c20;
+}
+.home #dong-hanh .download-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #55545d;
+  min-height: 44px;
+}
+.home #dong-hanh .download-link:hover {
+  color: #b60026;
+}
+@media (min-width: 1151px) {
+  .home #dong-hanh .audience-intro h2 span {
+    font-size: 0.88em;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 1400px) {
+  .home #dong-hanh .audience-layout {
+    grid-template-columns: 0.8fr 2fr;
+    gap: 28px;
+  }
+  .home #dong-hanh .audience-intro h2 {
+    font-size: 32px;
+    letter-spacing: -1.3px;
+  }
+  .home #dong-hanh .audience-intro > p {
+    font-size: 16px;
+  }
+  .home #dong-hanh .audience-tabs button {
+    font-size: 15px;
+    padding-inline: 13px;
+    gap: 10px;
+    min-height: 60px;
+  }
+  .home #dong-hanh .audience-tabs button svg {
+    width: 26px;
+    height: 26px;
+  }
+  .home #dong-hanh .audience-content {
+    width: 72%;
+    padding-left: 24px;
+  }
+  .home #dong-hanh .audience-panel h3 {
+    font-size: 31px;
+  }
+  .home #dong-hanh .audience-benefits {
+    gap: 10px;
+  }
+  .home #dong-hanh .audience-benefits article {
+    padding: 14px 11px;
+  }
+  .home #dong-hanh .audience-benefit-heading {
+    display: block;
+    min-height: 98px;
+  }
+  .home #dong-hanh .audience-benefit-heading > span {
+    margin-bottom: 10px;
+  }
+  .home #dong-hanh .audience-benefit-heading h4 {
+    font-size: 14px;
+  }
+  .home #dong-hanh .audience-benefits article > p {
+    font-size: 12px;
+    min-height: 86px;
+  }
+  .home #dong-hanh .audience-actions {
+    gap: 14px;
+  }
+  .home #dong-hanh .audience-actions .btn {
+    font-size: 14px;
+    padding-inline: 18px;
+  }
+  .home #dong-hanh .download-link {
+    font-size: 12px;
+  }
+}
+@media (max-width: 1150px) {
+  .home #dong-hanh .audience-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .home #dong-hanh .audience-intro h2 {
+    font-size: 36px;
+  }
+  .home #dong-hanh .audience-intro::before {
+    margin-bottom: 20px;
+  }
+  .home #dong-hanh .audience-intro > p {
+    margin-top: 18px;
+  }
+  .home #dong-hanh .audience-tabs {
+    margin-top: 24px;
+    max-width: 390px;
+  }
+  .home #dong-hanh .audience-content {
+    width: 72%;
+    padding: 30px 0 30px 28px;
+  }
+  .home #dong-hanh .audience-benefit-heading {
+    display: flex;
+    min-height: 65px;
+  }
+  .home #dong-hanh .audience-benefit-heading > span {
+    margin-bottom: 0;
+  }
+  .home #dong-hanh .audience-panel h3 {
+    font-size: 36px;
+  }
+  .home #dong-hanh .audience-benefits article > p {
+    font-size: 13px;
+    min-height: 100px;
+  }
+}
+@media (max-width: 800px) {
+  .home #dong-hanh .audience-content {
+    width: 79%;
+    padding-left: 24px;
+  }
+  .home #dong-hanh .audience-benefit-heading {
+    display: block;
+    min-height: 98px;
+  }
+  .home #dong-hanh .audience-benefit-heading > span {
+    margin-bottom: 10px;
+  }
+  .home #dong-hanh .audience-panel h3 {
+    font-size: 31px;
+  }
+  .home #dong-hanh .audience-benefits article > p {
+    font-size: 12px;
+  }
+  .home #dong-hanh .audience-actions {
+    gap: 12px;
+  }
+}
+@media (max-width: 580px) {
+  .home #dong-hanh {
+    padding-block: 32px 40px;
+  }
+  .home #dong-hanh .audience-intro h2 {
+    font-size: 30px;
+    line-height: 1.35;
+    letter-spacing: -1px;
+  }
+  .home #dong-hanh .audience-intro::before {
+    width: 48px;
+    height: 6px;
+    margin-bottom: 20px;
+  }
+  .home #dong-hanh .audience-intro > p {
+    font-size: 15px;
+    line-height: 1.85;
+  }
+  .home #dong-hanh .audience-tabs {
+    max-width: none;
+    border-radius: 18px;
+  }
+  .home #dong-hanh .audience-tabs button {
+    min-height: 56px;
+    font-size: 15px;
+    padding: 12px;
+    border-radius: 17px;
+    gap: 9px;
+  }
+  .home #dong-hanh .audience-tabs button svg {
+    width: 25px;
+    height: 25px;
+  }
+  .home #dong-hanh .audience-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-radius: 21px;
+  }
+  .home #dong-hanh .audience-content {
+    width: 100%;
+    min-height: 0;
+    padding: 23px 20px 15px;
+  }
+  .home #dong-hanh .audience-panel-label {
+    min-height: 0;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+  .home #dong-hanh .audience-student .audience-panel-label {
+    display: none;
+  }
+  .home #dong-hanh .audience-panel h3 {
+    font-size: 28px;
+    line-height: 1.3;
+    letter-spacing: -0.9px;
+    margin-bottom: 23px;
+  }
+  .home #dong-hanh .audience-benefits {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .home #dong-hanh .audience-benefits article {
+    padding: 16px;
+    border-radius: 13px;
+  }
+  .home #dong-hanh .audience-benefit-heading {
+    display: flex;
+    align-items: center;
+    min-height: 0;
+    gap: 12px;
+  }
+  .home #dong-hanh .audience-benefit-heading > span {
+    width: 36px;
+    height: 36px;
+    margin: 0;
+  }
+  .home #dong-hanh .audience-benefit-heading h4 {
+    font-size: 15px;
+  }
+  .home #dong-hanh .audience-benefits article > p {
+    min-height: 0;
+    margin-top: 11px;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .home #dong-hanh .audience-actions {
+    padding-top: 23px;
+    gap: 12px;
+  }
+  .home #dong-hanh .audience-actions .btn {
+    font-size: 14px;
+    width: 100%;
+    justify-content: space-between;
+    padding: 13px 17px;
+  }
+  .home #dong-hanh .download-link {
+    font-size: 13px;
+  }
+  .home #dong-hanh .audience-artwork {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 265px;
+    mask-image: linear-gradient(transparent, #000 16%);
+    z-index: 0;
+  }
+  .home #dong-hanh .audience-artwork img {
+    object-fit: contain;
+    object-position: center;
+  }
+  .home #dong-hanh .audience-content {
+    order: -1;
+  }
+}
