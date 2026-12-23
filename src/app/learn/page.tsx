@@ -2,6 +2,9 @@ import Guide from "@/components/microbit/guide";
 import "../microbit.css";
 import "../studio.css";
 import "../lab-theme.css";
+import "../catalog-ui.css";
+import "../learning-ui.css";
+import "../intro-lesson.css";
 
 export const metadata = {
   title: "Không gian học tập · mindX micro:bit Lab",
@@ -11,14 +14,15 @@ export const metadata = {
 export default async function Learn({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string; lesson?: string }>;
+  searchParams: Promise<{ view?: string; lesson?: string; session?: string }>;
 }) {
-  const { view, lesson } = await searchParams;
+  const { view, lesson, session } = await searchParams;
   return (
     <Guide
       key={`${view}-${lesson}`}
       initialView={view}
       initialLesson={lesson}
+      initialSession={session}
     />
   );
 }

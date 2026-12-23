@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { course } from "./course";
+import { LearningBreadcrumb } from "./learning-breadcrumb";
 import { initialBoard, instructions, starterCode } from "./workshop";
 import dynamic from "next/dynamic";
 import {
@@ -371,10 +372,12 @@ export default function Traffic({
   }
   return (
     <main className="studio">
+      <LearningBreadcrumb current="Xưởng sáng tạo" />
       <header className="lab-title" data-banner="studio">
         <div>
           <div className="lab-overline">micro:bit · Mô phỏng 3D</div>
-          <h1>Xưởng nghiên cứu</h1>
+          <h1>Xưởng sáng tạo</h1>
+          <p>Lắp linh kiện, thử chương trình và khám phá mô phỏng 3D.</p>
         </div>
         <div className="lab-actions">
           <button onClick={() => reset(empty)}>Dọn bàn</button>

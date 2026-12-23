@@ -621,6 +621,9 @@ export default function Home() {
             <Link href="/learn?view=homework">Bài tập thực hành</Link>
           </div>
         </div>
+        <p className="footer-credit">
+          Developed &amp; Owned by ChiHieu | TanKhang
+        </p>
       </footer>
     </div>
   );

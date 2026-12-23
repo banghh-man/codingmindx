@@ -1,0 +1,13 @@
+﻿DANH SÁCH CHUẨN BỊ BỘ KIT MICRO:BIT
+
+[ ] micro:bit V2.21
+[ ] Mạch mở rộng IObit V2.0
+[ ] Cáp USB-A và micro-USB có truyền dữ liệu
+[ ] Dây nối tấm dò mưa
+[ ] Đèn giao thông
+[ ] Cảm biến mưa MH-RD
+[ ] Cảm biến hồng ngoại
+[ ] Cảm biến siêu âm HC-SR04
+
+Rút USB và pin trước khi lắp. Giáo viên kiểm tra nguồn, chiều cắm và mức điện áp theo từng bài.
+Phụ kiện nâng cao: nam châm, servo, điện trở chia áp theo yêu cầu bài học.

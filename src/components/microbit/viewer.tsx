@@ -340,10 +340,12 @@ export default function Viewer({
   lesson,
   step,
   onStep,
+  title,
 }: {
   lesson: Lesson;
   step: number;
   onStep: (n: number) => void;
+  title?: string;
 }) {
   const host = useRef<HTMLDivElement>(null),
     view = useRef<ReturnType<typeof init> | null>(null);
@@ -386,7 +388,7 @@ export default function Viewer({
     >
       <div className="lab-tool">
         <span>
-          <Box /> {lesson.steps.length} bước lắp ráp
+          <Box /> {title ?? `${lesson.steps.length} bước lắp ráp`}
         </span>
         <div>
           {wire && (

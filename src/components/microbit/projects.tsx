@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { miniSteps } from "./mini-steps";
 import { course } from "./course";
+import { LearningBreadcrumb } from "./learning-breadcrumb";
 import Image from "next/image";
 import { Play, Search, ExternalLink, Sparkles } from "lucide-react";
 import {
@@ -326,6 +327,7 @@ export function Projects() {
     current?.error && !current.items.length ? fallback : (current?.items ?? []);
   return (
     <main className="videos">
+      <LearningBreadcrumb current="Dự án thực tế" />
       <header className="lab-title" data-banner="video">
         <div>
           <div className="lab-overline">Thư viện video · YouTube</div>

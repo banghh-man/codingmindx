@@ -424,8 +424,8 @@ export default function Bench({
     if (!id && s) {
       ray.setFromCamera(
         new T.Vector2(
-          ((e.clientX - box.left) / w) * 2 - 1,
-          1 - ((e.clientY - box.top) / h) * 2,
+          ((e.clientX - box.left) / box.width) * 2 - 1,
+          1 - ((e.clientY - box.top) / box.height) * 2,
         ),
         s.camera,
       );
@@ -485,7 +485,12 @@ export default function Bench({
       );
       return;
     }
-    const { dx, dz } = delta(e.clientX - d.x, e.clientY - d.y);
+    // Pointer coordinates are visual pixels; projection uses the unzoomed canvas.
+    const box = el.current!.getBoundingClientRect();
+    const { dx, dz } = delta(
+      ((e.clientX - d.x) * w) / box.width,
+      ((e.clientY - d.y) * h) / box.height,
+    );
     if (!d.id) {
       shift({ x: d.ox - dx, z: d.oz - dz });
       return;
@@ -650,12 +655,14 @@ export default function Bench({
         onDrop={(e) => {
           e.preventDefault();
           const r = e.currentTarget.getBoundingClientRect();
+          const offset = delta(
+            ((e.clientX - r.left) * w) / r.width - w / 2,
+            ((e.clientY - r.top) * h) / r.height - h / 2,
+          );
           add(
             parseInt(e.dataTransfer.getData("part")),
-            pan.x +
-              delta(e.clientX - r.left - w / 2, e.clientY - r.top - h / 2).dx,
-            pan.z +
-              delta(e.clientX - r.left - w / 2, e.clientY - r.top - h / 2).dz,
+            pan.x + offset.dx,
+            pan.z + offset.dz,
           );
         }}
       >
@@ -783,8 +790,8 @@ export default function Bench({
                   const box = el.current!.getBoundingClientRect();
                   preview({
                     key: t.key,
-                    x: e.clientX - box.left,
-                    y: e.clientY - box.top,
+                    x: ((e.clientX - box.left) * w) / box.width,
+                    y: ((e.clientY - box.top) * h) / box.height,
                   });
                 }}
                 onPointerCancel={() => preview(null)}

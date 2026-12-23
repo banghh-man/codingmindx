@@ -1,0 +1,788 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import Image from "next/image";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Cat,
+  ChevronRight,
+  ClipboardList,
+  CodeXml,
+  Copy,
+  Download,
+  ExternalLink,
+  GraduationCap,
+  Info,
+  Laptop,
+  Cable,
+  CircuitBoard,
+  Droplets,
+  Target,
+  TriangleAlert,
+  Wrench,
+} from "lucide-react";
+import { LearningBreadcrumb } from "./learning-breadcrumb";
+import type { Lesson } from "./lessons";
+import { lessonPresentations } from "./lesson-presentation";
+
+const heart = ["01010", "11111", "11111", "01110", "00100"];
+const happy = ["00000", "01010", "00000", "10001", "01110"];
+
+function LessonCode({ code }: { code: string }) {
+  return code
+    .split(
+      /\b(function|if|else|let|return|number|input|basic|pins|control|Button\.[AB]|IconNames\.\w+|DigitalPin\.\w+|PulseValue\.\w+|Math\.\w+|onButtonPressed|showIcon|forever|pause|digitalWritePin|digitalReadPin|pulseIn|waitMicros|showNumber|showString)\b/g,
+    )
+    .map((token, i) => {
+      const kind = /^(function|if|else|let|return|number)$/.test(token)
+        ? "keyword"
+        : /^(Button\.|IconNames\.|DigitalPin\.|PulseValue\.|Math\.)/.test(token)
+          ? "constant"
+          : /^(onButtonPressed|showIcon|forever|pause|digitalWritePin|digitalReadPin|pulseIn|waitMicros|showNumber|showString)$/.test(
+                token,
+              )
+            ? "method"
+            : "plain";
+      return (
+        <span key={i} className={`intro-code-${kind}`}>
+          {token}
+        </span>
+      );
+    });
+}
+
+function LedPicture({
+  smile = false,
+  board = false,
+}: {
+  smile?: boolean;
+  board?: boolean;
+}) {
+  const pattern = smile ? happy : heart;
+  return (
+    <svg
+      viewBox={board ? "0 0 110 94" : "0 0 72 72"}
+      className={board ? "intro-board-art" : "intro-led-picture"}
+      role="img"
+      aria-label={
+        smile
+          ? "Biểu tượng mặt cười trên lưới 5 × 5 LED"
+          : "Biểu tượng trái tim trên lưới 5 × 5 LED"
+      }
+    >
+      <rect
+        x="1"
+        y="1"
+        width={board ? 108 : 70}
+        height={board ? 92 : 70}
+        rx="9"
+        fill="#1d1c2b"
+      />
+      {board && (
+        <>
+          <path d="M10 1h27L1 33V10a9 9 0 0 1 9-9" fill="#ed1747" />
+          <rect
+            x="45"
+            y="9"
+            width="24"
+            height="12"
+            rx="6"
+            fill="none"
+            stroke="#ffd652"
+            strokeWidth="3"
+          />
+          <circle cx="52" cy="15" r="1.7" fill="#ffd652" />
+          <circle cx="61" cy="15" r="1.7" fill="#ffd652" />
+          {[9, 86].map((x) => (
+            <g key={x}>
+              <rect x={x} y="42" width="15" height="15" rx="2" fill="#b8bcc7" />
+              <circle cx={x + 7.5} cy="49.5" r="4.8" fill="#232330" />
+            </g>
+          ))}
+          <path
+            d="M3 81h104v4a8 8 0 0 1-8 8H11a8 8 0 0 1-8-8Z"
+            fill="#f6cb45"
+          />
+          {[12, 33, 55, 77, 98].map((x) => (
+            <circle
+              key={x}
+              cx={x}
+              cy="82"
+              r="6.5"
+              fill="#21202c"
+              stroke="#f6cb45"
+              strokeWidth="2.5"
+            />
+          ))}
+        </>
+      )}
+      {pattern.flatMap((row, y) =>
+        [...row].map((bit, x) => (
+          <rect
+            key={`${y}-${x}`}
+            x={(board ? 34 : 13) + x * (board ? 8.5 : 10)}
+            y={(board ? 31 : 12) + y * (board ? 8.5 : 10)}
+            width={board ? 6 : 7}
+            height={board ? 6 : 7}
+            rx="1"
+            fill={bit === "1" ? "#ff3153" : "#402330"}
+          />
+        )),
+      )}
+    </svg>
+  );
+}
+
+function Note({ children }: { children: ReactNode }) {
+  return (
+    <p className="intro-note">
+      <Info aria-hidden="true" />
+      {children}
+    </p>
+  );
+}
+
+function LessonResults({ id }: { id: string }) {
+  if (id === "den")
+    return (
+      <div className="lesson-result-figures lesson-traffic-results">
+        {[
+          { color: "#2acf70", index: 2, label: "Xanh · 10 giây" },
+          { color: "#ffd342", index: 1, label: "Vàng · 5 giây" },
+          { color: "#ff3d55", index: 0, label: "Đỏ · 10 giây" },
+        ].map((state) => (
+          <figure key={state.label}>
+            <svg viewBox="0 0 65 108" role="img" aria-label={state.label}>
+              <rect
+                x="10"
+                y="2"
+                width="45"
+                height="104"
+                rx="18"
+                fill="#242133"
+              />
+              {[0, 1, 2].map((i) => (
+                <circle
+                  key={i}
+                  cx="32.5"
+                  cy={22 + i * 32}
+                  r="12"
+                  fill={i === state.index ? state.color : "#454050"}
+                />
+              ))}
+            </svg>
+            <figcaption>{state.label}</figcaption>
+          </figure>
+        ))}
+      </div>
+    );
+  if (id === "sieum")
+    return (
+      <div className="lesson-result-figures lesson-distance-results">
+        <figure>
+          <svg
+            viewBox="0 0 220 100"
+            role="img"
+            aria-label="Ví dụ mô phỏng khoảng cách 20 cm"
+          >
+            <rect x="8" y="23" width="57" height="43" rx="6" fill="#2789d5" />
+            <circle
+              cx="23"
+              cy="44"
+              r="12"
+              fill="#d5dfed"
+              stroke="#57718d"
+              strokeWidth="2"
+            />
+            <circle
+              cx="49"
+              cy="44"
+              r="12"
+              fill="#d5dfed"
+              stroke="#57718d"
+              strokeWidth="2"
+            />
+            <path
+              d="M77 45h112m-104-7-8 7 8 7m96-14 8 7-8 7"
+              stroke="#7554ba"
+              strokeWidth="2.5"
+              fill="none"
+            />
+            <rect x="194" y="17" width="11" height="56" rx="2" fill="#e7b379" />
+            <text
+              x="126"
+              y="29"
+              textAnchor="middle"
+              fill="#4b3183"
+              fontSize="18"
+              fontWeight="700"
+            >
+              20 cm
+            </text>
+            <rect x="24" y="79" width="170" height="14" rx="3" fill="#ffe094" />
+            {Array.from({ length: 16 }, (_, i) => (
+              <path
+                key={i}
+                d={`M${32 + i * 10} 79v${i % 5 ? 5 : 9}`}
+                stroke="#9a691f"
+              />
+            ))}
+          </svg>
+          <figcaption>Ví dụ mô phỏng · thử ở 10, 20 và 30 cm</figcaption>
+        </figure>
+      </div>
+    );
+  const states =
+    id === "mua"
+      ? ["Tấm dò khô", "Có nước trên tấm dò"]
+      : ["Chưa phát IR", "Phát IR thử"];
+  return (
+    <div className="lesson-result-figures lesson-digital-results">
+      {states.map((label, i) => (
+        <figure key={label}>
+          <svg
+            viewBox="0 0 90 76"
+            role="img"
+            aria-label={`${label}: P0 giả lập bằng ${1 - i}`}
+          >
+            <rect x="3" y="2" width="84" height="72" rx="12" fill="#252038" />
+            <text
+              x="45"
+              y="56"
+              textAnchor="middle"
+              fill="#ff3a62"
+              fontFamily="Consolas,monospace"
+              fontSize="53"
+              fontWeight="700"
+            >
+              {1 - i}
+            </text>
+          </svg>
+          <figcaption>{label}</figcaption>
+        </figure>
+      ))}
+      <small>Trạng thái mô phỏng · đối chiếu ngưỡng module thật</small>
+    </div>
+  );
+}
+
+function LessonProgram({ lesson }: { lesson: Lesson }) {
+  const presentation = lessonPresentations[lesson.id];
+  const intro = lesson.id === "ketnoi";
+  const [scratch, setScratch] = useState(false);
+  const [message, setMessage] = useState("");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(lesson.code);
+      setMessage("Đã sao chép mã.");
+    } catch {
+      setMessage("Chọn đoạn mã rồi sao chép bằng tay.");
+    }
+  }
+  const instructions = scratch
+    ? [
+        "Kết nối micro:bit bằng Bluetooth qua Scratch Link.",
+        "Tải bài Scratch bên dưới, rồi chọn Tập tin → Tải từ máy tính.",
+        "Chọn tiện ích micro:bit và kết nối đúng tên bo.",
+        "Nhấn nút A, B trên bo hoặc phím A, B trên máy tính để thử.",
+      ]
+    : [
+        "Kết nối micro:bit bằng cáp USB truyền dữ liệu.",
+        "Tạo dự án mới trong MakeCode, chọn JavaScript và dán mã mẫu; chọn Blocks để xem khối lệnh.",
+        "Tải tệp .hex và chép vào ổ MICROBIT.",
+        intro
+          ? "Chờ đèn ngừng nháy rồi thử nút A, B."
+          : "Chờ nạp xong rồi thử theo mục Kết quả cần tìm của bài.",
+      ];
+  return (
+    <section
+      className="intro-panel intro-program"
+      id="chuong-trinh"
+      aria-labelledby="intro-program-title"
+    >
+      <h2 id="intro-program-title">
+        <CodeXml aria-hidden="true" />
+        Chương trình tham khảo
+      </h2>
+      <div
+        className="intro-program-tabs"
+        role="group"
+        aria-label="Chọn môi trường lập trình"
+      >
+        <button
+          type="button"
+          className="intro-makecode-tab"
+          aria-pressed={!scratch}
+          onClick={() => {
+            setScratch(false);
+            setMessage("");
+          }}
+        >
+          <CodeXml aria-hidden="true" />
+          MakeCode
+        </button>
+        <button
+          type="button"
+          className="intro-scratch-tab"
+          aria-pressed={scratch}
+          onClick={() => {
+            setScratch(true);
+            setMessage("");
+          }}
+        >
+          <Cat aria-hidden="true" />
+          Scratch
+        </button>
+      </div>
+      <div className={`intro-program-content${scratch ? " is-scratch" : ""}`}>
+        <div className="intro-instructions">
+          <h3>
+            {scratch ? "Thử chương trình với Scratch" : "Nạp bài vào micro:bit"}
+          </h3>
+          <ol>
+            {instructions.map((text, i) => (
+              <li key={text}>
+                <span aria-hidden="true">{i + 1}</span>
+                {text}
+              </li>
+            ))}
+          </ol>
+          <a
+            className="intro-editor-link"
+            href={
+              scratch
+                ? "https://scratch.mit.edu/projects/editor/"
+                : "https://makecode.microbit.org/"
+            }
+            target="_blank"
+            rel="noreferrer"
+          >
+            Mở {scratch ? "Scratch" : "MakeCode"}
+            <ExternalLink aria-hidden="true" />
+          </a>
+          {scratch && (
+            <a
+              className="intro-download"
+              href={`/microbit/${lesson.id}.sb3`}
+              download
+            >
+              <Download aria-hidden="true" />
+              Tải bài Scratch (.sb3)
+            </a>
+          )}
+        </div>
+        <div className="intro-code-side">
+          {scratch ? (
+            <>
+              <h3>Nút A và B đổi hình trên máy tính</h3>
+              <p>
+                Chương trình Scratch nhận thao tác từ bo qua Bluetooth. Chưa có
+                bo? Em dùng phím A và B để thử.
+              </p>
+              {!intro && (
+                <Note>
+                  Bài Scratch minh họa “{presentation.scratchResults[0]}” và “
+                  {presentation.scratchResults[1]}” trên máy tính. Chọn MakeCode
+                  để điều khiển đèn hoặc đọc cảm biến thật.
+                </Note>
+              )}
+              <a
+                className="intro-scratch-preview"
+                href={`/microbit/${lesson.id}.svg`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Image
+                  src={`/microbit/${lesson.id}.svg`}
+                  width={600}
+                  height={380}
+                  alt={`Các khối Scratch minh họa bài ${lesson.name} khi nhấn A và B`}
+                  unoptimized
+                />
+              </a>
+              <Note>
+                <span>
+                  Cần cài{" "}
+                  <a
+                    href="https://scratch.mit.edu/microbit"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Scratch Link
+                  </a>{" "}
+                  và nạp tệp kết nối Scratch vào bo trước khi ghép Bluetooth.
+                </span>
+              </Note>
+            </>
+          ) : (
+            <>
+              <div className="intro-copy-row">
+                <button type="button" onClick={copy}>
+                  <Copy aria-hidden="true" />
+                  Sao chép mã
+                </button>
+                <span role="status">{message}</span>
+              </div>
+              <pre tabIndex={0} aria-label={`Mã MakeCode · ${lesson.name}`}>
+                <code>
+                  <LessonCode code={lesson.code} />
+                </code>
+              </pre>
+              {intro ? (
+                <div className="intro-button-results">
+                  <div>
+                    <span className="intro-key">A</span>
+                    <span>
+                      <strong>Nút A</strong>
+                      <small>hiện hình trái tim</small>
+                    </span>
+                    <LedPicture />
+                  </div>
+                  <div>
+                    <span className="intro-key">B</span>
+                    <span>
+                      <strong>Nút B</strong>
+                      <small>hiện mặt cười</small>
+                    </span>
+                    <LedPicture smile />
+                  </div>
+                </div>
+              ) : (
+                <div className="lesson-program-results">
+                  <LessonResults id={lesson.id} />
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function LessonPage({
+  lesson,
+  step,
+  onStep,
+  onPractice,
+  viewer,
+  challenge,
+}: {
+  lesson: Lesson;
+  step: number;
+  onStep: (step: number) => void;
+  onPractice: () => void;
+  viewer: ReactNode;
+  challenge: ReactNode;
+}) {
+  const current = lesson.steps[step];
+  const presentation = lessonPresentations[lesson.id];
+  const intro = lesson.id === "ketnoi";
+  const wiring = lesson.steps.flatMap((item, index) =>
+    item.wire ? [{ ...item.wire, step: index }] : [],
+  );
+  return (
+    <main className="intro-lesson" data-lesson={lesson.id}>
+      <LearningBreadcrumb
+        current={`Bài ${presentation.number} · ${lesson.name}`}
+      />
+      <header className="intro-banner">
+        <div>
+          <span className="intro-lesson-badge">Bài {presentation.number}</span>
+          <h1>{lesson.name}</h1>
+          <p>{lesson.subtitle}.</p>
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById("chuong-trinh")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+          >
+            <CodeXml aria-hidden="true" />
+            Xem chương trình
+          </button>
+        </div>
+        <div className="intro-banner-art" aria-hidden="true">
+          {presentation.headerImage ? (
+            <Image
+              className="lesson-banner-image"
+              src={presentation.headerImage}
+              width={480}
+              height={360}
+              alt=""
+            />
+          ) : (
+            <LedPicture board />
+          )}
+          <svg
+            className="intro-rays"
+            viewBox="0 0 360 190"
+            fill="none"
+            strokeWidth="5"
+            strokeLinecap="round"
+          >
+            <path d="m45 45-14-7m20-12-8-12M40 60l-15 3" stroke="#e50036" />
+            <path d="m314 111 13-8m-5 24 14 3m-25 11 7 10" stroke="#ffbd00" />
+          </svg>
+        </div>
+      </header>
+      <section className="intro-assembly" aria-label={presentation.viewerTitle}>
+        <div className="intro-assembly-top">
+          <div className="intro-model">{viewer}</div>
+          <aside className="intro-steps">
+            <h2>
+              <Target aria-hidden="true" />
+              Các bước thực hành
+            </h2>
+            <nav aria-label={`Các bước Bài ${presentation.number}`}>
+              {lesson.steps.map((item, i) => (
+                <button
+                  type="button"
+                  key={item.title}
+                  aria-current={step === i ? "step" : undefined}
+                  aria-label={`Bước ${i + 1}: ${item.title}`}
+                  onClick={() => onStep(i)}
+                >
+                  <span>{i + 1}</span>
+                  <strong>{item.title}</strong>
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              ))}
+            </nav>
+          </aside>
+        </div>
+        <section
+          className="intro-step-detail"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <h2>
+            <ClipboardList aria-hidden="true" />
+            <span>
+              Bước {step + 1}/{lesson.steps.length}
+            </span>
+            <b aria-hidden="true">·</b>
+            {current.title}
+          </h2>
+          <p>{current.text}</p>
+          <p className="intro-step-check">
+            <TriangleAlert aria-hidden="true" />
+            {current.check}
+          </p>
+          <nav className="intro-step-controls" aria-label="Chuyển bước lắp ráp">
+            <button
+              type="button"
+              aria-label="Bước trước"
+              disabled={step === 0}
+              onClick={() => onStep(step - 1)}
+            >
+              <ArrowLeft aria-hidden="true" />
+              Quay lại
+            </button>
+            <button
+              type="button"
+              aria-label="Bước tiếp theo"
+              disabled={step === lesson.steps.length - 1}
+              onClick={() => onStep(step + 1)}
+            >
+              Bước tiếp theo
+              <ArrowRight aria-hidden="true" />
+            </button>
+          </nav>
+        </section>
+        <div className="intro-challenge">
+          {challenge}
+          <button type="button" onClick={onPractice}>
+            Bài tập
+            <ArrowRight aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+      <div className="intro-summary-grid">
+        <section className="intro-panel intro-materials" id="lesson-materials">
+          <h2>
+            <Wrench aria-hidden="true" />
+            Dụng cụ cần có
+          </h2>
+          <p>
+            {intro
+              ? "Một micro:bit V2, mạch IObit V2.0, máy tính và cáp USB-A sang micro-USB có truyền dữ liệu."
+              : lesson.materials}
+          </p>
+          <ul>
+            {presentation.materials.map((material) => (
+              <li key={material.name}>
+                {material.src ? (
+                  <Image
+                    src={material.src}
+                    width={160}
+                    height={120}
+                    alt=""
+                    unoptimized
+                  />
+                ) : material.icon === "laptop" ? (
+                  <Laptop aria-hidden="true" />
+                ) : material.icon === "water" ? (
+                  <Droplets aria-hidden="true" />
+                ) : material.icon === "divider" ? (
+                  <CircuitBoard aria-hidden="true" />
+                ) : (
+                  <Cable aria-hidden="true" />
+                )}
+                <span>{material.name}</span>
+              </li>
+            ))}
+          </ul>
+          <Note>{presentation.materialNote}</Note>
+          {wiring.length > 0 && (
+            <details className="lesson-wiring">
+              <summary>
+                <Cable aria-hidden="true" />
+                Bảng nối dây · {wiring.length} kết nối
+                <ChevronRight aria-hidden="true" />
+              </summary>
+              <div className="lesson-wiring-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Đầu 1</th>
+                      <th>Đầu 2</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {wiring.map((wire) => (
+                      <tr
+                        key={wire.step}
+                        aria-current={wire.step === step ? "step" : undefined}
+                      >
+                        <td>
+                          <span
+                            className="lesson-wire-color"
+                            style={{ background: wire.color }}
+                          />
+                          {wire.from}
+                        </td>
+                        <td>{wire.to}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {lesson.id === "sieum" && (
+                <p>
+                  Echo đi qua R1 (2,2 kΩ) tới nút giữa; R2 (3,3 kΩ) nối từ nút
+                  giữa về GND. Chỉ nối nút giữa với P1 sau khi giáo viên đo mức
+                  tín hiệu.
+                </p>
+              )}
+            </details>
+          )}
+        </section>
+        <section className="intro-panel intro-outcomes">
+          <h2>
+            <Target aria-hidden="true" />
+            Kết quả cần tìm
+          </h2>
+          {intro ? (
+            <>
+              <div className="intro-outcome-pictures">
+                <LedPicture />
+                <LedPicture smile />
+              </div>
+              <ul>
+                <li>
+                  <strong>MakeCode:</strong> biểu tượng hiện trên bo.
+                </li>
+                <li>
+                  <strong>Scratch:</strong> nút A và B đổi hình trên máy tính.
+                </li>
+              </ul>
+              <Note>Nạp chương trình mới sẽ thay chương trình cũ.</Note>
+            </>
+          ) : (
+            <>
+              <LessonResults id={lesson.id} />
+              <p className="lesson-result-summary">{lesson.result}</p>
+              <ul>
+                <li>
+                  <strong>MakeCode:</strong> đối chiếu mã mẫu với kết quả của
+                  bài.
+                </li>
+                <li>
+                  <strong>Scratch:</strong> minh họa “
+                  {presentation.scratchResults[0]}” và “
+                  {presentation.scratchResults[1]}” bằng nút A/B trên máy tính.
+                </li>
+              </ul>
+              <Note>Mô phỏng không thay thế kiểm tra trên mạch thật.</Note>
+            </>
+          )}
+        </section>
+      </div>
+      {!intro && (
+        <aside className="intro-panel lesson-hardware-caution">
+          <TriangleAlert aria-hidden="true" />
+          <div>
+            <h2>Trước khi thực hành</h2>
+            <p>{lesson.caution}</p>
+          </div>
+        </aside>
+      )}
+      <LessonProgram lesson={lesson} />
+      <details className="intro-panel intro-teacher">
+        <summary>
+          <GraduationCap aria-hidden="true" />
+          Tài liệu dành cho giáo viên
+          <ChevronRight aria-hidden="true" />
+        </summary>
+        <p>
+          Đối chiếu chữ in trên bo thật, xác nhận nguồn và thử chương trình
+          trước giờ học. Mô hình chỉ hướng dẫn lắp ráp; kích thước là ước lượng
+          và phần cứng chưa được kiểm thử trực tiếp.
+        </p>
+        <div>
+          <a
+            href="https://makecode.microbit.org/device/pins"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Chân micro:bit
+            <ExternalLink aria-hidden="true" />
+          </a>
+          {lesson.id === "sieum" && (
+            <a
+              href="https://make.cs.umass.edu/uc/ultrasonic.html"
+              target="_blank"
+              rel="noreferrer"
+            >
+              HC-SR04
+              <ExternalLink aria-hidden="true" />
+            </a>
+          )}
+          <a
+            href="https://docs.rs-online.com/a4bf/A700000007295351.pdf"
+            target="_blank"
+            rel="noreferrer"
+          >
+            IObit V2.0
+            <ExternalLink aria-hidden="true" />
+          </a>
+          <a
+            href="https://support.microbit.org/support/solutions/articles/19000026080-using-the-micro-bit-with-scratch"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Scratch Link
+            <ExternalLink aria-hidden="true" />
+          </a>
+          <a href="/microbit/huong-dan.md" download>
+            Tải tài liệu
+            <Download aria-hidden="true" />
+          </a>
+        </div>
+      </details>
+    </main>
+  );
+}

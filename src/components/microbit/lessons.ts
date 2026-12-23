@@ -277,7 +277,7 @@ basic.forever(function () {
   },
   {
     id: "hongngoai",
-    name: "Đầu thu hồng ngoại",
+    name: "Cảm biến hồng ngoại",
     subtitle: "Đọc tín hiệu 0 và 1",
     materials:
       "Mạch thu hồng ngoại, 3 dây cái–cái, nguồn IR thử đã được giáo viên kiểm tra. Cần xác nhận đúng model trước thực hành.",

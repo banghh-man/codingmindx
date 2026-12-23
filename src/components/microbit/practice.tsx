@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { course } from "./course";
 import { lessons } from "./lessons";
+import { LearningBreadcrumb } from "./learning-breadcrumb";
 
 export function Practice({
   initial,
@@ -41,6 +42,7 @@ export function Practice({
         ];
   return (
     <main className="homework">
+      <LearningBreadcrumb current="Bài tập về nhà" />
       <header className="lab-title" data-banner="homework">
         <div>
           <div className="lab-overline">
