@@ -1,0 +1,227 @@
+/* The assistant and model share one taller stage, without overlapping the 3D view. */
+.learning-shell.learning-workspace.connection-redesign
+  .lab
+  .intro-model
+  .lab-stage:not(.wide) {
+  min-height: 680px;
+}
+.connection-redesign .intro-model .lab-scene-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 32%) minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(#d3d3d9 0.8px, transparent 1px) 0 0 / 18px 18px,
+    #fcfcfd;
+}
+.connection-redesign .intro-model .lab-scene-layout .lab-canvas {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: transparent;
+}
+.connection-redesign .lab-scene-guide {
+  min-width: 0;
+  padding: 22px 0 22px 20px;
+  align-self: start;
+}
+.connection-redesign .lesson-coach {
+  --coach-accent: #e90036;
+  --coach-border: #ce0030;
+  --coach-ink: #c50030;
+  min-width: 0;
+  font-family: inherit;
+}
+.lesson-coach-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.connection-redesign svg.microbit-coach-icon {
+  width: 54px;
+  height: 54px;
+  flex: none;
+}
+.lesson-coach-profile strong {
+  display: block;
+  color: var(--coach-ink);
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.5;
+}
+.lesson-coach-profile span {
+  display: block;
+  color: #6c7f9b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lesson-coach-bubble {
+  position: relative;
+  padding: 20px;
+  border: 1px solid var(--coach-border);
+  border-radius: 4px 18px 18px 18px;
+  background: var(--coach-accent);
+  color: #fff;
+  box-shadow: 0 6px 18px #e9003612;
+}
+.lesson-coach-bubble::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 18px;
+  width: 15px;
+  height: 15px;
+  border-top: 1px solid var(--coach-border);
+  border-left: 1px solid var(--coach-border);
+  border-radius: 3px 0 0;
+  background: var(--coach-accent);
+  transform: rotate(45deg);
+}
+.learning-shell.learning-workspace.connection-redesign
+  .lab
+  .lesson-coach-bubble
+  h3 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.45;
+  letter-spacing: -0.25px;
+}
+.lesson-coach-bubble > p {
+  margin: 0;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: break-word;
+}
+.lesson-coach-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #ffffff4d;
+}
+.connection-redesign .lesson-coach-note > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 2px;
+  color: #fff;
+}
+.lesson-coach-note p {
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.lesson-coach-note strong {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 750;
+}
+.connection-redesign .intro-steps {
+  display: flex;
+  flex-direction: column;
+  min-height: 680px;
+}
+.connection-redesign .intro-steps > nav {
+  flex: 1;
+  grid-auto-rows: minmax(64px, 1fr);
+  margin-top: 4px;
+}
+.connection-redesign .intro-steps .intro-step-controls {
+  flex: none;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e7e7eb;
+}
+.connection-redesign .intro-steps .intro-step-controls button {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  gap: 7px;
+  font-size: 15px;
+}
+.connection-redesign .intro-steps .intro-step-controls button > svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.connection-redesign .intro-challenge {
+  margin-top: 16px;
+  border: 1px solid #dedee3;
+  border-radius: 14px;
+}
+.connection-redesign .intro-challenge::before {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .connection-redesign .lab-scene-guide {
+    padding: 18px 0 18px 16px;
+  }
+  .lesson-coach-bubble {
+    padding: 17px;
+  }
+  .lesson-coach-profile {
+    gap: 8px;
+  }
+  .connection-redesign svg.microbit-coach-icon {
+    width: 46px;
+    height: 46px;
+  }
+  .lesson-coach-profile strong {
+    font-size: 14px;
+  }
+  .connection-redesign .intro-steps .intro-step-controls button {
+    padding: 9px 8px;
+    gap: 5px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 767px) {
+  .learning-shell.learning-workspace.connection-redesign
+    .lab
+    .intro-model
+    .lab-stage:not(.wide) {
+    height: auto;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .connection-redesign .intro-model .lab-scene-layout {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 340px;
+  }
+  .connection-redesign .lab-scene-guide {
+    padding: 18px 18px 0;
+  }
+  .lesson-coach-profile {
+    margin-bottom: 14px;
+  }
+  .lesson-coach-bubble {
+    padding: 18px;
+    border-radius: 4px 15px 15px 15px;
+  }
+  .connection-redesign .intro-steps {
+    min-height: 0;
+  }
+  .connection-redesign .intro-steps > nav {
+    flex: none;
+    grid-auto-rows: minmax(56px, auto);
+  }
+  .connection-redesign .intro-steps .intro-step-controls {
+    margin-top: 18px;
+    padding-top: 16px;
+  }
+  .connection-redesign .intro-steps .intro-step-controls button {
+    font-size: 14px;
+    padding: 10px;
+  }
+}

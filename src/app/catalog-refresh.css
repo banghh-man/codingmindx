@@ -1,0 +1,989 @@
+/* Catalog-only refresh, based on the white/red horizontal navigation reference. */
+.learning-shell.learning-workspace.catalog-redesign {
+  --course-banner-aspect: 6 / 1;
+  background: #fff;
+  color: #151515;
+}
+.catalog-redesign .learning-topbar {
+  min-height: 72px;
+  padding: 10px 24px;
+  justify-content: space-between;
+  border-color: #e5e5e8;
+}
+.catalog-redesign .learning-topbar .brand-lockup {
+  --brand-mindx-width: 96px;
+  --brand-board-size: 38px;
+  gap: 14px;
+}
+.catalog-redesign .learning-topbar .brand-name {
+  font-size: 26px;
+}
+.catalog-redesign .learning-topbar > div > a:not(:last-child) {
+  display: none;
+}
+.catalog-redesign .learning-topbar > div {
+  margin-left: auto;
+  width: auto;
+}
+.learning-shell.learning-workspace.catalog-redesign
+  .learning-topbar
+  > div
+  a:last-child {
+  min-height: 42px;
+  padding: 9px 17px;
+  font-size: 16px;
+  border-radius: 10px;
+  background: #e90036;
+  color: #fff;
+}
+.catalog-course-nav {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid #dedee3;
+  background: #fff;
+}
+.catalog-course-nav button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 70px;
+  padding: 10px 13px;
+  border: 0;
+  background: #fff;
+  color: #141414;
+  text-align: left;
+  line-height: 1.4;
+}
+.catalog-course-nav button + button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 23%;
+  bottom: 23%;
+  width: 1px;
+  background: #dcdce1;
+}
+.catalog-course-nav button > svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  color: #e90036;
+  stroke-width: 2.1;
+}
+.catalog-course-nav button > span {
+  min-width: 0;
+}
+.catalog-course-nav small {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #141414;
+}
+.catalog-course-nav strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.2px;
+}
+.catalog-course-nav button[aria-current] {
+  color: #e90036;
+}
+.catalog-course-nav button[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 2px;
+  right: 2px;
+  height: 3px;
+  border-radius: 0 0 6px 6px;
+  background: #e90036;
+}
+.catalog-course-nav button:hover {
+  background: #fff5f8;
+}
+.learning-shell.learning-workspace.catalog-redesign
+  .lab:is(.nav-full, .nav-dock, .nav-hidden) {
+  display: block;
+  grid-template-columns: none;
+  background: #fff;
+  min-height: calc(125dvh - 142px);
+}
+.learning-shell.learning-workspace.catalog-redesign .lab > .lab-side,
+.learning-shell.learning-workspace.catalog-redesign .lab > .restore-nav {
+  display: none;
+}
+.learning-shell.learning-workspace.catalog-redesign .lab main.catalog-page {
+  max-width: 1920px;
+  width: 100%;
+  padding: 20px clamp(32px, 4vw, 96px) 40px;
+  margin-inline: auto;
+}
+.catalog-redesign .catalog-breadcrumb {
+  margin-bottom: 12px;
+  font-size: 13px;
+  gap: 11px;
+  color: #30333b;
+}
+.catalog-redesign .catalog-breadcrumb svg {
+  width: 21px;
+  height: 21px;
+  color: #424651;
+}
+.catalog-redesign .catalog-banner {
+  min-height: 168px;
+  padding: 22px 44px;
+  border: 0;
+  border-radius: 18px;
+  isolation: isolate;
+  background: linear-gradient(110deg, #fff4f7, #fff1f6);
+}
+.catalog-redesign .catalog-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(#f3bdd01a 1px, transparent 1px),
+    linear-gradient(90deg, #f3bdd01a 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(90deg, transparent 20%, #000);
+}
+.catalog-redesign .catalog-banner::after {
+  display: none;
+}
+.catalog-circuit-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 100%;
+  width: 65%;
+  pointer-events: none;
+  z-index: -1;
+}
+.learning-workspace.catalog-redesign .catalog-banner h1 {
+  font-size: clamp(32px, 3.1vw, 49px);
+  letter-spacing: -1.2px;
+  color: #111;
+  font-weight: 800;
+}
+.catalog-redesign .catalog-banner h1 span {
+  color: #d90035;
+}
+.catalog-redesign .catalog-banner p {
+  font-size: 19px;
+  color: #393b45;
+  margin-top: 9px;
+}
+.catalog-redesign .catalog-banner-swoosh {
+  width: 116px;
+  margin-top: 12px;
+  border-top-color: #e50036;
+  border-top-width: 4px;
+}
+.catalog-redesign .catalog-banner-art {
+  width: 40%;
+  right: 18px;
+}
+.catalog-redesign .catalog-banner-art .banner-board {
+  width: 58%;
+  left: 0;
+}
+.catalog-redesign .catalog-banner-art svg.banner-board-led {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 58%;
+  height: 100%;
+  transform: rotate(-10deg) scale(1.06);
+  filter: drop-shadow(0 0 2px #ff3967);
+  pointer-events: none;
+}
+.catalog-redesign .catalog-banner-art svg.banner-wires {
+  left: 55%;
+  width: 27%;
+}
+.catalog-redesign .catalog-banner-art .banner-sensor {
+  right: -1%;
+  width: 24%;
+}
+.catalog-redesign .catalog-banner-art .banner-spark {
+  display: none;
+}
+/* Uploaded artwork stays sharp, with live readable headings on small screens. */
+.catalog-redesign .catalog-banner.catalog-uploaded-banner {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: #101010;
+  border: 0;
+  border-radius: 16px;
+}
+.catalog-uploaded-banner .catalog-banner-full-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--course-banner-aspect);
+  object-fit: cover;
+  object-position: 50% 61%;
+}
+.catalog-redesign .catalog-banner.catalog-uploaded-banner::before,
+.catalog-redesign .catalog-banner.catalog-uploaded-banner::after {
+  display: none;
+}
+.learning-shell.learning-workspace.catalog-redesign
+  .catalog-banner-accessible-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.learning-shell.learning-workspace.catalog-redesign
+  .catalog-banner-accessible-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.catalog-uploaded-banner .catalog-banner-image-frame {
+  display: none;
+}
+.catalog-banner-image-frame svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: none;
+}
+.learning-shell.learning-workspace .catalog-page .catalog-search input:focus,
+.learning-shell.learning-workspace
+  .catalog-page
+  .catalog-search
+  input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+@media (max-width: 767px) {
+  .catalog-redesign .catalog-banner.catalog-uploaded-banner {
+    min-height: 0;
+    padding: 20px 20px 0;
+  }
+  .catalog-uploaded-banner .catalog-banner-full-image {
+    display: none;
+  }
+  .learning-shell.learning-workspace.catalog-redesign
+    :is(
+      .catalog-banner-accessible-title,
+      .catalog-banner-accessible-description
+    ) {
+    position: relative;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    color: #fff;
+  }
+  .learning-shell.learning-workspace.catalog-redesign
+    .catalog-banner-accessible-title {
+    width: 100%;
+    font-size: 30px;
+    line-height: 1.3;
+    letter-spacing: -0.6px;
+  }
+  .catalog-redesign .catalog-banner-accessible-title span {
+    color: #ff1646;
+  }
+  .learning-shell.learning-workspace.catalog-redesign
+    .catalog-banner-accessible-description {
+    width: 100%;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-top: 8px;
+    color: #ededf0;
+  }
+  .catalog-uploaded-banner .catalog-banner-image-frame {
+    display: block;
+    position: relative;
+    inset: auto;
+    width: calc(100% + 40px);
+    height: auto;
+    aspect-ratio: 1320 / 370;
+    margin: 16px -20px 0;
+    clip-path: none;
+    background: #111;
+  }
+  .catalog-banner-image-frame svg {
+    clip-path: none;
+  }
+}
+.catalog-redesign .catalog-toolbar {
+  margin-top: 18px;
+  gap: 16px;
+}
+.catalog-redesign .catalog-filters {
+  gap: 16px;
+}
+.catalog-redesign .catalog-filters button {
+  min-height: 40px;
+  padding: 7px 22px;
+  gap: 10px;
+  font-size: 14px;
+  border: 1px solid #d7d7dc;
+  border-radius: 99px;
+  color: #23252c;
+  background: #fff;
+}
+.catalog-redesign .catalog-filters button svg {
+  width: 23px;
+  height: 23px;
+  color: #e90036;
+}
+.catalog-redesign .catalog-filters button[aria-pressed="true"] {
+  background: #e90036;
+  color: #fff;
+  border-color: #e90036;
+}
+.catalog-redesign .catalog-filters button[aria-pressed="true"] svg {
+  color: #fff;
+}
+.catalog-redesign .catalog-filters button:hover {
+  border-color: #e90036;
+}
+.catalog-redesign .catalog-search {
+  min-height: 40px;
+  max-width: 330px;
+  border: 1px solid #d5d5db;
+  border-radius: 15px;
+}
+.catalog-redesign .catalog-search input {
+  padding: 8px 0;
+  font-size: 14px;
+  color: #202228;
+}
+.catalog-redesign .catalog-search input::placeholder {
+  color: #696b74;
+}
+.catalog-redesign .catalog-search svg {
+  width: 20px;
+  height: 20px;
+}
+.catalog-redesign .catalog-search:focus-within {
+  border-color: #e90036;
+  box-shadow: 0 0 0 3px #e9003610;
+}
+.catalog-redesign .catalog-list-heading {
+  margin: 20px 0 18px;
+}
+.learning-workspace.catalog-redesign .catalog-list-heading h2 {
+  font-size: 25px;
+  font-weight: 800;
+  color: #121212;
+}
+.catalog-redesign .catalog-safety {
+  max-width: 570px;
+  min-width: 0;
+  flex: 0 1 570px;
+  padding: 9px 16px;
+  font-size: 14px;
+  border-radius: 12px;
+  color: #a63a08;
+  background: #fff0c0;
+}
+.learning-workspace.catalog-redesign .catalog-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.catalog-redesign .catalog-card {
+  padding: 12px;
+  border: 1px solid #dedee3;
+  border-radius: 18px;
+  box-shadow: 0 2px 4px #22222203;
+}
+.catalog-redesign .catalog-card:hover {
+  border-color: #e69bad;
+  box-shadow: 0 5px 16px #6e19300a;
+}
+.catalog-redesign .catalog-card-image {
+  height: 190px;
+  border-radius: 12px;
+  background: #f3f3f5;
+}
+.catalog-redesign .catalog-card-image .catalog-photo {
+  background: #f5f5f7;
+}
+.catalog-redesign .catalog-card-image .catalog-photo img {
+  padding: 10px 24px;
+  mix-blend-mode: normal;
+}
+.catalog-redesign .catalog-expand {
+  width: 29px;
+  height: 29px;
+  top: 7px;
+  right: 7px;
+  border-radius: 8px;
+  color: #34363e;
+}
+.catalog-redesign .catalog-expand svg {
+  width: 18px;
+  height: 18px;
+}
+.catalog-redesign .catalog-card-open .catalog-kind {
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 7px 3px 5px;
+  padding: 3px 8px;
+  background: #ffe9ef;
+  color: #d90035;
+  gap: 6px;
+}
+.catalog-redesign .catalog-kind svg {
+  width: 19px;
+  height: 19px;
+}
+.learning-workspace.catalog-redesign .catalog-card-open h3 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #111;
+  letter-spacing: -0.4px;
+  line-height: 1.4;
+}
+.catalog-redesign .catalog-card-open > p {
+  margin: 6px 4px 14px;
+  color: #353535;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.catalog-redesign .catalog-card-cta {
+  min-height: 39px;
+  font-size: 18px;
+  border: 1.5px solid #ed0038;
+  border-radius: 10px;
+  background: #fff;
+  color: #df0034;
+}
+.catalog-redesign .catalog-card:first-child .catalog-card-cta {
+  background: #fff;
+  color: #df0034;
+}
+.catalog-redesign .catalog-card-open:hover .catalog-card-cta {
+  color: #fff;
+  background: #e90036;
+}
+.catalog-redesign .catalog-card-cta svg {
+  width: 22px;
+  height: 22px;
+}
+.catalog-redesign .catalog-next {
+  border-color: #e1e1e5;
+  border-radius: 16px;
+}
+.catalog-redesign .catalog-next h2,
+.catalog-redesign .catalog-advanced h2 {
+  color: #202026;
+}
+.catalog-redesign .catalog-next p,
+.catalog-redesign .catalog-advanced p {
+  color: #62626b;
+}
+.catalog-redesign .catalog-prepare-button {
+  background: #fff;
+  color: #41414b;
+  border-color: #d7d7df;
+}
+@media (max-width: 1250px) {
+  .catalog-course-nav {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #e2b8c5 transparent;
+    padding: 0 16px;
+  }
+  .catalog-course-nav button {
+    flex: 0 0 auto;
+    min-height: 68px;
+    padding: 10px 15px;
+  }
+  .catalog-course-nav strong {
+    font-size: 14px;
+  }
+  .catalog-course-nav small {
+    font-size: 13px;
+  }
+  .catalog-redesign .catalog-filters {
+    gap: 9px;
+  }
+  .catalog-redesign .catalog-filters button {
+    padding: 8px 15px;
+  }
+  .catalog-redesign .catalog-safety {
+    flex-basis: 450px;
+  }
+  .learning-workspace.catalog-redesign .catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1000px) {
+  .catalog-redesign .catalog-banner > div:first-child {
+    max-width: 65%;
+  }
+  .catalog-redesign .catalog-banner {
+    padding: 22px 28px;
+  }
+  .catalog-redesign .catalog-banner p {
+    font-size: 16px;
+  }
+  .catalog-redesign .catalog-list-heading {
+    gap: 12px;
+  }
+  .catalog-redesign .catalog-safety {
+    flex: 1 1 330px;
+    max-width: none;
+  }
+  .learning-workspace.catalog-redesign .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .catalog-redesign .learning-topbar {
+    flex-wrap: nowrap;
+    min-height: 68px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .catalog-redesign .learning-topbar .brand-lockup {
+    --brand-mindx-width: 78px;
+    --brand-board-size: 32px;
+    gap: 10px;
+  }
+  .catalog-redesign .learning-topbar .brand-name {
+    font-size: 21px;
+  }
+  .catalog-redesign .learning-topbar > div {
+    flex: none;
+    width: auto;
+    margin-left: auto;
+  }
+  .learning-shell.learning-workspace.catalog-redesign
+    .learning-topbar
+    > div
+    a:last-child {
+    flex: none;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .catalog-course-nav {
+    padding-inline: 10px;
+  }
+  .catalog-course-nav button {
+    min-height: 64px;
+    padding: 9px 13px;
+    gap: 10px;
+  }
+  .catalog-course-nav button > svg {
+    width: 26px;
+    height: 26px;
+  }
+  .catalog-course-nav strong {
+    font-size: 14px;
+  }
+  .catalog-course-nav small {
+    font-size: 13px;
+  }
+  .learning-shell.learning-workspace.catalog-redesign .lab main.catalog-page {
+    padding: 16px 20px 28px;
+  }
+  .catalog-redesign .catalog-banner {
+    padding: 22px;
+    min-height: 150px;
+  }
+  .catalog-redesign .catalog-banner > div:first-child {
+    max-width: 100%;
+  }
+  .learning-workspace.catalog-redesign .catalog-banner h1 {
+    font-size: 32px;
+  }
+  .catalog-redesign .catalog-banner p {
+    font-size: 15px;
+  }
+  .catalog-redesign .catalog-banner-art {
+    display: none;
+  }
+  .catalog-redesign .catalog-toolbar {
+    margin-top: 16px;
+    gap: 12px;
+  }
+  .catalog-redesign .catalog-filters button {
+    min-height: 42px;
+    font-size: 14px;
+  }
+  .catalog-redesign .catalog-search {
+    max-width: none;
+    min-height: 44px;
+  }
+  .catalog-redesign .catalog-search input {
+    font-size: 16px;
+  }
+  .learning-workspace.catalog-redesign .catalog-list-heading h2 {
+    font-size: 23px;
+  }
+  .catalog-redesign .catalog-safety {
+    flex-basis: 100%;
+    font-size: 13px;
+  }
+  .learning-workspace.catalog-redesign .catalog-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .catalog-redesign .catalog-card {
+    padding: 13px;
+  }
+  .catalog-redesign .catalog-card-image {
+    height: 190px;
+  }
+  .catalog-redesign .catalog-card-cta {
+    min-height: 43px;
+  }
+}
+@media (max-width: 380px) {
+  .catalog-redesign .learning-topbar .brand-lockup {
+    --brand-mindx-width: 64px;
+    --brand-board-size: 27px;
+    gap: 8px;
+  }
+  .catalog-redesign .learning-topbar .brand-name {
+    font-size: 18px;
+  }
+  .learning-shell.learning-workspace.catalog-redesign
+    .learning-topbar
+    > div
+    a:last-child {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+}
+
+/* Portaled detail dialog: an expanded gallery with fixed header and lesson link. */
+.catalog-part-dialog {
+  position: fixed;
+  translate: none;
+  top: 50%;
+  bottom: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(1600px, calc(125vw - 64px));
+  max-width: none;
+  height: min(1000px, calc(125dvh - 64px));
+  max-height: calc(125dvh - 64px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #dedee3;
+  border-radius: 24px;
+  background: #fff;
+  color: #1b1b20;
+  box-shadow: 0 28px 90px #0003;
+}
+.catalog-part-dialog .catalog-dialog-heading {
+  position: relative;
+  padding: 28px 32px 22px;
+  border-color: #e7e7eb;
+  gap: 24px;
+}
+.catalog-part-dialog .catalog-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  background: #ffe9ef;
+  color: #d90035;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.catalog-part-dialog .catalog-kind svg {
+  width: 17px;
+  height: 17px;
+}
+.catalog-part-dialog .catalog-dialog-heading h2 {
+  margin: 10px 0 8px;
+  font-size: 32px;
+  font-weight: 800;
+  color: #151515;
+  letter-spacing: -0.7px;
+}
+.catalog-part-dialog .catalog-dialog-description {
+  max-width: 1000px;
+  margin: 0;
+  color: #62626b;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.catalog-part-dialog .catalog-dialog-close {
+  width: 44px;
+  height: 44px;
+  border-color: #dedee3;
+  border-radius: 12px;
+  color: #55555d;
+  background: #f7f7f8;
+}
+.catalog-part-dialog .catalog-dialog-close:hover {
+  background: #fff0f4;
+  border-color: #e90036;
+  color: #df0035;
+}
+.catalog-part-dialog .catalog-dialog-layout {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 32px;
+  padding: 26px 32px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #cfcfd5 transparent;
+  align-items: start;
+}
+.catalog-part-dialog .catalog-preview {
+  display: block;
+  height: min(560px, 65dvh);
+  min-height: 340px;
+  border: 1px solid #e6e6eb;
+  border-radius: 18px;
+  background: #f5f5f7;
+}
+.catalog-part-dialog .catalog-preview .catalog-photo {
+  background: #f5f5f7;
+}
+.catalog-part-dialog .catalog-preview img {
+  padding: 24px;
+}
+.catalog-part-dialog .catalog-preview > span {
+  right: 16px;
+  bottom: 16px;
+  gap: 7px;
+  min-height: 38px;
+  padding: 9px 13px;
+  background: #fff;
+  border: 1px solid #dedee3;
+  border-radius: 10px;
+  color: #35353d;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px #00000009;
+}
+.catalog-part-dialog .catalog-thumbs {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin: 14px 0 0;
+  gap: 10px;
+}
+.catalog-part-dialog .catalog-thumbs button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px 7px 7px;
+  border-color: #dedee3;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: #55555d;
+  font-size: 13px;
+}
+.catalog-part-dialog .catalog-thumbs button img {
+  width: 50px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 5px;
+  background: transparent;
+}
+.catalog-part-dialog .catalog-thumbs button[aria-pressed="true"] {
+  border-color: #e90036;
+  background: transparent;
+  color: #d90035;
+}
+.catalog-part-dialog .catalog-photo-note {
+  text-align: left;
+  margin: 12px 0 0;
+  color: #71717a;
+  font-size: 13px;
+}
+.catalog-part-dialog .catalog-part-information {
+  min-width: 0;
+  padding: 2px 0;
+}
+.catalog-part-dialog .catalog-part-information h3 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 750;
+  color: #1b1b20;
+}
+.catalog-part-dialog .catalog-part-information dl > div {
+  padding: 16px 0;
+  border-color: #ebebef;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.catalog-part-dialog .catalog-part-information dt {
+  margin-bottom: 5px;
+  color: #303037;
+  font-weight: 700;
+}
+.catalog-part-dialog .catalog-part-information dd {
+  color: #62626b;
+}
+.catalog-part-dialog .catalog-part-information dl > .is-caution {
+  margin-top: 16px;
+  padding: 15px 18px;
+  border: 1px solid #f7df9e;
+  border-radius: 12px;
+  background: #fff7df;
+}
+.catalog-part-dialog .is-caution :is(dt, dd) {
+  color: #87500e;
+}
+.catalog-part-dialog .catalog-part-tip {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid #f5d5de;
+  border-radius: 12px;
+  background: #fff5f8;
+  font-size: 15px;
+}
+.catalog-part-dialog .catalog-part-tip strong {
+  color: #d90035;
+}
+.catalog-part-dialog .catalog-part-tip p {
+  color: #62626b;
+}
+.catalog-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 32px;
+  border-top: 1px solid #e7e7eb;
+  background: #fafafa;
+}
+.catalog-dialog-footer > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.catalog-dialog-footer > div > svg {
+  width: 25px;
+  height: 25px;
+  flex: none;
+  color: #e90036;
+}
+.catalog-dialog-footer small {
+  display: block;
+  color: #777780;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.catalog-dialog-footer strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  color: #303037;
+}
+.catalog-part-dialog .catalog-dialog-footer a.catalog-next-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 22px;
+  gap: 12px;
+  border-radius: 10px;
+  background: #e90036;
+  color: #fff;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 700;
+}
+.catalog-part-dialog .catalog-dialog-footer a.catalog-next-button:hover {
+  background: #c70030;
+}
+.catalog-part-dialog.is-zoomed {
+  width: min(1760px, calc(125vw - 64px));
+}
+.catalog-part-dialog.is-zoomed .catalog-dialog-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+.catalog-part-dialog.is-zoomed .catalog-preview {
+  height: min(700px, 70dvh);
+  min-height: 340px;
+}
+@media (max-width: 900px) {
+  .catalog-part-dialog .catalog-dialog-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .catalog-part-dialog .catalog-preview {
+    height: min(430px, 55dvh);
+    min-height: 260px;
+  }
+}
+@media (max-width: 767px) {
+  .catalog-part-dialog,
+  .catalog-part-dialog.is-zoomed {
+    width: calc(125vw - 24px);
+    height: calc(125dvh - 24px);
+    max-height: calc(125dvh - 24px);
+    border-radius: 18px;
+  }
+  .catalog-part-dialog .catalog-dialog-heading {
+    padding: 20px;
+    gap: 14px;
+  }
+  .catalog-part-dialog .catalog-dialog-heading h2 {
+    font-size: 24px;
+  }
+  .catalog-part-dialog .catalog-dialog-description {
+    font-size: 14px;
+  }
+  .catalog-part-dialog .catalog-dialog-layout {
+    padding: 20px;
+  }
+  .catalog-part-dialog .catalog-preview {
+    height: min(360px, 50dvh);
+    min-height: 230px;
+  }
+  .catalog-part-dialog .catalog-preview img {
+    padding: 16px;
+  }
+  .catalog-part-dialog .catalog-part-information h3 {
+    font-size: 21px;
+  }
+  .catalog-part-dialog .catalog-part-information dl > div {
+    font-size: 15px;
+  }
+  .catalog-dialog-footer {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px 20px;
+  }
+  .catalog-part-dialog .catalog-dialog-footer a.catalog-next-button {
+    width: 100%;
+  }
+}

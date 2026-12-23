@@ -2,18 +2,15 @@
 
 import {
   ArrowRight,
+  BookOpen,
   Cable,
-  Check,
-  CheckCheck,
   Cpu,
-  Download,
   Home,
   Layers3,
   Maximize2,
   Minimize2,
   Radio,
   Search,
-  TriangleAlert,
   X,
 } from "lucide-react";
 import Image from "next/image";
@@ -46,14 +43,14 @@ const partImages: Record<string, { src: string; rearSrc?: string }> = {
 };
 // Illustrations are only used on discovery cards; the gallery uses original photos.
 const partCovers: Record<string, string> = {
-  bo: "/catalog/covers/microbit-v1.webp",
-  io: "/catalog/covers/iobit-v1.webp",
-  usb: "/catalog/covers/usb-v1.webp",
-  day: "/catalog/covers/wires-v1.webp",
-  den: "/catalog/covers/traffic-v1.webp",
-  rain: "/catalog/covers/rain-v1.webp",
-  ir: "/catalog/covers/infrared-v1.webp",
-  sonar: "/catalog/covers/ultrasonic-v1.webp",
+  bo: "/catalog/covers/microbit-v2.webp",
+  io: "/catalog/covers/iobit-v2.webp",
+  usb: "/catalog/covers/usb-v2.webp",
+  day: "/catalog/covers/wires-v2.webp",
+  den: "/catalog/covers/traffic-v2.webp",
+  rain: "/catalog/covers/rain-v2.webp",
+  ir: "/catalog/covers/infrared-v2.webp",
+  sonar: "/catalog/covers/ultrasonic-v2.webp",
 };
 const groups = [
   "Tất cả",
@@ -381,11 +378,8 @@ export function Catalog() {
   const [large, setLarge] = useState(false);
   const [category, setCategory] = useState("Tất cả");
   const [query, setQuery] = useState("");
-  const [preparation, setPreparation] = useState(false);
-  const [checked, setChecked] = useState<string[]>([]);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
-  const preparationRef = useRef<HTMLButtonElement | null>(null);
   const filtered = parts.filter(
     (part) =>
       (category === "Tất cả" || categories[part.id] === category) &&
@@ -402,11 +396,26 @@ export function Catalog() {
   const photos = selected
     ? [
         {
+          src: partCovers[selected.id],
+          alt: `Ảnh minh họa ${selected.name}`,
+          label: "Ảnh minh họa",
+          illustration: true,
+        },
+        {
           src: partImages[selected.id].src,
           alt: selected.id === "bo" ? "Mặt trước" : selected.name,
+          label: selected.id === "bo" ? "Mặt trước" : "Ảnh thực tế",
+          illustration: false,
         },
         ...(partImages[selected.id].rearSrc
-          ? [{ src: partImages[selected.id].rearSrc!, alt: "Mặt sau" }]
+          ? [
+              {
+                src: partImages[selected.id].rearSrc!,
+                alt: "Mặt sau",
+                label: "Mặt sau",
+                illustration: false,
+              },
+            ]
           : []),
       ]
     : [];
@@ -421,69 +430,36 @@ export function Catalog() {
         <span aria-hidden="true">/</span>
         <span aria-current="page">Bài 00</span>
       </nav>
-      <header className="catalog-banner">
-        <div>
-          <span className="catalog-banner-kicker">LÀM QUEN BỘ KIT</span>
-          <h1>Giới thiệu linh kiện</h1>
-          <p>Cùng khám phá các linh kiện trong bộ kit micro:bit!</p>
-          <span className="catalog-banner-swoosh" aria-hidden="true" />
-        </div>
-        <div className="catalog-banner-art" aria-hidden="true">
-          <Image
-            className="banner-board"
-            src="/microbit/banner-ketnoi.png"
-            alt=""
-            width={480}
-            height={360}
-          />
-          <svg className="banner-wires" viewBox="0 0 120 160" fill="none">
-            {["#e80035", "#ffbe00", "#008cff", "#242537"].map((color, i) => (
-              <g key={color}>
-                <path
-                  d={`M${22 + i * 9} 135 C${-30 + i * 9} 35, ${75 + i * 9} -5, ${77 + i * 9} 65 L${68 + i * 9} 115`}
-                  stroke="#17172d"
-                  strokeWidth="6"
-                />
-                <path
-                  d={`M${22 + i * 9} 135 C${-30 + i * 9} 35, ${75 + i * 9} -5, ${77 + i * 9} 65 L${68 + i * 9} 115`}
-                  stroke={color}
-                  strokeWidth="4"
-                />
-                <rect
-                  x={17 + i * 9}
-                  y="130"
-                  width="9"
-                  height="20"
-                  rx="2"
-                  fill="#222330"
-                />
-                <rect
-                  x={63 + i * 9}
-                  y="108"
-                  width="9"
-                  height="20"
-                  rx="2"
-                  fill="#222330"
-                />
-              </g>
-            ))}
-          </svg>
-          <Image
-            className="banner-sensor"
-            src="/microbit/banner-hongngoai.png"
-            alt=""
-            width={480}
-            height={360}
-          />
-          <svg
-            className="banner-spark"
-            viewBox="0 0 40 40"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="5"
-            strokeLinecap="round"
-          >
-            <path d="m12 12-7-7m17 5 2-8M10 23l-8 2" />
+      <header className="catalog-banner catalog-uploaded-banner">
+        <Image
+          className="catalog-banner-full-image"
+          src="/catalog/introduction-banner-v3.png"
+          width={2172}
+          height={724}
+          alt=""
+          aria-hidden="true"
+          unoptimized
+          priority
+        />
+        <h1 className="catalog-banner-accessible-title">
+          Giới thiệu <span>linh kiện.</span>
+        </h1>
+        <p className="catalog-banner-accessible-description">
+          Cùng khám phá các linh kiện trong bộ kit micro:bit!
+        </p>
+        <div className="catalog-banner-image-frame" aria-hidden="true">
+          <svg viewBox="850 250 1320 370" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <clipPath id="catalog-banner-art-crop">
+                <rect x="850" y="250" width="1320" height="370" />
+              </clipPath>
+            </defs>
+            <image
+              href="/catalog/introduction-banner-v3.png"
+              width="2172"
+              height="724"
+              clipPath="url(#catalog-banner-art-crop)"
+            />
           </svg>
         </div>
       </header>
@@ -521,10 +497,6 @@ export function Catalog() {
       </div>
       <div className="catalog-list-heading">
         <h2>Chọn linh kiện để khám phá</h2>
-        <p className="catalog-safety">
-          <TriangleAlert aria-hidden="true" /> Rút nguồn trước khi lắp linh
-          kiện.
-        </p>
       </div>
       <div className="catalog-list-meta sr-only">
         <div className="catalog-results" aria-live="polite">
@@ -594,31 +566,6 @@ export function Catalog() {
           </button>
         </div>
       )}
-      <section className="catalog-next">
-        <div>
-          <h2>Sẵn sàng khám phá micro:bit?</h2>
-          <p>Bắt đầu với nút bấm và màn hình 25 đèn LED ở bài đầu tiên.</p>
-        </div>
-        <Link className="catalog-next-button" href="/learn?lesson=ketnoi">
-          Bắt đầu bài 01 <ArrowRight aria-hidden="true" />
-        </Link>
-        <button
-          type="button"
-          className="catalog-prepare-button"
-          ref={preparationRef}
-          onClick={() => setPreparation(true)}
-        >
-          <CheckCheck aria-hidden="true" /> Danh sách chuẩn bị
-        </button>
-      </section>
-      <section className="catalog-advanced">
-        <h2>Phụ kiện trong bài nâng cao</h2>
-        <p>
-          Nam châm, động cơ servo và điện trở chia áp được thầy cô chuẩn bị theo
-          từng bài. Em xem danh sách linh kiện trong bài học trước khi thực
-          hành.
-        </p>
-      </section>
       <Dialog
         open={selected !== null}
         onOpenChange={(open) => {
@@ -627,6 +574,7 @@ export function Catalog() {
       >
         {selected && photo && (
           <DialogContent
+            unstyled
             className={`catalog-part-dialog ${large ? "is-zoomed" : ""}`}
             onOpenAutoFocus={(event) => {
               event.preventDefault();
@@ -645,8 +593,14 @@ export function Catalog() {
           >
             <header className="catalog-dialog-heading">
               <div>
-                <span className="catalog-kind">{selected.kind}</span>
+                <span className="catalog-kind">
+                  <Layers3 aria-hidden="true" />
+                  {selected.kind}
+                </span>
                 <DialogTitle>{selected.name}</DialogTitle>
+                <DialogDescription className="catalog-dialog-description">
+                  {selected.details[0].value}
+                </DialogDescription>
               </div>
               <DialogClose
                 ref={closeRef}
@@ -656,9 +610,6 @@ export function Catalog() {
                 <X />
               </DialogClose>
             </header>
-            <DialogDescription className="catalog-dialog-description">
-              {selected.details[0].value}
-            </DialogDescription>
             <div className="catalog-dialog-layout">
               <div className="catalog-gallery">
                 <button
@@ -666,6 +617,7 @@ export function Catalog() {
                   className="catalog-preview"
                   aria-label={large ? "Thu nhỏ ảnh" : "Phóng to ảnh"}
                   aria-pressed={large}
+                  data-illustration={photo.illustration}
                   onClick={() => setLarge(!large)}
                 >
                   <PartPhoto key={photo.src} src={photo.src} alt={photo.alt} />
@@ -687,14 +639,18 @@ export function Catalog() {
                         aria-pressed={active === i}
                         onClick={() => setActive(i)}
                       >
-                        {p.alt}
+                        <Image
+                          src={p.src}
+                          width={80}
+                          height={60}
+                          alt=""
+                          unoptimized
+                        />
+                        <span>{p.label}</span>
                       </button>
                     ))}
                   </div>
                 )}
-                <span className="catalog-photo-note">
-                  Ảnh chụp thật · đối chiếu nhãn trên linh kiện của em
-                </span>
               </div>
               {!large && (
                 <section
@@ -721,63 +677,26 @@ export function Catalog() {
                     <strong>Em thử nhé</strong>
                     <p>{tips[selected.id]}</p>
                   </aside>
-                  <Link
-                    href={`/learn?lesson=${related[selected.id].id}`}
-                    className="catalog-next-button"
-                  >
-                    Mở {related[selected.id].label}{" "}
-                    <ArrowRight aria-hidden="true" />
-                  </Link>
                 </section>
               )}
             </div>
+            <footer className="catalog-dialog-footer">
+              <div>
+                <BookOpen aria-hidden="true" />
+                <span>
+                  <small>Thực hành cùng linh kiện</small>
+                  <strong>{related[selected.id].label}</strong>
+                </span>
+              </div>
+              <Link
+                href={`/learn?lesson=${related[selected.id].id}`}
+                className="catalog-next-button"
+              >
+                Mở bài học <ArrowRight aria-hidden="true" />
+              </Link>
+            </footer>
           </DialogContent>
         )}
-      </Dialog>
-      <Dialog open={preparation} onOpenChange={setPreparation}>
-        <DialogContent
-          className="catalog-preparation-dialog"
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            preparationRef.current?.focus();
-          }}
-        >
-          <DialogTitle>Danh sách chuẩn bị bộ kit</DialogTitle>
-          <DialogDescription>
-            Đánh dấu những linh kiện đã có. Thầy cô đối chiếu thêm danh sách
-            trong từng bài trước khi cấp nguồn.
-          </DialogDescription>
-          <p className="catalog-check-count" aria-live="polite">
-            Đã chuẩn bị {checked.length}/{parts.length} linh kiện
-          </p>
-          <div className="catalog-checklist">
-            {parts.map((part) => (
-              <label key={part.id}>
-                <input
-                  type="checkbox"
-                  checked={checked.includes(part.id)}
-                  onChange={(event) =>
-                    setChecked((current) =>
-                      event.target.checked
-                        ? [...current, part.id]
-                        : current.filter((id) => id !== part.id),
-                    )
-                  }
-                />
-                <span>{part.name}</span>
-                {checked.includes(part.id) && <Check aria-hidden="true" />}
-              </label>
-            ))}
-          </div>
-          <a
-            className="catalog-next-button"
-            href="/catalog/danh-sach-chuan-bi.txt"
-            download
-          >
-            <Download aria-hidden="true" />
-            Tải danh sách chuẩn bị
-          </a>
-        </DialogContent>
       </Dialog>
     </main>
   );

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import {
@@ -341,11 +341,13 @@ export default function Viewer({
   step,
   onStep,
   title,
+  coach,
 }: {
   lesson: Lesson;
   step: number;
   onStep: (n: number) => void;
   title?: string;
+  coach?: ReactNode;
 }) {
   const host = useRef<HTMLDivElement>(null),
     view = useRef<ReturnType<typeof init> | null>(null);
@@ -381,6 +383,27 @@ export default function Viewer({
   }, [lesson, step]);
   const act = (id: string) => view.current?.action(id);
   const wire = lesson.steps[step].wire ?? lesson.steps[step].ports;
+  const scene = (
+    <div
+      className="lab-canvas"
+      ref={host}
+      tabIndex={0}
+      aria-label="Kéo để xoay hoặc dùng phím mũi tên trái, phải"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") act("left");
+        if (e.key === "ArrowRight") act("right");
+      }}
+    >
+      <i hidden>1</i>
+      <i hidden>2</i>
+      {failed && (
+        <p role="alert">
+          Máy chưa mở được hình 3D. Em có thể xem các bước bằng chữ và bảng nối
+          dây bên dưới.
+        </p>
+      )}
+    </div>
+  );
   return (
     <section
       className={"lab-stage" + (wide ? " wide" : "")}
@@ -427,25 +450,14 @@ export default function Viewer({
           </button>
         </div>
       </div>
-      <div
-        className="lab-canvas"
-        ref={host}
-        tabIndex={0}
-        aria-label="Kéo để xoay hoặc dùng phím mũi tên trái, phải"
-        onKeyDown={(e) => {
-          if (e.key === "ArrowLeft") act("left");
-          if (e.key === "ArrowRight") act("right");
-        }}
-      >
-        <i hidden>1</i>
-        <i hidden>2</i>
-        {failed && (
-          <p role="alert">
-            Máy chưa mở được hình 3D. Em có thể xem các bước bằng chữ và bảng
-            nối dây bên dưới.
-          </p>
-        )}
-      </div>
+      {coach ? (
+        <div className="lab-scene-layout">
+          <div className="lab-scene-guide">{coach}</div>
+          {scene}
+        </div>
+      ) : (
+        scene
+      )}
       <div className="lab-tools-bottom">
         <div>
           {step === lesson.steps.length - 1 ? (

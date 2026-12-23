@@ -14,11 +14,11 @@ type Presentation = {
 
 const board: Material = {
   name: "micro:bit V2",
-  src: "/microbit/banner-ketnoi.png",
+  src: "/catalog/covers/microbit-v2.webp",
 };
 const expansion: Material = {
   name: "IObit V2.0",
-  src: "/microbit/banner-kit.png",
+  src: "/catalog/covers/iobit-v2.webp",
 };
 const wires: Material = { name: "Dây kết nối", icon: "wires" };
 
@@ -30,7 +30,7 @@ export const lessonPresentations: Record<string, Presentation> = {
       board,
       expansion,
       { name: "Máy tính", icon: "laptop" },
-      { name: "Cáp USB (A → micro)", src: "/catalog/covers/usb-v1.webp" },
+      { name: "Cáp USB (A → micro)", src: "/catalog/covers/usb-v2.webp" },
     ],
     materialNote: "Dùng Scratch: máy tính cần Bluetooth.",
     scratchResults: ["Trái tim", "Mặt cười"],
@@ -42,7 +42,7 @@ export const lessonPresentations: Record<string, Presentation> = {
     materials: [
       board,
       expansion,
-      { name: "Đèn giao thông", src: "/catalog/covers/traffic-v1.webp" },
+      { name: "Đèn giao thông", src: "/catalog/covers/traffic-v2.webp" },
       { ...wires, name: "4 dây cái–cái" },
     ],
     materialNote:
@@ -71,7 +71,7 @@ export const lessonPresentations: Record<string, Presentation> = {
     materials: [
       board,
       expansion,
-      { name: "Mạch thu hồng ngoại", src: "/catalog/covers/infrared-v1.webp" },
+      { name: "Mạch thu hồng ngoại", src: "/catalog/covers/infrared-v2.webp" },
       { ...wires, name: "3 dây cái–cái" },
     ],
     materialNote:
@@ -85,7 +85,7 @@ export const lessonPresentations: Record<string, Presentation> = {
     materials: [
       board,
       expansion,
-      { name: "HC-SR04", src: "/catalog/covers/ultrasonic-v1.webp" },
+      { name: "HC-SR04", src: "/catalog/covers/ultrasonic-v2.webp" },
       { name: "Cầu chia R1 / R2 và breadboard", icon: "divider" },
       wires,
     ],

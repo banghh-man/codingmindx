@@ -143,6 +143,26 @@ function Note({ children }: { children: ReactNode }) {
   );
 }
 
+function ConnectionBannerArt() {
+  return (
+    <div className="connection-banner-art" aria-hidden="true">
+      <svg viewBox="850 235 1320 410" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <clipPath id="connection-banner-art-crop">
+            <rect x="850" y="235" width="1320" height="410" />
+          </clipPath>
+        </defs>
+        <image
+          href="/microbit/connection-banner-v3.png"
+          width="2172"
+          height="724"
+          clipPath="url(#connection-banner-art-crop)"
+        />
+      </svg>
+    </div>
+  );
+}
+
 function LessonResults({ id }: { id: string }) {
   if (id === "den")
     return (
@@ -461,6 +481,43 @@ function LessonProgram({ lesson }: { lesson: Lesson }) {
   );
 }
 
+function StepNavigation({
+  step,
+  count,
+  onStep,
+}: {
+  step: number;
+  count: number;
+  onStep: (step: number) => void;
+}) {
+  return (
+    <div
+      className="intro-step-controls"
+      role="group"
+      aria-label="Chuyển bước lắp ráp"
+    >
+      <button
+        type="button"
+        aria-label="Bước trước"
+        disabled={step === 0}
+        onClick={() => onStep(step - 1)}
+      >
+        <ArrowLeft aria-hidden="true" />
+        Quay lại
+      </button>
+      <button
+        type="button"
+        aria-label="Bước tiếp theo"
+        disabled={step === count - 1}
+        onClick={() => onStep(step + 1)}
+      >
+        Bước tiếp theo
+        <ArrowRight aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 export function LessonPage({
   lesson,
   step,
@@ -487,10 +544,36 @@ export function LessonPage({
       <LearningBreadcrumb
         current={`Bài ${presentation.number} · ${lesson.name}`}
       />
-      <header className="intro-banner">
-        <div>
-          <span className="intro-lesson-badge">Bài {presentation.number}</span>
-          <h1>{lesson.name}</h1>
+      <header
+        className={`intro-banner${intro ? " intro-uploaded-banner" : ""}`}
+      >
+        {intro && (
+          <Image
+            className="connection-banner-full-image"
+            src="/microbit/connection-banner-v3.png"
+            width={2172}
+            height={724}
+            alt=""
+            aria-hidden="true"
+            unoptimized
+            priority
+          />
+        )}
+        <div className={intro ? "connection-banner-content" : undefined}>
+          {!intro && (
+            <span className="intro-lesson-badge">
+              Bài {presentation.number}
+            </span>
+          )}
+          <h1>
+            {intro ? (
+              <>
+                Kết nối <span>micro:bit.</span>
+              </>
+            ) : (
+              lesson.name
+            )}
+          </h1>
           <p>{lesson.subtitle}.</p>
           <button
             type="button"
@@ -504,29 +587,33 @@ export function LessonPage({
             Xem chương trình
           </button>
         </div>
-        <div className="intro-banner-art" aria-hidden="true">
-          {presentation.headerImage ? (
-            <Image
-              className="lesson-banner-image"
-              src={presentation.headerImage}
-              width={480}
-              height={360}
-              alt=""
-            />
-          ) : (
-            <LedPicture board />
-          )}
-          <svg
-            className="intro-rays"
-            viewBox="0 0 360 190"
-            fill="none"
-            strokeWidth="5"
-            strokeLinecap="round"
-          >
-            <path d="m45 45-14-7m20-12-8-12M40 60l-15 3" stroke="#e50036" />
-            <path d="m314 111 13-8m-5 24 14 3m-25 11 7 10" stroke="#ffbd00" />
-          </svg>
-        </div>
+        {intro ? (
+          <ConnectionBannerArt />
+        ) : (
+          <div className="intro-banner-art" aria-hidden="true">
+            {presentation.headerImage ? (
+              <Image
+                className="lesson-banner-image"
+                src={presentation.headerImage}
+                width={480}
+                height={360}
+                alt=""
+              />
+            ) : (
+              <LedPicture board />
+            )}
+            <svg
+              className="intro-rays"
+              viewBox="0 0 360 190"
+              fill="none"
+              strokeWidth="5"
+              strokeLinecap="round"
+            >
+              <path d="m45 45-14-7m20-12-8-12M40 60l-15 3" stroke="#e50036" />
+              <path d="m314 111 13-8m-5 24 14 3m-25 11 7 10" stroke="#ffbd00" />
+            </svg>
+          </div>
+        )}
       </header>
       <section className="intro-assembly" aria-label={presentation.viewerTitle}>
         <div className="intro-assembly-top">
@@ -551,54 +638,50 @@ export function LessonPage({
                 </button>
               ))}
             </nav>
+            {intro && (
+              <StepNavigation
+                step={step}
+                count={lesson.steps.length}
+                onStep={onStep}
+              />
+            )}
           </aside>
         </div>
-        <section
-          className="intro-step-detail"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <h2>
-            <ClipboardList aria-hidden="true" />
-            <span>
-              Bước {step + 1}/{lesson.steps.length}
-            </span>
-            <b aria-hidden="true">·</b>
-            {current.title}
-          </h2>
-          <p>{current.text}</p>
-          <p className="intro-step-check">
-            <TriangleAlert aria-hidden="true" />
-            {current.check}
-          </p>
-          <nav className="intro-step-controls" aria-label="Chuyển bước lắp ráp">
-            <button
-              type="button"
-              aria-label="Bước trước"
-              disabled={step === 0}
-              onClick={() => onStep(step - 1)}
-            >
-              <ArrowLeft aria-hidden="true" />
-              Quay lại
-            </button>
-            <button
-              type="button"
-              aria-label="Bước tiếp theo"
-              disabled={step === lesson.steps.length - 1}
-              onClick={() => onStep(step + 1)}
-            >
-              Bước tiếp theo
+        {!intro && (
+          <section
+            className="intro-step-detail"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <h2>
+              <ClipboardList aria-hidden="true" />
+              <span>
+                Bước {step + 1}/{lesson.steps.length}
+              </span>
+              <b aria-hidden="true">·</b>
+              {current.title}
+            </h2>
+            <p>{current.text}</p>
+            <p className="intro-step-check">
+              <TriangleAlert aria-hidden="true" />
+              {current.check}
+            </p>
+            <StepNavigation
+              step={step}
+              count={lesson.steps.length}
+              onStep={onStep}
+            />
+          </section>
+        )}
+        {!intro && (
+          <div className="intro-challenge">
+            {challenge}
+            <button type="button" onClick={onPractice}>
+              Bài tập
               <ArrowRight aria-hidden="true" />
             </button>
-          </nav>
-        </section>
-        <div className="intro-challenge">
-          {challenge}
-          <button type="button" onClick={onPractice}>
-            Bài tập
-            <ArrowRight aria-hidden="true" />
-          </button>
-        </div>
+          </div>
+        )}
       </section>
       <div className="intro-summary-grid">
         <section className="intro-panel intro-materials" id="lesson-materials">
@@ -606,11 +689,7 @@ export function LessonPage({
             <Wrench aria-hidden="true" />
             Dụng cụ cần có
           </h2>
-          <p>
-            {intro
-              ? "Một micro:bit V2, mạch IObit V2.0, máy tính và cáp USB-A sang micro-USB có truyền dữ liệu."
-              : lesson.materials}
-          </p>
+          {!intro && <p>{lesson.materials}</p>}
           <ul>
             {presentation.materials.map((material) => (
               <li key={material.name}>
@@ -731,58 +810,60 @@ export function LessonPage({
         </aside>
       )}
       <LessonProgram lesson={lesson} />
-      <details className="intro-panel intro-teacher">
-        <summary>
-          <GraduationCap aria-hidden="true" />
-          Tài liệu dành cho giáo viên
-          <ChevronRight aria-hidden="true" />
-        </summary>
-        <p>
-          Đối chiếu chữ in trên bo thật, xác nhận nguồn và thử chương trình
-          trước giờ học. Mô hình chỉ hướng dẫn lắp ráp; kích thước là ước lượng
-          và phần cứng chưa được kiểm thử trực tiếp.
-        </p>
-        <div>
-          <a
-            href="https://makecode.microbit.org/device/pins"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Chân micro:bit
-            <ExternalLink aria-hidden="true" />
-          </a>
-          {lesson.id === "sieum" && (
+      {!intro && (
+        <details className="intro-panel intro-teacher">
+          <summary>
+            <GraduationCap aria-hidden="true" />
+            Tài liệu dành cho giáo viên
+            <ChevronRight aria-hidden="true" />
+          </summary>
+          <p>
+            Đối chiếu chữ in trên bo thật, xác nhận nguồn và thử chương trình
+            trước giờ học. Mô hình chỉ hướng dẫn lắp ráp; kích thước là ước
+            lượng và phần cứng chưa được kiểm thử trực tiếp.
+          </p>
+          <div>
             <a
-              href="https://make.cs.umass.edu/uc/ultrasonic.html"
+              href="https://makecode.microbit.org/device/pins"
               target="_blank"
               rel="noreferrer"
             >
-              HC-SR04
+              Chân micro:bit
               <ExternalLink aria-hidden="true" />
             </a>
-          )}
-          <a
-            href="https://docs.rs-online.com/a4bf/A700000007295351.pdf"
-            target="_blank"
-            rel="noreferrer"
-          >
-            IObit V2.0
-            <ExternalLink aria-hidden="true" />
-          </a>
-          <a
-            href="https://support.microbit.org/support/solutions/articles/19000026080-using-the-micro-bit-with-scratch"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Scratch Link
-            <ExternalLink aria-hidden="true" />
-          </a>
-          <a href="/microbit/huong-dan.md" download>
-            Tải tài liệu
-            <Download aria-hidden="true" />
-          </a>
-        </div>
-      </details>
+            {lesson.id === "sieum" && (
+              <a
+                href="https://make.cs.umass.edu/uc/ultrasonic.html"
+                target="_blank"
+                rel="noreferrer"
+              >
+                HC-SR04
+                <ExternalLink aria-hidden="true" />
+              </a>
+            )}
+            <a
+              href="https://docs.rs-online.com/a4bf/A700000007295351.pdf"
+              target="_blank"
+              rel="noreferrer"
+            >
+              IObit V2.0
+              <ExternalLink aria-hidden="true" />
+            </a>
+            <a
+              href="https://support.microbit.org/support/solutions/articles/19000026080-using-the-micro-bit-with-scratch"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Scratch Link
+              <ExternalLink aria-hidden="true" />
+            </a>
+            <a href="/microbit/huong-dan.md" download>
+              Tải tài liệu
+              <Download aria-hidden="true" />
+            </a>
+          </div>
+        </details>
+      )}
     </main>
   );
 }

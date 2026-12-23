@@ -7,8 +7,14 @@ import {
   LayoutGrid,
   PanelLeft,
   FlaskConical,
+  Cable,
+  CloudRain,
+  Radio,
+  Ruler,
+  Rocket,
+  ClipboardList,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type SVGProps } from "react";
 import Link from "next/link";
 
 import { Projects } from "./projects";
@@ -16,6 +22,7 @@ import { Catalog } from "./catalog";
 import { NavigationIcon } from "./navigation-icon";
 import { Practice } from "./practice";
 import { LessonPage } from "./intro-lesson";
+import { LessonCoach } from "./lesson-coach";
 import { lessonPresentations } from "./lesson-presentation";
 import dynamic from "next/dynamic";
 import { ArrowRight, ChevronRight, ShieldCheck, BookOpen } from "lucide-react";
@@ -37,6 +44,22 @@ const Viewer = dynamic(() => import("./viewer"), {
   ),
 });
 const lessonIconNames = ["ketnoi", "den", "mua", "hongngoai", "sieum"] as const;
+function CourseTrafficIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      {...props}
+    >
+      <rect x="7" y="1" width="10" height="22" rx="5" />
+      <circle cx="12" cy="6" r="2.5" />
+      <circle cx="12" cy="12" r="2.5" />
+      <circle cx="12" cy="18" r="2.5" />
+    </svg>
+  );
+}
 function Safety() {
   return (
     <Dialog>
@@ -215,8 +238,23 @@ export default function Guide({
     setStep(guideStep);
     window.scrollTo(0, 0);
   }
+  const catalogPage = catalog && !practice && !extra;
+  const connectionPage =
+    !catalog && !practice && !extra && lesson.id === "ketnoi";
+  const horizontalCoursePage = catalogPage || connectionPage;
+  const courseIcons = [Cable, CourseTrafficIcon, CloudRain, Radio, Ruler];
+  function openHomework() {
+    updateAddress({ view: "homework" });
+    show("");
+    setCatalog(false);
+    begin(0);
+    setPractice(true);
+    window.scrollTo(0, 0);
+  }
   return (
-    <div className="learning-shell learning-workspace">
+    <div
+      className={`learning-shell learning-workspace${horizontalCoursePage ? " catalog-redesign" : ""}${connectionPage ? " connection-redesign" : ""}`}
+    >
       <header className="learning-topbar">
         <Link
           href="/"
@@ -233,6 +271,71 @@ export default function Guide({
           </Link>
         </div>
       </header>
+      {horizontalCoursePage && (
+        <nav className="catalog-course-nav" aria-label="Điều hướng khóa học">
+          <button
+            type="button"
+            aria-current={catalogPage ? "page" : undefined}
+            onClick={() => choose(-1)}
+          >
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect
+                x="4"
+                y="3"
+                width="24"
+                height="26"
+                rx="4"
+                stroke="currentColor"
+                strokeWidth="2.2"
+              />
+              {Array.from({ length: 25 }, (_, i) => (
+                <circle
+                  key={i}
+                  cx={10 + (i % 5) * 3}
+                  cy={9 + Math.floor(i / 5) * 3.3}
+                  r=".85"
+                  fill="currentColor"
+                />
+              ))}
+            </svg>
+            <span>
+              <small>Bài 00</small>
+              <strong>Giới thiệu linh kiện</strong>
+            </span>
+          </button>
+          {lessons.map((item, i) => {
+            const Icon = courseIcons[i];
+            return (
+              <button
+                type="button"
+                key={item.id}
+                aria-current={
+                  connectionPage && i === index ? "page" : undefined
+                }
+                onClick={() => choose(i)}
+              >
+                <Icon aria-hidden="true" />
+                <span>
+                  <small>Bài 0{i + 1}</small>
+                  <strong>{item.name}</strong>
+                </span>
+              </button>
+            );
+          })}
+          <button type="button" onClick={() => navigate("Dự án thực tế")}>
+            <Rocket aria-hidden="true" />
+            <span>
+              <strong>Dự án thực tế</strong>
+            </span>
+          </button>
+          <button type="button" onClick={openHomework}>
+            <ClipboardList aria-hidden="true" />
+            <span>
+              <strong>Bài tập về nhà</strong>
+            </span>
+          </button>
+        </nav>
+      )}
       <div
         className={
           "lab nav-" +
@@ -424,6 +527,11 @@ export default function Guide({
                 step={step}
                 onStep={change}
                 title={lessonPresentations[lesson.id].viewerTitle}
+                coach={
+                  lesson.id === "ketnoi" ? (
+                    <LessonCoach lesson={lesson} step={step} />
+                  ) : undefined
+                }
               />
             }
             challenge={

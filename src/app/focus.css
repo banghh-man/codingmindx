@@ -1,0 +1,33 @@
+/* One focus policy for routes, portals, native controls and the 3D viewer.
+   Important intentionally overrides legacy page rules and utility ring styles. */
+html :focus {
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+html[data-focus-mode="keyboard"] :focus-visible {
+  outline: 2px solid #e90036 !important;
+  outline-offset: 3px !important;
+}
+/* Typing uses the field border; it must not create a second rectangle inside it. */
+html[data-focus-mode="keyboard"]
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="button"]
+      ):not([type="submit"]):not([type="reset"]),
+    textarea,
+    [contenteditable="true"]
+  ):focus-visible {
+  outline: none !important;
+}
+html :is(input, textarea, [contenteditable="true"]):focus {
+  border-color: #e90036;
+}
+html :is(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+  accent-color: #e90036;
+}
+@media (forced-colors: active) {
+  html[data-focus-mode="keyboard"] :focus-visible {
+    outline-color: Highlight !important;
+  }
+}
