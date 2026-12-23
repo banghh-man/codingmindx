@@ -422,14 +422,16 @@ export function Catalog() {
   const photo = photos[active];
   return (
     <main className="catalog-page">
-      <nav className="catalog-breadcrumb" aria-label="Đường dẫn">
-        <Link href="/" aria-label="Trang chủ">
-          <Home />
-        </Link>
-        <span>Không gian học tập</span>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Bài 00</span>
-      </nav>
+      <div className="lesson-heading-row">
+        <nav className="catalog-breadcrumb" aria-label="Đường dẫn">
+          <Link href="/" aria-label="Trang chủ">
+            <Home />
+          </Link>
+          <span>Không gian học tập</span>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Bài 00</span>
+        </nav>
+      </div>
       <header className="catalog-banner catalog-uploaded-banner">
         <Image
           className="catalog-banner-full-image"

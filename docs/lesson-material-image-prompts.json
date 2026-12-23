@@ -1,0 +1,28 @@
+{
+  "tool": "Built-in image_gen",
+  "purpose": "Lesson material product cutouts; generated illustrations, not wiring diagrams.",
+  "output": "public/microbit/materials/<id>-v1.webp",
+  "encoding": "768×768 WebP quality 94; alpha preserved; original generated PNGs retained.",
+  "prompts": [
+    {
+      "id": "jumper-4",
+      "prompt": "Use case: product-mockup. Create one crisp photorealistic educational electronics material catalog cutout, square high resolution, transparent background. Subject: EXACTLY FOUR individual female-to-female Dupont jumper wires, one red, one black, one yellow, one green. Four wires gently curved in parallel elongated U shapes laid flat, all eight black rectangular single-pin female sockets visible and identifiable, recessed square holes, no exposed metal male pins. Realistic insulated cable and plastic connectors. Camera slightly elevated three quarter top view. Centered compact composition, occupies 82% of canvas, all parts fully visible with generous even margin. Studio soft light, sharp detailed edges, subtle contact shadow only. No text, labels, logos, watermark, props, hands, frame, colored background or schematic symbols. This is an actual-looking product photograph, not a generic plug icon."
+    },
+    {
+      "id": "jumper-3",
+      "prompt": "Use case: product-mockup. One crisp photorealistic educational electronics material catalog cutout, square high resolution, transparent background. Camera slightly elevated three quarter top view. Centered compact composition occupies 82% canvas, everything fully visible, even margins. Soft studio light, sharp edges, realistic materials, subtle contact shadow only. No text, logos, watermark, hands, frame or colored backdrop. Match a clean electronics product photograph. Subject EXACTLY THREE individual female-to-female Dupont jumper wires in red, black and yellow. Three gently curved parallel elongated U shapes laid flat, all SIX black rectangular single-pin female sockets visible with recessed square openings. No exposed male pins. No other objects."
+    },
+    {
+      "id": "jumper-5",
+      "prompt": "Use case: product-mockup. Create a high-resolution square photorealistic catalog cutout of EXACTLY FIVE SEPARATE female-to-female Dupont jumper wires on a genuinely transparent background. Count must be correct: FIVE cables, TEN black rectangular female single-pin connector housings, each cable has exactly two female sockets. Arrange in FIVE HORIZONTAL ROWS separated vertically with clear gaps. Row1 red cable, row2 black cable, row3 yellow cable, row4 green cable, row5 blue cable. Each cable in a gentle shallow arc going from its own left socket to its own right socket. All FIVE LEFT sockets and all FIVE RIGHT sockets clearly visible, not overlapping. No connection between cables; no merging wires, no exposed male metal pins. Consistent realistic molded black plastic sockets and satin insulation. Centered compact product arrangement occupying 82% canvas. Slightly elevated top view, soft neutral studio lighting, crisp detail, subtle contact shadow. No text, labels, logos, hands, extra objects, background panel or frame."
+    },
+    {
+      "id": "rain-test-kit",
+      "prompt": "Use case: product-mockup. One crisp photorealistic educational electronics material catalog cutout, square high resolution, transparent background. Camera slightly elevated three quarter top view. Centered compact composition occupies 82% canvas, everything fully visible, even margins. Soft studio light, sharp edges, realistic materials, subtle contact shadow only. No text, logos, watermark, hands, frame or colored backdrop. Match a clean electronics product photograph. Subject one shallow rectangular white plastic drip tray, a small neatly folded light blue absorbent cotton cloth inside the tray, and one transparent glass dropper with red rubber bulb resting diagonally beside the tray. The clear dropper is empty. Small educational science water testing kit, clean dry equipment, three objects only. No electronics or water splashes."
+    },
+    {
+      "id": "voltage-divider",
+      "prompt": "Use case: product-mockup. One crisp photorealistic educational electronics material catalog cutout, square high resolution, transparent background. Camera slightly elevated three quarter top view. Centered compact composition occupies 82% canvas, everything fully visible, even margins. Soft studio light, sharp edges, realistic materials, subtle contact shadow only. No text, logos, watermark, hands, frame or colored backdrop. Match a clean electronics product photograph. Subject one small WHITE solderless mini breadboard shown at an angle, recognizable arrays of crisp contact holes and center groove. Exactly TWO beige axial resistors with fine color bands and metal wire leads arranged in separate nearby rows, plus two short red and black jumper wires. An educational voltage divider materials kit. Make resistors clearly visible and sizeable. No printed text or labels, no circuit schematic, no claims of connected tested wiring. No extra components, no microcontrollers."
+    }
+  ]
+}

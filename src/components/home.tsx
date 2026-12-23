@@ -261,7 +261,7 @@ export default function Home() {
           <Link
             href="/"
             className="brand"
-            aria-label="mindX · micro:bit LAB, trang chủ"
+            aria-label="mindX · micro Lab, trang chủ"
           >
             <Brand priority />
           </Link>
@@ -599,7 +599,7 @@ export default function Home() {
             <Link
               href="/"
               className="brand"
-              aria-label="mindX · micro:bit LAB, trang chủ"
+              aria-label="mindX · micro Lab, trang chủ"
             >
               <Brand inverse />
             </Link>

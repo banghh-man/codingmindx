@@ -1,10 +1,18 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import Image from "next/image";
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Cat,
   ChevronRight,
   ClipboardList,
@@ -12,12 +20,9 @@ import {
   Copy,
   Download,
   ExternalLink,
-  GraduationCap,
   Info,
-  Laptop,
   Cable,
   CircuitBoard,
-  Droplets,
   Target,
   TriangleAlert,
   Wrench,
@@ -25,6 +30,7 @@ import {
 import { LearningBreadcrumb } from "./learning-breadcrumb";
 import type { Lesson } from "./lessons";
 import { lessonPresentations } from "./lesson-presentation";
+import { LessonClasswork } from "./lesson-classwork";
 
 const heart = ["01010", "11111", "11111", "01110", "00100"];
 const happy = ["00000", "01010", "00000", "10001", "01110"];
@@ -140,26 +146,6 @@ function Note({ children }: { children: ReactNode }) {
       <Info aria-hidden="true" />
       {children}
     </p>
-  );
-}
-
-function ConnectionBannerArt() {
-  return (
-    <div className="connection-banner-art" aria-hidden="true">
-      <svg viewBox="850 235 1320 410" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <clipPath id="connection-banner-art-crop">
-            <rect x="850" y="235" width="1320" height="410" />
-          </clipPath>
-        </defs>
-        <image
-          href="/microbit/connection-banner-v3.png"
-          width="2172"
-          height="724"
-          clipPath="url(#connection-banner-art-crop)"
-        />
-      </svg>
-    </div>
   );
 }
 
@@ -287,10 +273,33 @@ function LessonResults({ id }: { id: string }) {
   );
 }
 
+function ScratchReference({ labels }: { labels: [string, string] }) {
+  return (
+    <div
+      className="scratch-reference"
+      aria-label="Khối lệnh Scratch cho nút A và B"
+    >
+      {labels.map((label, index) => (
+        <div className="scratch-reference-stack" key={label}>
+          <div className="scratch-reference-event">
+            <CircuitBoard aria-hidden="true" />
+            khi nút <b>{index ? "B" : "A"} ▾</b> được ấn
+          </div>
+          <div className="scratch-reference-command">
+            đổi phông nền thành <b>{label} ▾</b>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 function LessonProgram({ lesson }: { lesson: Lesson }) {
   const presentation = lessonPresentations[lesson.id];
   const intro = lesson.id === "ketnoi";
   const [scratch, setScratch] = useState(false);
+  const scratchPreview = intro
+    ? "/microbit/ketnoi-horizontal-v1.svg"
+    : `/microbit/${lesson.id}.svg`;
   const [message, setMessage] = useState("");
   async function copy() {
     try {
@@ -313,7 +322,7 @@ function LessonProgram({ lesson }: { lesson: Lesson }) {
         "Tải tệp .hex và chép vào ổ MICROBIT.",
         intro
           ? "Chờ đèn ngừng nháy rồi thử nút A, B."
-          : "Chờ nạp xong rồi thử theo mục Kết quả cần tìm của bài.",
+          : "Chờ nạp xong rồi thử theo mục Kết quả mong muốn của bài.",
       ];
   return (
     <section
@@ -368,59 +377,61 @@ function LessonProgram({ lesson }: { lesson: Lesson }) {
               </li>
             ))}
           </ol>
-          <a
-            className="intro-editor-link"
-            href={
-              scratch
-                ? "https://scratch.mit.edu/projects/editor/"
-                : "https://makecode.microbit.org/"
-            }
-            target="_blank"
-            rel="noreferrer"
-          >
-            Mở {scratch ? "Scratch" : "MakeCode"}
-            <ExternalLink aria-hidden="true" />
-          </a>
-          {scratch && (
+          <div className="intro-editor-actions">
             <a
-              className="intro-download"
-              href={`/microbit/${lesson.id}.sb3`}
-              download
+              className="intro-editor-link"
+              href={
+                scratch
+                  ? "https://scratch.mit.edu/projects/editor/"
+                  : "https://makecode.microbit.org/"
+              }
+              target="_blank"
+              rel="noreferrer"
             >
-              <Download aria-hidden="true" />
-              Tải bài Scratch (.sb3)
+              Mở {scratch ? "Scratch" : "MakeCode"}
+              <ExternalLink aria-hidden="true" />
             </a>
-          )}
+            {scratch && (
+              <a
+                className="intro-download"
+                href={`/microbit/${lesson.id}.sb3`}
+                download
+              >
+                <Download aria-hidden="true" />
+                Tải bài Scratch (.sb3)
+              </a>
+            )}
+          </div>
         </div>
         <div className="intro-code-side">
           {scratch ? (
             <>
               <h3>Nút A và B đổi hình trên máy tính</h3>
               <p>
-                Chương trình Scratch nhận thao tác từ bo qua Bluetooth. Chưa có
-                bo? Em dùng phím A và B để thử.
+                {intro
+                  ? "Chương trình Scratch nhận thao tác từ bo qua Bluetooth. Chưa có bo? Em dùng phím A và B để thử."
+                  : `Nút A và B đổi giữa “${presentation.scratchResults[0]}” và “${presentation.scratchResults[1]}” trên máy tính. Chọn MakeCode để điều khiển đèn hoặc đọc cảm biến thật.`}
               </p>
-              {!intro && (
-                <Note>
-                  Bài Scratch minh họa “{presentation.scratchResults[0]}” và “
-                  {presentation.scratchResults[1]}” trên máy tính. Chọn MakeCode
-                  để điều khiển đèn hoặc đọc cảm biến thật.
-                </Note>
+              {intro ? (
+                <a
+                  className="intro-scratch-preview"
+                  href={scratchPreview}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Image
+                    src={scratchPreview}
+                    width={intro ? 610 : 600}
+                    height={intro ? 142 : 380}
+                    alt={`Các khối Scratch minh họa bài ${lesson.name} khi nhấn A và B`}
+                    unoptimized
+                  />
+                </a>
+              ) : (
+                <div className="intro-scratch-preview">
+                  <ScratchReference labels={presentation.scratchResults} />
+                </div>
               )}
-              <a
-                className="intro-scratch-preview"
-                href={`/microbit/${lesson.id}.svg`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Image
-                  src={`/microbit/${lesson.id}.svg`}
-                  width={600}
-                  height={380}
-                  alt={`Các khối Scratch minh họa bài ${lesson.name} khi nhấn A và B`}
-                  unoptimized
-                />
-              </a>
               <Note>
                 <span>
                   Cần cài{" "}
@@ -522,9 +533,7 @@ export function LessonPage({
   lesson,
   step,
   onStep,
-  onPractice,
   viewer,
-  challenge,
 }: {
   lesson: Lesson;
   step: number;
@@ -533,167 +542,169 @@ export function LessonPage({
   viewer: ReactNode;
   challenge: ReactNode;
 }) {
-  const current = lesson.steps[step];
   const presentation = lessonPresentations[lesson.id];
   const intro = lesson.id === "ketnoi";
+  const [mode, setMode] = useState<"guide" | "classwork">("guide");
+  const [classworkOpened, setClassworkOpened] = useState(false);
+  function selectMode(next: "guide" | "classwork") {
+    if (next === "classwork") setClassworkOpened(true);
+    setMode(next);
+  }
+  const tabId = useId();
+  const stepsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = stepsRef.current;
+    const button = nav?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!nav || !button || !nav.clientHeight) return;
+    if (button.offsetTop < nav.scrollTop) nav.scrollTop = button.offsetTop;
+    else if (
+      button.offsetTop + button.offsetHeight >
+      nav.scrollTop + nav.clientHeight
+    )
+      nav.scrollTop = button.offsetTop + button.offsetHeight - nav.clientHeight;
+  }, [step]);
+  function moveTab(event: KeyboardEvent<HTMLButtonElement>) {
+    let next: "guide" | "classwork";
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight")
+      next = mode === "guide" ? "classwork" : "guide";
+    else if (event.key === "Home") next = "guide";
+    else if (event.key === "End") next = "classwork";
+    else return;
+    event.preventDefault();
+    selectMode(next);
+    document.getElementById(`${tabId}-${next}-tab`)?.focus();
+  }
   const wiring = lesson.steps.flatMap((item, index) =>
     item.wire ? [{ ...item.wire, step: index }] : [],
   );
   return (
     <main className="intro-lesson" data-lesson={lesson.id}>
-      <LearningBreadcrumb
-        current={`Bài ${presentation.number} · ${lesson.name}`}
-      />
-      <header
-        className={`intro-banner${intro ? " intro-uploaded-banner" : ""}`}
-      >
-        {intro && (
+      <div className="lesson-heading-row">
+        <LearningBreadcrumb
+          current={`Bài ${presentation.number} · ${lesson.name}`}
+        />
+        <div
+          className="lesson-mode-tabs"
+          role="tablist"
+          aria-label="Nội dung bài học"
+        >
+          <button
+            type="button"
+            role="tab"
+            id={`${tabId}-guide-tab`}
+            aria-controls={`${tabId}-guide-panel`}
+            aria-selected={mode === "guide"}
+            tabIndex={mode === "guide" ? 0 : -1}
+            onClick={() => selectMode("guide")}
+            onKeyDown={moveTab}
+          >
+            <BookOpen aria-hidden="true" />
+            Hướng dẫn
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id={`${tabId}-classwork-tab`}
+            aria-controls={`${tabId}-classwork-panel`}
+            aria-selected={mode === "classwork"}
+            tabIndex={mode === "classwork" ? 0 : -1}
+            onClick={() => selectMode("classwork")}
+            onKeyDown={moveTab}
+          >
+            <ClipboardList aria-hidden="true" />
+            Bài tập trên lớp
+          </button>
+        </div>
+      </div>
+      {mode === "guide" && (
+        <header
+          className={`intro-banner intro-uploaded-banner${intro ? "" : " intro-wide-banner"}`}
+          data-banner={lesson.id}
+        >
           <Image
             className="connection-banner-full-image"
-            src="/microbit/connection-banner-v3.png"
-            width={2172}
-            height={724}
+            src={presentation.banner}
+            width={presentation.bannerWidth}
+            height={presentation.bannerHeight}
             alt=""
             aria-hidden="true"
             unoptimized
             priority
           />
-        )}
-        <div className={intro ? "connection-banner-content" : undefined}>
-          {!intro && (
-            <span className="intro-lesson-badge">
-              Bài {presentation.number}
-            </span>
-          )}
-          <h1>
-            {intro ? (
-              <>
-                Kết nối <span>micro:bit.</span>
-              </>
-            ) : (
-              lesson.name
-            )}
-          </h1>
-          <p>{lesson.subtitle}.</p>
-          <button
-            type="button"
-            onClick={() =>
-              document
-                .getElementById("chuong-trinh")
-                ?.scrollIntoView({ behavior: "smooth", block: "start" })
-            }
-          >
-            <CodeXml aria-hidden="true" />
-            Xem chương trình
-          </button>
-        </div>
-        {intro ? (
-          <ConnectionBannerArt />
-        ) : (
-          <div className="intro-banner-art" aria-hidden="true">
-            {presentation.headerImage ? (
-              <Image
-                className="lesson-banner-image"
-                src={presentation.headerImage}
-                width={480}
-                height={360}
-                alt=""
-              />
-            ) : (
-              <LedPicture board />
-            )}
-            <svg
-              className="intro-rays"
-              viewBox="0 0 360 190"
-              fill="none"
-              strokeWidth="5"
-              strokeLinecap="round"
+          <div className="connection-banner-content">
+            <h1>
+              {presentation.titleLead} <span>{presentation.titleAccent}</span>
+            </h1>
+            <p>{lesson.subtitle}.</p>
+            <button
+              type="button"
+              onClick={() =>
+                document
+                  .getElementById("chuong-trinh")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
             >
-              <path d="m45 45-14-7m20-12-8-12M40 60l-15 3" stroke="#e50036" />
-              <path d="m314 111 13-8m-5 24 14 3m-25 11 7 10" stroke="#ffbd00" />
-            </svg>
+              <CodeXml aria-hidden="true" />
+              Xem chương trình
+            </button>
           </div>
-        )}
-      </header>
-      <section className="intro-assembly" aria-label={presentation.viewerTitle}>
-        <div className="intro-assembly-top">
-          <div className="intro-model">{viewer}</div>
-          <aside className="intro-steps">
-            <h2>
-              <Target aria-hidden="true" />
-              Các bước thực hành
-            </h2>
-            <nav aria-label={`Các bước Bài ${presentation.number}`}>
-              {lesson.steps.map((item, i) => (
-                <button
-                  type="button"
-                  key={item.title}
-                  aria-current={step === i ? "step" : undefined}
-                  aria-label={`Bước ${i + 1}: ${item.title}`}
-                  onClick={() => onStep(i)}
-                >
-                  <span>{i + 1}</span>
-                  <strong>{item.title}</strong>
-                  <ChevronRight aria-hidden="true" />
-                </button>
-              ))}
-            </nav>
-            {intro && (
+        </header>
+      )}
+      <div
+        id={`${tabId}-guide-panel`}
+        role="tabpanel"
+        aria-labelledby={`${tabId}-guide-tab`}
+        hidden={mode !== "guide"}
+      >
+        <section
+          className="intro-assembly"
+          aria-label={presentation.viewerTitle}
+        >
+          <div className="intro-assembly-top">
+            <div className="intro-model">{viewer}</div>
+            <aside className="intro-steps">
+              <h2>
+                <Target aria-hidden="true" />
+                Các bước thực hành
+              </h2>
+              <nav
+                ref={stepsRef}
+                aria-label={`Các bước Bài ${presentation.number}`}
+              >
+                {lesson.steps.map((item, i) => (
+                  <button
+                    type="button"
+                    key={item.title}
+                    aria-current={step === i ? "step" : undefined}
+                    aria-label={`Bước ${i + 1}: ${item.title}`}
+                    onClick={() => onStep(i)}
+                  >
+                    <span>{i + 1}</span>
+                    <strong>{item.title}</strong>
+                    <ChevronRight aria-hidden="true" />
+                  </button>
+                ))}
+              </nav>
               <StepNavigation
                 step={step}
                 count={lesson.steps.length}
                 onStep={onStep}
               />
-            )}
-          </aside>
-        </div>
-        {!intro && (
+            </aside>
+          </div>
+        </section>
+        <div className="intro-summary-grid">
           <section
-            className="intro-step-detail"
-            aria-live="polite"
-            aria-atomic="true"
+            className="intro-panel intro-materials"
+            id="lesson-materials"
           >
             <h2>
-              <ClipboardList aria-hidden="true" />
-              <span>
-                Bước {step + 1}/{lesson.steps.length}
-              </span>
-              <b aria-hidden="true">·</b>
-              {current.title}
+              <Wrench aria-hidden="true" />
+              Dụng cụ cần có
             </h2>
-            <p>{current.text}</p>
-            <p className="intro-step-check">
-              <TriangleAlert aria-hidden="true" />
-              {current.check}
-            </p>
-            <StepNavigation
-              step={step}
-              count={lesson.steps.length}
-              onStep={onStep}
-            />
-          </section>
-        )}
-        {!intro && (
-          <div className="intro-challenge">
-            {challenge}
-            <button type="button" onClick={onPractice}>
-              Bài tập
-              <ArrowRight aria-hidden="true" />
-            </button>
-          </div>
-        )}
-      </section>
-      <div className="intro-summary-grid">
-        <section className="intro-panel intro-materials" id="lesson-materials">
-          <h2>
-            <Wrench aria-hidden="true" />
-            Dụng cụ cần có
-          </h2>
-          {!intro && <p>{lesson.materials}</p>}
-          <ul>
-            {presentation.materials.map((material) => (
-              <li key={material.name}>
-                {material.src ? (
+            <ul data-count={presentation.materials.length}>
+              {presentation.materials.map((material) => (
+                <li key={material.name}>
                   <Image
                     src={material.src}
                     width={160}
@@ -701,169 +712,119 @@ export function LessonPage({
                     alt=""
                     unoptimized
                   />
-                ) : material.icon === "laptop" ? (
-                  <Laptop aria-hidden="true" />
-                ) : material.icon === "water" ? (
-                  <Droplets aria-hidden="true" />
-                ) : material.icon === "divider" ? (
-                  <CircuitBoard aria-hidden="true" />
-                ) : (
+                  <span>{material.name}</span>
+                </li>
+              ))}
+            </ul>
+            {wiring.length > 0 && (
+              <details className="lesson-wiring">
+                <summary>
                   <Cable aria-hidden="true" />
-                )}
-                <span>{material.name}</span>
-              </li>
-            ))}
-          </ul>
-          <Note>{presentation.materialNote}</Note>
-          {wiring.length > 0 && (
-            <details className="lesson-wiring">
-              <summary>
-                <Cable aria-hidden="true" />
-                Bảng nối dây · {wiring.length} kết nối
-                <ChevronRight aria-hidden="true" />
-              </summary>
-              <div className="lesson-wiring-table">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Đầu 1</th>
-                      <th>Đầu 2</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {wiring.map((wire) => (
-                      <tr
-                        key={wire.step}
-                        aria-current={wire.step === step ? "step" : undefined}
-                      >
-                        <td>
-                          <span
-                            className="lesson-wire-color"
-                            style={{ background: wire.color }}
-                          />
-                          {wire.from}
-                        </td>
-                        <td>{wire.to}</td>
+                  Bảng nối dây · {wiring.length} kết nối
+                  <ChevronRight aria-hidden="true" />
+                </summary>
+                <div className="lesson-wiring-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Đầu 1</th>
+                        <th>Đầu 2</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {lesson.id === "sieum" && (
-                <p>
-                  Echo đi qua R1 (2,2 kΩ) tới nút giữa; R2 (3,3 kΩ) nối từ nút
-                  giữa về GND. Chỉ nối nút giữa với P1 sau khi giáo viên đo mức
-                  tín hiệu.
-                </p>
-              )}
-            </details>
-          )}
-        </section>
-        <section className="intro-panel intro-outcomes">
-          <h2>
-            <Target aria-hidden="true" />
-            Kết quả cần tìm
-          </h2>
-          {intro ? (
-            <>
-              <div className="intro-outcome-pictures">
-                <LedPicture />
-                <LedPicture smile />
-              </div>
-              <ul>
-                <li>
-                  <strong>MakeCode:</strong> biểu tượng hiện trên bo.
-                </li>
-                <li>
-                  <strong>Scratch:</strong> nút A và B đổi hình trên máy tính.
-                </li>
-              </ul>
-              <Note>Nạp chương trình mới sẽ thay chương trình cũ.</Note>
-            </>
-          ) : (
-            <>
-              <LessonResults id={lesson.id} />
-              <p className="lesson-result-summary">{lesson.result}</p>
-              <ul>
-                <li>
-                  <strong>MakeCode:</strong> đối chiếu mã mẫu với kết quả của
-                  bài.
-                </li>
-                <li>
-                  <strong>Scratch:</strong> minh họa “
-                  {presentation.scratchResults[0]}” và “
-                  {presentation.scratchResults[1]}” bằng nút A/B trên máy tính.
-                </li>
-              </ul>
-              <Note>Mô phỏng không thay thế kiểm tra trên mạch thật.</Note>
-            </>
-          )}
-        </section>
-      </div>
-      {!intro && (
-        <aside className="intro-panel lesson-hardware-caution">
-          <TriangleAlert aria-hidden="true" />
-          <div>
-            <h2>Trước khi thực hành</h2>
-            <p>{lesson.caution}</p>
-          </div>
-        </aside>
-      )}
-      <LessonProgram lesson={lesson} />
-      {!intro && (
-        <details className="intro-panel intro-teacher">
-          <summary>
-            <GraduationCap aria-hidden="true" />
-            Tài liệu dành cho giáo viên
-            <ChevronRight aria-hidden="true" />
-          </summary>
-          <p>
-            Đối chiếu chữ in trên bo thật, xác nhận nguồn và thử chương trình
-            trước giờ học. Mô hình chỉ hướng dẫn lắp ráp; kích thước là ước
-            lượng và phần cứng chưa được kiểm thử trực tiếp.
-          </p>
-          <div>
-            <a
-              href="https://makecode.microbit.org/device/pins"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Chân micro:bit
-              <ExternalLink aria-hidden="true" />
-            </a>
-            {lesson.id === "sieum" && (
-              <a
-                href="https://make.cs.umass.edu/uc/ultrasonic.html"
-                target="_blank"
-                rel="noreferrer"
-              >
-                HC-SR04
-                <ExternalLink aria-hidden="true" />
-              </a>
+                    </thead>
+                    <tbody>
+                      {wiring.map((wire) => (
+                        <tr
+                          key={wire.step}
+                          aria-current={wire.step === step ? "step" : undefined}
+                        >
+                          <td>
+                            <span
+                              className="lesson-wire-color"
+                              style={{ background: wire.color }}
+                            />
+                            {wire.from}
+                          </td>
+                          <td>{wire.to}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {lesson.id === "sieum" && (
+                  <p>
+                    Echo đi qua R1 (2,2 kΩ) tới nút giữa; R2 (3,3 kΩ) nối từ nút
+                    giữa về GND. Chỉ nối nút giữa với P1 sau khi giáo viên đo
+                    mức tín hiệu.
+                  </p>
+                )}
+              </details>
             )}
-            <a
-              href="https://docs.rs-online.com/a4bf/A700000007295351.pdf"
-              target="_blank"
-              rel="noreferrer"
-            >
-              IObit V2.0
-              <ExternalLink aria-hidden="true" />
-            </a>
-            <a
-              href="https://support.microbit.org/support/solutions/articles/19000026080-using-the-micro-bit-with-scratch"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Scratch Link
-              <ExternalLink aria-hidden="true" />
-            </a>
-            <a href="/microbit/huong-dan.md" download>
-              Tải tài liệu
-              <Download aria-hidden="true" />
-            </a>
-          </div>
-        </details>
-      )}
+            {!intro && (
+              <details className="lesson-hardware-notes">
+                <summary>
+                  <TriangleAlert aria-hidden="true" />
+                  Lưu ý khi lắp mạch
+                  <ChevronRight aria-hidden="true" />
+                </summary>
+                <p>{lesson.caution}</p>
+              </details>
+            )}
+            <Note>{presentation.materialNote}</Note>
+          </section>
+          <section className="intro-panel intro-outcomes">
+            <h2>
+              <Target aria-hidden="true" />
+              Kết quả mong muốn
+            </h2>
+            {intro ? (
+              <>
+                <div className="intro-outcome-pictures">
+                  <LedPicture />
+                  <LedPicture smile />
+                </div>
+                <ul>
+                  <li>
+                    <strong>MakeCode:</strong> biểu tượng hiện trên bo.
+                  </li>
+                  <li>
+                    <strong>Scratch:</strong> nút A và B đổi hình trên máy tính.
+                  </li>
+                </ul>
+                <Note>Nạp chương trình mới sẽ thay chương trình cũ.</Note>
+              </>
+            ) : (
+              <>
+                <LessonResults id={lesson.id} />
+                <p className="lesson-result-summary">{lesson.result}</p>
+                <ul>
+                  <li>
+                    <strong>MakeCode:</strong> đối chiếu mã mẫu với kết quả của
+                    bài.
+                  </li>
+                  <li>
+                    <strong>Scratch:</strong> minh họa “
+                    {presentation.scratchResults[0]}” và “
+                    {presentation.scratchResults[1]}” bằng nút A/B trên máy
+                    tính.
+                  </li>
+                </ul>
+                <Note>Mô phỏng không thay thế kiểm tra trên mạch thật.</Note>
+              </>
+            )}
+          </section>
+        </div>
+        <LessonProgram lesson={lesson} />
+      </div>
+      <div
+        id={`${tabId}-classwork-panel`}
+        role="tabpanel"
+        aria-labelledby={`${tabId}-classwork-tab`}
+        hidden={mode !== "classwork"}
+      >
+        {classworkOpened && (
+          <LessonClasswork lessonId={lesson.id} number={presentation.number} />
+        )}
+      </div>
     </main>
   );
 }

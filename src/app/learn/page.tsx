@@ -8,9 +8,12 @@ import "../intro-lesson.css";
 import "../catalog-refresh.css";
 import "../connection-refresh.css";
 import "../lesson-coach.css";
+import "../lesson-mode.css";
+import "../creative-workshop.css";
+import "../classwork-workshop.css";
 
 export const metadata = {
-  title: "Không gian học tập · mindX micro:bit Lab",
+  title: "Không gian học tập · mindX micro Lab",
   icons: { icon: "/microbit/mindx.svg" },
 };
 

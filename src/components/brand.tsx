@@ -131,7 +131,7 @@ export default function Brand({
           </svg>
         )}
         <span className="brand-name">
-          micro:bit <b>LAB</b>
+          micro <b>Lab</b>
         </span>
       </div>
     </div>

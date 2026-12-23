@@ -34,7 +34,14 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { lessons, type Lesson } from "./lessons";
-const Traffic = dynamic(() => import("./traffic"), { ssr: false });
+const CreativeWorkshop = dynamic(() => import("../creative-workshop"), {
+  ssr: false,
+  loading: () => (
+    <div className="lab-stage loading" role="status">
+      Đang mở xưởng sáng tạo…
+    </div>
+  ),
+});
 const Viewer = dynamic(() => import("./viewer"), {
   ssr: false,
   loading: () => (
@@ -239,8 +246,7 @@ export default function Guide({
     window.scrollTo(0, 0);
   }
   const catalogPage = catalog && !practice && !extra;
-  const connectionPage =
-    !catalog && !practice && !extra && lesson.id === "ketnoi";
+  const connectionPage = !catalog && !practice && !extra;
   const horizontalCoursePage = catalogPage || connectionPage;
   const courseIcons = [Cable, CourseTrafficIcon, CloudRain, Radio, Ruler];
   function openHomework() {
@@ -259,7 +265,7 @@ export default function Guide({
         <Link
           href="/"
           className="learning-brand"
-          aria-label="mindX · micro:bit LAB, trang chủ"
+          aria-label="mindX · micro Lab, trang chủ"
         >
           <Brand />
         </Link>
@@ -498,7 +504,7 @@ export default function Guide({
           </div>{" "}
         </aside>
         {extra === "Xưởng nghiên cứu" ? (
-          <Traffic
+          <CreativeWorkshop
             key={workshop}
             sessionId={workshop}
             onSession={setWorkshop}
@@ -527,11 +533,7 @@ export default function Guide({
                 step={step}
                 onStep={change}
                 title={lessonPresentations[lesson.id].viewerTitle}
-                coach={
-                  lesson.id === "ketnoi" ? (
-                    <LessonCoach lesson={lesson} step={step} />
-                  ) : undefined
-                }
+                coach={<LessonCoach lesson={lesson} step={step} />}
               />
             }
             challenge={

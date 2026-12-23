@@ -93,7 +93,7 @@
 .catalog-course-nav button[aria-current] {
   color: #e90036;
 }
-.catalog-course-nav button[aria-current]::after {
+.catalog-course-nav button::after {
   content: "";
   position: absolute;
   bottom: 5px;
@@ -102,9 +102,20 @@
   height: 3px;
   border-radius: 0 0 6px 6px;
   background: #e90036;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 260ms ease;
+}
+.catalog-course-nav button:is(:hover, :focus-visible, [aria-current])::after {
+  transform: scaleX(1);
 }
 .catalog-course-nav button:hover {
-  background: #fff5f8;
+  background: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog-course-nav button::after {
+    transition: none;
+  }
 }
 .learning-shell.learning-workspace.catalog-redesign
   .lab:is(.nav-full, .nav-dock, .nav-hidden) {

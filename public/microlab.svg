@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 251 50" role="img" aria-label="microLAB">
+  <path d="M16 6h16M19 6v13L6 39q-2 5 4 5h28q6 0 4-5L29 19V6" stroke="white" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path fill="#ff3749" d="M11 40l7-11h12l7 11zM22 22h4v4h-4zM34 14h5v5h-5zM39 6h4v4h-4z"/>
+  <g fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round">
+    <path d="M56 39V17m0 9a7 7 0 0 1 14 0v13-13a7 7 0 0 1 14 0v13M93 17v22M93 9v5M118 22a9 9 0 1 0 0 12M126 39V17m0 12q0-10 10-10"/>
+    <circle cx="149" cy="28" r="9"/>
+  </g>
+  <path fill="#ff3749" fill-rule="evenodd" d="M165 9h7v24h13v6h-20zM186 39l12-30h8l12 30h-8l-2-6h-12l-2 6zm12-12h8l-4-11zM220 9h15q11 0 11 8 0 5-5 6 6 2 6 8 0 8-12 8h-15zm7 6v6h7q5 0 5-3t-5-3zm0 11v7h8q5 0 5-3.5t-5-3.5z"/>
+</svg>

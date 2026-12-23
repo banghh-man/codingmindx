@@ -34,38 +34,105 @@
   min-width: 0;
   font-family: inherit;
 }
-.lesson-coach-profile {
+.learning-shell.learning-workspace.connection-redesign
+  .lab
+  .intro-model
+  .lab-stage
+  button.lesson-coach-profile {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
   margin-bottom: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
-.connection-redesign svg.microbit-coach-icon {
+.learning-shell.learning-workspace.connection-redesign
+  .lab
+  .intro-model
+  .lab-stage
+  button.lesson-coach-profile:hover {
+  background: transparent;
+}
+.lesson-coach-identity {
+  display: block;
+  min-width: 0;
+}
+.connection-redesign .lesson-coach-avatar {
+  display: block;
   width: 54px;
   height: 54px;
   flex: none;
+  object-fit: contain;
 }
-.lesson-coach-profile strong {
+.lesson-coach-dialog {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-8px);
+  transition:
+    grid-template-rows 280ms ease,
+    opacity 200ms ease,
+    transform 280ms ease,
+    visibility 0s 280ms;
+}
+.lesson-coach[data-open="true"] .lesson-coach-dialog {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  transition-delay: 0s;
+}
+.lesson-coach-dialog-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.lesson-coach-name {
   display: block;
   color: var(--coach-ink);
-  font-size: 15px;
-  font-weight: 750;
-  line-height: 1.5;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 1px;
 }
-.lesson-coach-profile span {
-  display: block;
-  color: #6c7f9b;
-  font-size: 13px;
-  line-height: 1.5;
+.lesson-coach-step {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6px;
+  padding: 3px 8px;
+  border: 1px solid #ffdee7;
+  border-radius: 99px;
+  background: #fff0f4;
+  color: #a91e40;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 .lesson-coach-bubble {
   position: relative;
+  margin-top: 9px;
   padding: 20px;
   border: 1px solid var(--coach-border);
   border-radius: 4px 18px 18px 18px;
   background: var(--coach-accent);
   color: #fff;
   box-shadow: 0 6px 18px #e9003612;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-coach-dialog {
+    transition: none;
+  }
 }
 .lesson-coach-bubble::before {
   content: "";
@@ -128,10 +195,17 @@
   display: flex;
   flex-direction: column;
   min-height: 680px;
+  height: 680px;
 }
 .connection-redesign .intro-steps > nav {
+  position: relative;
   flex: 1;
-  grid-auto-rows: minmax(64px, 1fr);
+  min-height: 0;
+  grid-auto-rows: minmax(56px, auto);
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   margin-top: 4px;
 }
 .connection-redesign .intro-steps .intro-step-controls {
@@ -172,12 +246,12 @@
   .lesson-coach-profile {
     gap: 8px;
   }
-  .connection-redesign svg.microbit-coach-icon {
+  .connection-redesign .lesson-coach-avatar {
     width: 46px;
     height: 46px;
   }
-  .lesson-coach-profile strong {
-    font-size: 14px;
+  .lesson-coach-name {
+    font-size: 16px;
   }
   .connection-redesign .intro-steps .intro-step-controls button {
     padding: 9px 8px;
@@ -211,6 +285,7 @@
   }
   .connection-redesign .intro-steps {
     min-height: 0;
+    height: auto;
   }
   .connection-redesign .intro-steps > nav {
     flex: none;

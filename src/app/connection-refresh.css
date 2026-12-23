@@ -1,4 +1,5 @@
 /* Lesson 01 shares the catalog's white surfaces, red accents and content insets. */
+/* All five lessons use this layout; lesson-specific content remains in data. */
 .learning-shell.learning-workspace.connection-redesign {
   --border: #dedee3;
   --input: #d5d5db;
@@ -202,25 +203,39 @@
   color: #29292f;
 }
 .connection-redesign .intro-steps nav button[aria-current="step"] {
-  color: #df0035;
+  color: #151515;
   background: #fff;
   border-color: #edc5cf;
 }
-.connection-redesign .intro-steps nav button[aria-current="step"]::before {
+.connection-redesign .intro-steps nav button::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
   width: 4px;
   background: #e90036;
   border-radius: 10px 0 0 10px;
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 240ms ease;
+}
+.connection-redesign
+  .intro-steps
+  nav
+  button:is(:hover, :focus-visible, [aria-current="step"])::before {
+  transform: scaleY(1);
 }
 .connection-redesign .intro-steps nav button[aria-current="step"] > span {
-  color: #dc0035;
-  background: #ffe6ed;
+  color: #fff;
+  background: #e90036;
 }
 .connection-redesign .intro-steps nav button:hover {
-  border-color: #e90036;
-  background: #fff7f9;
+  border-color: #dedee3;
+  background: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .connection-redesign .intro-steps nav button::before {
+    transition: none;
+  }
 }
 .connection-redesign .intro-step-detail {
   margin-top: 18px;
@@ -432,6 +447,65 @@
   border-top: 0;
   border-radius: 0 0 12px 12px;
   padding: 12px;
+  height: 440px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.connection-redesign .intro-program-content .intro-instructions,
+.connection-redesign .intro-program-content .intro-code-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.connection-redesign .intro-program-content .intro-instructions {
+  overflow-y: auto;
+}
+.connection-redesign .intro-editor-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.connection-redesign .intro-editor-actions .intro-download {
+  margin: 0;
+}
+.connection-redesign .intro-program-content .intro-code-side pre {
+  flex: 1;
+  min-height: 120px;
+  max-height: none;
+}
+.connection-redesign .intro-program-content .intro-scratch-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 140px;
+  margin: 12px 0 18px;
+}
+.connection-redesign .intro-program-content .intro-scratch-preview img {
+  width: 100%;
+  height: auto;
+  max-height: 170px;
+}
+.connection-redesign .intro-program-content .intro-code-side > .intro-note,
+.connection-redesign .intro-program-content .intro-button-results {
+  flex: none;
+}
+@media (max-width: 1000px) {
+  .connection-redesign .intro-program-content {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .connection-redesign .intro-program-content .intro-instructions,
+  .connection-redesign .intro-program-content .intro-code-side {
+    height: auto;
+  }
+  .connection-redesign .intro-program-content .intro-scratch-preview {
+    min-height: 120px;
+  }
 }
 .connection-redesign .intro-instructions,
 .connection-redesign .intro-program-content.is-scratch .intro-instructions {
@@ -686,5 +760,214 @@
 @media (prefers-reduced-motion: reduce) {
   .connection-redesign .intro-lesson {
     scroll-behavior: auto;
+  }
+}
+.connection-redesign .intro-summary-grid .intro-materials ul[data-count="5"] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.connection-redesign .intro-summary-grid .lesson-result-figures {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: none;
+  gap: 24px;
+  min-height: 112px;
+  margin: 0 0 12px;
+}
+.connection-redesign .lesson-result-figures figure {
+  margin: 0;
+}
+.connection-redesign .intro-summary-grid .lesson-result-figures svg {
+  height: 82px;
+  width: auto;
+}
+.connection-redesign .lesson-result-figures figcaption {
+  margin-top: 6px;
+  color: #404049;
+  font-size: 12px;
+}
+.connection-redesign .lesson-digital-results {
+  flex-wrap: wrap;
+}
+.connection-redesign .lesson-digital-results > small {
+  flex-basis: 100%;
+  color: #62626b;
+}
+.connection-redesign .lesson-result-summary {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.connection-redesign .lesson-hardware-notes {
+  margin: 8px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #dedee3;
+  border-radius: 9px;
+  background: #fafafa;
+}
+.connection-redesign .lesson-hardware-notes summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #25252c;
+  font-size: 14px;
+  font-weight: 650;
+  list-style: none;
+}
+.connection-redesign .lesson-hardware-notes summary::-webkit-details-marker {
+  display: none;
+}
+.connection-redesign .lesson-hardware-notes summary svg {
+  width: 18px;
+  height: 18px;
+  color: #e90036;
+}
+.connection-redesign .lesson-hardware-notes summary > svg:last-child {
+  margin-left: auto;
+  transition: transform 160ms ease;
+}
+.connection-redesign .lesson-hardware-notes[open] summary > svg:last-child {
+  transform: rotate(90deg);
+}
+.connection-redesign .lesson-hardware-notes p {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #55555f;
+}
+.connection-redesign .scratch-reference {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 12px 0;
+}
+.connection-redesign .scratch-reference-stack {
+  min-width: 0;
+  padding-top: 12px;
+}
+.connection-redesign .scratch-reference-event,
+.connection-redesign .scratch-reference-command {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 12px 9px;
+  border: 1px solid #099f78;
+  border-radius: 8px;
+  background: #0fbd8c;
+  color: #fff;
+  font:
+    13px Arial,
+    sans-serif;
+}
+.connection-redesign .scratch-reference-event::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 0;
+  width: 92px;
+  height: 20px;
+  border-radius: 50% 50% 0 0;
+  background: #0fbd8c;
+}
+.connection-redesign .scratch-reference-event > svg {
+  width: 23px;
+  height: 23px;
+}
+.connection-redesign .scratch-reference-stack b {
+  padding: 5px 6px;
+  border: 1px solid #ffffff40;
+  border-radius: 5px;
+  background: #0000000a;
+  font-size: 12px;
+  font-weight: 500;
+}
+.connection-redesign .scratch-reference-command {
+  border-color: #8950dc;
+  background: #9960ed;
+}
+.connection-redesign .lesson-program-results {
+  flex: none;
+  max-height: 128px;
+  overflow: auto;
+}
+.connection-redesign .lesson-program-results .lesson-result-figures {
+  margin: 0;
+  min-height: 0;
+}
+.connection-redesign .lesson-program-results .lesson-result-figures svg {
+  max-height: 75px;
+  width: auto;
+}
+@media (max-width: 767px) {
+  .connection-redesign .intro-summary-grid .intro-materials ul[data-count="5"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .connection-redesign .scratch-reference {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+}
+
+/* Native 6:1 artwork is displayed whole, including its title and hardware. */
+.connection-redesign .intro-lesson .intro-wide-banner {
+  aspect-ratio: 6 / 1;
+  padding: 0;
+}
+.connection-redesign .intro-wide-banner .connection-banner-full-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 1;
+  object-fit: contain;
+  object-position: center;
+}
+.connection-redesign .intro-wide-banner .connection-banner-content button {
+  left: 8.8%;
+  top: 76%;
+  min-height: 32px;
+  padding: 5px 14px;
+  font-size: clamp(12px, 1vw, 16px);
+}
+@media (max-width: 767px) {
+  .connection-redesign .intro-lesson .intro-uploaded-banner.intro-wide-banner {
+    aspect-ratio: auto;
+    padding: 0;
+  }
+  .connection-redesign .intro-wide-banner .connection-banner-full-image {
+    display: block;
+  }
+  .connection-redesign .intro-wide-banner .connection-banner-content {
+    position: static;
+    width: 100%;
+    padding: 0 14px 12px;
+  }
+  .learning-shell.learning-workspace.connection-redesign
+    .lab
+    .intro-uploaded-banner.intro-wide-banner
+    .connection-banner-content
+    :is(h1, p) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .connection-redesign
+    .intro-uploaded-banner.intro-wide-banner
+    .connection-banner-content
+    button {
+    position: static;
+    min-height: 32px;
+    padding: 5px 10px;
+    font-size: 12px;
   }
 }
