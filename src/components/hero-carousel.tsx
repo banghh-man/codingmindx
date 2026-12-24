@@ -3,25 +3,21 @@
 import { Play, Pause } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
-import rain from "../../public/microbit/hero-rain-v1.png";
-import ultrasonic from "../../public/microbit/hero-ultrasonic-v1.png";
-import traffic from "../../public/microbit/hero-traffic-v1.png";
-import infrared from "../../public/microbit/hero-infrared-v1.png";
+import type { Slide } from "@/lib/admin/model";
+const artwork = ["rain", "ultrasonic", "traffic", "infrared"];
 
-const modules = [
-  { name: "Cảm biến mưa", image: rain, kind: "rain" },
-  { name: "Cảm biến siêu âm", image: ultrasonic, kind: "ultrasonic" },
-  { name: "Đèn giao thông", image: traffic, kind: "traffic" },
-  { name: "Cảm biến hồng ngoại", image: infrared, kind: "infrared" },
-];
-const names = ["micro:bit V2", ...modules.map((module) => module.name)];
-
-export default function HeroCarousel() {
-  const [{ active, previous }, setSlide] = useState({ active: 0, previous: -1 });
+export default function HeroCarousel({ slides }: { slides: Slide[] }) {
+  const names = slides.map((s) => s.title);
+  const [{ active, previous }, setSlide] = useState({
+    active: 0,
+    previous: -1,
+  });
   function setActive(target: number | ((index: number) => number)) {
     setSlide((state) => {
       const next = typeof target === "function" ? target(state.active) : target;
-      return next === state.active ? state : { active: next, previous: state.active };
+      return next === state.active
+        ? state
+        : { active: next, previous: state.active };
     });
   }
   function slideClass(index: number) {
@@ -45,7 +41,7 @@ export default function HeroCarousel() {
       if (!document.hidden) setActive((i) => (i + 1) % names.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, [playing, hovered]);
+  }, [playing, hovered, names.length]);
   const start = useRef<{ x: number; y: number } | null>(null);
   const move = (direction: number) =>
     setActive((index) => (index + direction + names.length) % names.length);
@@ -104,7 +100,12 @@ export default function HeroCarousel() {
         }}
       >
         <div className="hero-carousel-frame">
-          <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+          <svg
+            width="0"
+            height="0"
+            aria-hidden="true"
+            style={{ position: "absolute" }}
+          >
             <clipPath id="ribbon-wave" clipPathUnits="objectBoundingBox">
               <path d="M0 0H1V.29C.89 .43 .99 .51 .96 .7V1H0V.64C.16 .49 -.045 .43 .05 .24Z" />
             </clipPath>
@@ -124,47 +125,63 @@ export default function HeroCarousel() {
           <span className="visual-spark spark-one">✳</span>
           <span className="visual-spark spark-two">+</span>
           <div className="visual-topline">
-            <span>{active === 0 ? "SCRATCH · MICRO:BIT V2" : names[active].toLocaleUpperCase("vi")}</span>
+            <span>{names[active]?.toLocaleUpperCase("vi")}</span>
           </div>
-          <div className={slideClass(0)} aria-hidden={active !== 0}>
-            <Image
-              className="hero-board"
-              src="/microbit/hero-ribbon-5x5-soft-v3.png"
-              width={1536}
-              height={1024}
-              alt="Bo mạch micro:bit với ma trận 5 × 5 LED hiển thị trái tim đỏ và dải lụa đỏ uốn lượn"
-              priority
-              unoptimized
-              draggable={false}
-            />
-          </div>
-          {modules.map(({ name, image, kind }, index) => (
-            <div
-              className={slideClass(index + 1)}
-              key={name}
-              role="group"
-              aria-roledescription="ảnh"
-              aria-label={`${index + 2} trên 5: ${name}`}
-              aria-hidden={active !== index + 1}
-            >
-              <div className={`hero-module-artwork hero-module-${kind}`}>
-                <Image
-                  className="hero-slide-image"
-                  src={image}
-                  alt={`${name} trên dải lụa đỏ`}
-                  fill
-                  sizes="(max-width: 900px) 100vw, 55vw"
-                  loading="eager"
-                  draggable={false}
-                />
+          {slides.map(({ id, title, image }, index) => {
+            const moduleKind = artwork.find(
+              (kind) => image === "/microbit/hero-" + kind + "-v1.png",
+            );
+            return (
+              <div
+                key={id}
+                className={slideClass(index)}
+                role="group"
+                aria-roledescription="ảnh"
+                aria-label={title}
+                aria-hidden={active !== index}
+              >
+                {image === "/microbit/hero-ribbon-5x5-soft-v3.png" ? (
+                  <Image
+                    className="hero-board"
+                    src={image}
+                    width={1536}
+                    height={1024}
+                    alt={title}
+                    priority={index === 0}
+                    unoptimized
+                    draggable={false}
+                  />
+                ) : moduleKind ? (
+                  <div
+                    className={"hero-module-artwork hero-module-" + moduleKind}
+                  >
+                    <Image
+                      className="hero-slide-image"
+                      src={image}
+                      alt={title}
+                      fill
+                      sizes="(max-width: 900px) 100vw, 55vw"
+                      draggable={false}
+                    />
+                  </div>
+                ) : (
+                  <Image
+                    src={image}
+                    alt={title}
+                    fill
+                    unoptimized
+                    style={{ objectFit: "contain" }}
+                    draggable={false}
+                  />
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
         <div className="hero-pagination" role="group" aria-label="Chọn ảnh">
           {names.map((name, index) => (
             <button
-              key={name}
+              key={slides[index].id}
               type="button"
               aria-label={`Xem ảnh ${index + 1}: ${name}`}
               aria-pressed={active === index}

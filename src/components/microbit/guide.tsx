@@ -43,6 +43,14 @@ const CreativeWorkshop = dynamic(() => import("../creative-workshop"), {
     </div>
   ),
 });
+const MentorAnswers = dynamic(() =>
+  import("../mentor/lesson-answers").then((module) => module.MentorAnswers),
+);
+const MentorTeachingSupport = dynamic(() =>
+  import("../mentor/teaching-support").then(
+    (module) => module.MentorTeachingSupport,
+  ),
+);
 const Viewer = dynamic(() => import("./viewer"), {
   ssr: false,
   loading: () => (
@@ -111,10 +119,14 @@ export default function Guide({
   initialView = "",
   initialLesson = "",
   initialSession = "",
+  mentor = false,
+  exercises,
 }: {
   initialView?: string;
   initialLesson?: string;
   initialSession?: string;
+  mentor?: boolean;
+  exercises: import("@/lib/admin/model").Exercise[];
 }) {
   const [sidebar, setSide] = useState("full");
   useEffect(() => {
@@ -162,17 +174,23 @@ export default function Guide({
   const lesson = lessons[index];
   const presentation = lessonPresentations[lesson.id];
   function updateAddress(values: Record<string, string>) {
-    const address = courseUrl(values);
+    const address = mentor
+      ? "/formentor?" + new URLSearchParams(values)
+      : courseUrl(values);
     if (window.location.pathname + window.location.search !== address)
       window.history.pushState(null, "", address);
   }
   useEffect(() => {
     function restoreAddress() {
       const params = new URLSearchParams(window.location.search);
-      const { view, lesson: restoredLesson } =
-        readSection(
-          window.location.pathname.slice(courseRoot.length + 1) || undefined,
-        ) ?? {};
+      const { view, lesson: restoredLesson } = mentor
+        ? {
+            view: params.get("view") ?? undefined,
+            lesson: params.get("lesson") ?? undefined,
+          }
+        : (readSection(
+            window.location.pathname.slice(courseRoot.length + 1) || undefined,
+          ) ?? {});
       setCatalog(view === "catalog");
       setPractice(view === "homework");
       show(
@@ -193,7 +211,7 @@ export default function Guide({
     }
     window.addEventListener("popstate", restoreAddress);
     return () => window.removeEventListener("popstate", restoreAddress);
-  }, []);
+  }, [mentor]);
 
   function change(i: number) {
     setStep(i);
@@ -228,8 +246,8 @@ export default function Guide({
     <div
       className={`learning-shell learning-workspace${horizontalCoursePage ? " catalog-redesign" : ""}${horizontalCoursePage ? " connection-redesign" : ""}`}
     >
-      <div className={connectionPage ? "lesson-mast" : "contents"}>
-        {connectionPage && (
+      <div className={connectionPage && !mentor ? "lesson-mast" : "contents"}>
+        {connectionPage && !mentor && (
           <div
             key={lesson.id}
             className="lesson-mast-art"
@@ -244,24 +262,38 @@ export default function Guide({
             <p>{lesson.subtitle}.</p>
           </div>
         )}
-        <header className="learning-topbar">
-          <Link
-            href="/"
-            className="learning-brand"
-            aria-label="mindX · microLAB, trang chủ"
-          >
-            <Brand />
-          </Link>
-          <div>
-            <Link href="/">Trang chủ</Link>
-            <Link href="/forstudent/scratch/microbit/homework">
-              Bài tập về nhà
+        {!mentor && (
+          <header className="learning-topbar">
+            <Link
+              href="/"
+              className="learning-brand"
+              aria-label="mindX · microLAB, trang chủ"
+            >
+              <Brand />
             </Link>
-            <Link href="/forstudent/scratch/microbit/homework">
-              Xưởng sáng tạo <ArrowRight size={14} />
-            </Link>
-          </div>
-        </header>
+            <div>
+              <Link href="/">Trang chủ</Link>
+              <Link
+                href={
+                  mentor
+                    ? "/formentor?view=homework"
+                    : "/forstudent/scratch/microbit/homework"
+                }
+              >
+                Bài tập về nhà
+              </Link>
+              <Link
+                href={
+                  mentor
+                    ? "/formentor?view=studio"
+                    : "/forstudent/scratch/microbit/homework"
+                }
+              >
+                Xưởng sáng tạo <ArrowRight size={14} />
+              </Link>
+            </div>
+          </header>
+        )}
         {horizontalCoursePage && (
           <nav className="catalog-course-nav" aria-label="Điều hướng khóa học">
             <button
@@ -504,12 +536,16 @@ export default function Guide({
         ) : extra ? (
           <Projects />
         ) : practice ? (
-          <Practice />
+          <Practice exercises={exercises} />
         ) : catalog ? (
-          <Catalog />
+          <Catalog mentor={mentor} />
         ) : (
           <LessonPage
             key={lesson.id}
+            answers={mentor ? <MentorAnswers lesson={lesson} exercises={exercises} /> : undefined}
+            teachingSupport={
+              mentor ? <MentorTeachingSupport lesson={lesson} /> : undefined
+            }
             lesson={lesson}
             step={step}
             onStep={change}

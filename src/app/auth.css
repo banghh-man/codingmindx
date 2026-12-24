@@ -1,0 +1,27 @@
+.auth-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.auth-account > span {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.auth-account button {
+  cursor: pointer;
+  color: #c60030;
+  background: white;
+  border: 1px solid #dedee3;
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+}
+.auth-login-link {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 650;
+  color: #c60030;
+}

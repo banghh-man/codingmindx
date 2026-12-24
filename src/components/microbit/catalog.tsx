@@ -418,7 +418,7 @@ const tips: Record<string, string> = {
     "Hãy tưởng tượng em vỗ tay trước một bức tường. Khi em đứng xa hơn, tiếng vọng đến sớm hay muộn hơn?",
 };
 
-export function Catalog() {
+export function Catalog({ mentor = false }: { mentor?: boolean } = {}) {
   const [selected, setSelected] = useState<Part | null>(null);
   const [active, setActive] = useState(0);
   const [large, setLarge] = useState(false);
@@ -750,7 +750,11 @@ export function Catalog() {
                 </span>
               </div>
               <Link
-                href={courseUrl({ lesson: related[selected.id].id })}
+                href={
+                  mentor
+                    ? "/formentor?lesson=" + related[selected.id].id
+                    : courseUrl({ lesson: related[selected.id].id })
+                }
                 className="catalog-next-button"
               >
                 Mở bài học <ArrowRight aria-hidden="true" />

@@ -204,7 +204,7 @@
   grid-auto-rows: minmax(56px, auto);
   align-content: start;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: auto;
   scrollbar-width: thin;
   margin-top: 4px;
 }

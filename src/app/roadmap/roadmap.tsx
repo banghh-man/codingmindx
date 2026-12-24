@@ -10,10 +10,11 @@ import {
   Laptop,
   ChevronRight,
 } from "lucide-react";
-import { tracks } from "./curriculum";
+import { getTracks } from "@/lib/admin/public-content";
 import s from "./roadmap.module.css";
 
-export function Roadmap({ course }: { course?: string }) {
+export async function Roadmap({ course }: { course?: string }) {
+  const tracks = await getTracks();
   const chosen = tracks.find((t) => t.slug === course) ?? tracks[0];
   const year = tracks.indexOf(chosen) + 1;
   return (
@@ -56,7 +57,7 @@ export function Roadmap({ course }: { course?: string }) {
             ))}
           </div>
         </div>
-        <nav aria-label="Lộ trình 5 năm">
+        <nav aria-label="Chọn lộ trình">
           {tracks.map(({ icon: Icon, slug, name, age }, i) => (
             <Link
               key={slug}
@@ -72,44 +73,48 @@ export function Roadmap({ course }: { course?: string }) {
             </Link>
           ))}
         </nav>
-        <article key={chosen.slug}>
-          <aside>
-            <div className={s.label}>
-              <GraduationCap size={20} /> Năm {year} · {chosen.age} tuổi
-            </div>
-            <h2>{chosen.title}</h2>
-            <p>{chosen.outcome}</p>
-            <h3>
-              <Laptop size={18} /> Công cụ và ngôn ngữ
-            </h3>
-            <p>{chosen.tools}</p>
-            {year === 1 ? (
-              <Link
-                className={s.cta}
-                href="/forstudent/scratch/microbit/lesson0"
-              >
-                Thử micro:bit <ArrowUpRight size={18} />
-              </Link>
-            ) : (
-              <span className={s.pending}>Học trực tuyến · Sắp ra mắt</span>
-            )}
-          </aside>
-          <section>
-            <h2>Ba học phần trong năm</h2>
-            <ol>
-              {chosen.steps.map(([title, body], i) => (
-                <li key={title}>
-                  <span>0{i + 1}</span>
-                  <div>
-                    <small>{["Basic", "Advanced", "Intensive"][i]}</small>
-                    <h3>{title}</h3>
-                    <p>{body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </article>
+        {chosen ? (
+          <article key={chosen.slug}>
+            <aside>
+              <div className={s.label}>
+                <GraduationCap size={20} /> Năm {year} · {chosen.age} tuổi
+              </div>
+              <h2>{chosen.title}</h2>
+              <p>{chosen.outcome}</p>
+              <h3>
+                <Laptop size={18} /> Công cụ và ngôn ngữ
+              </h3>
+              <p>{chosen.tools}</p>
+              {chosen.id === "scratch" ? (
+                <Link
+                  className={s.cta}
+                  href="/forstudent/scratch/microbit/lesson0"
+                >
+                  Thử micro:bit <ArrowUpRight size={18} />
+                </Link>
+              ) : (
+                <span className={s.pending}>Học trực tuyến · Sắp ra mắt</span>
+              )}
+            </aside>
+            <section>
+              <h2>Ba học phần trong năm</h2>
+              <ol>
+                {chosen.steps.map(([title, body], i) => (
+                  <li key={title}>
+                    <span>0{i + 1}</span>
+                    <div>
+                      <small>{["Basic", "Advanced", "Intensive"][i]}</small>
+                      <h3>{title}</h3>
+                      <p>{body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </article>
+        ) : (
+          <p>Chưa có lộ trình học.</p>
+        )}
         <footer>
           <span>
             <Flag size={17} /> Hình thức học trực tiếp hoặc trực tuyến

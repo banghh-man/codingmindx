@@ -1,3 +1,4 @@
+import {getExercises} from "@/lib/admin/public-content";
 import Guide from "@/components/microbit/guide";
 import "../../../../microbit.css";
 import "../../../../studio.css";
@@ -31,6 +32,7 @@ export default async function Course({
   return (
     <Guide
       key={section[0] ?? "catalog"}
+      exercises={await getExercises()}
       initialView={target.view}
       initialLesson={target.lesson}
       initialSession={typeof session === "string" ? session : ""}

@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./auth.css";
 import "./fonts.css";
 import "./brand.css";
 import "./focus.css";

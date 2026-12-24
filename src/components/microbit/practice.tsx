@@ -4,7 +4,8 @@ import Image from "next/image";
 import { X, ChevronRight, Download, ChevronLeft } from "lucide-react";
 import { useCoachPosition } from "./use-coach-position";
 import { course } from "./course";
-import { homework, kits, taskTypes } from "./homework";
+import type { Exercise } from "@/lib/admin/model";
+import { kits } from "./homework";
 import { LearningBreadcrumb } from "./learning-breadcrumb";
 
 const Workshop = dynamic(() => import("../creative-workshop"), {
@@ -12,7 +13,7 @@ const Workshop = dynamic(() => import("../creative-workshop"), {
   loading: () => <p role="status">Đang mở bàn thực hành…</p>,
 });
 
-export function Practice() {
+export function Practice({ exercises }: { exercises: Exercise[] }) {
   const { host, moved, events, reset } = useCoachPosition();
   const [selection, select] = useState<{
     session: string;
@@ -22,7 +23,11 @@ export function Practice() {
   const [hint, setHint] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
   const [savedDraft, setSavedDraft] = useState(0);
-  const current = selection && homework[selection.session]?.[selection.task];
+  const current =
+    selection &&
+    exercises.filter((item) => item.session === selection.session)[
+      selection.task
+    ];
   const session = selection?.session ?? "Tự do";
   const task = selection?.task ?? -1;
   function openDrawer() {
@@ -75,7 +80,7 @@ export function Practice() {
               <X />
             </button>
             <small>
-              Buổi {session} · {taskTypes[task]}
+              Buổi {session} · {current.category}
             </small>
             <strong>{current.title}</strong>
             <p className="kit-summary">{kits[current.kit]}</p>
@@ -150,24 +155,26 @@ export function Practice() {
               Buổi {lesson.n} · {lesson.short}
               <ChevronRight />
             </summary>
-            {homework[lesson.n].map(({ title }, j) => (
-              <button
-                key={title}
-                aria-current={
-                  session === lesson.n && task === j ? "true" : undefined
-                }
-                onClick={() => {
-                  select({ session: lesson.n, task: j });
-                  setStep(0);
-                  setHint(true);
-                  drawer.current?.close();
-                  window.scrollTo(0, 0);
-                }}
-              >
-                <small>{taskTypes[j]}</small>
-                {title}
-              </button>
-            ))}
+            {exercises
+              .filter((item) => item.session === lesson.n)
+              .map(({ id, title, category }, j) => (
+                <button
+                  key={id}
+                  aria-current={
+                    session === lesson.n && task === j ? "true" : undefined
+                  }
+                  onClick={() => {
+                    select({ session: lesson.n, task: j });
+                    setStep(0);
+                    setHint(true);
+                    drawer.current?.close();
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  <small>{category}</small>
+                  {title}
+                </button>
+              ))}
           </details>
         ))}
         <a href="/microbit/bai-tap-microLAB.md" download>
@@ -191,7 +198,15 @@ export function Practice() {
         <Workshop
           embedded
           sessionId={session}
-          homework={{ task, kit: current?.kit }}
+          homework={{
+            task,
+            storageId: current
+              ? /^\d{2}-\d+$/.test(current.id)
+                ? current.id.split("-")[1]
+                : current.id
+              : undefined,
+            kit: current?.kit,
+          }}
           onSession={() => {}}
         />
       </div>

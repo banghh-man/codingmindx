@@ -244,7 +244,7 @@ function ExploreScene({
   );
 }
 
-export default function Home() {
+export default function Home({slides}: {slides: import("@/lib/admin/model").Slide[]}) {
   const [audience, setAudience] = useState<"student" | "teacher">("student");
   const [filter, setFilter] = useState("Tất cả");
   const [menu, setMenu] = useState(false);
@@ -334,7 +334,7 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <HeroCarousel />
+          {slides.length>0 && <HeroCarousel slides={slides} />}
         </section>
         <section id="lo-trinh" className="section container">
           <svg

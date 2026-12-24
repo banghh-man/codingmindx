@@ -1,0 +1,775 @@
+.mentor-workspace {
+  min-height: 100dvh;
+  background: #f7f7fa;
+  color: #17171b;
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+}
+.mentor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 3.2%;
+  background: white;
+  border-bottom: 1px solid #dedee3;
+}
+.mentor-top > div {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.mentor-top > div > div > span {
+  font-size: 10px;
+  color: #e90036;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+.mentor-top h1 {
+  font-size: 20px;
+  font-weight: 750;
+  margin: 3px 0 0;
+}
+.mentor-workspace > [hidden] {
+  display: none;
+}
+.mentor-main {
+  max-width: 1520px;
+  margin: auto;
+  padding: 32px 3.2% 48px;
+}
+.mentor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.mentor-heading p {
+  font-size: 14px;
+  color: #62626b;
+  line-height: 1.7;
+}
+.mentor-heading p:first-child {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  color: #e90036;
+}
+.mentor-heading h2 {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 6px 0;
+}
+.mentor-lesson-picker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.mentor-lesson-picker button {
+  position: relative;
+  text-align: left;
+  border: 1px solid #dedee3;
+  border-radius: 10px;
+  padding: 14px;
+  background: white;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+}
+.mentor-lesson-picker small {
+  display: block;
+  color: #777984;
+  margin-bottom: 6px;
+}
+.mentor-lesson-picker button::before,
+.mentor-card details summary::before {
+  content: "";
+  position: absolute;
+  inset: 8px auto 8px 0;
+  width: 3px;
+  background: #e90036;
+  border-radius: 3px;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.24s;
+}
+.mentor-lesson-picker button:is(:hover, [aria-pressed="true"])::before,
+.mentor-card summary:is(:hover, :focus-visible)::before {
+  transform: scaleY(1);
+}
+.mentor-lesson-picker button[aria-pressed="true"] {
+  color: #e90036;
+}
+.mentor-resource-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.mentor-card {
+  background: #fff;
+  border: 1px solid #dedee3;
+  border-radius: 16px;
+  padding: 26px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.mentor-tag {
+  font-size: 10px;
+  font-weight: 750;
+  color: #e90036;
+  letter-spacing: 0.06em;
+}
+.mentor-card h3 {
+  font-size: 21px;
+  font-weight: 750;
+  margin: 8px 0 16px;
+}
+.mentor-card h4 {
+  font-weight: 750;
+  margin: 14px 0 10px;
+}
+.mentor-card p {
+  margin: 12px 0;
+  color: #4f5059;
+}
+.mentor-card li {
+  margin: 10px 0;
+}
+.mentor-card ul {
+  padding-left: 20px;
+  list-style: disc;
+}
+.mentor-card ol {
+  padding-left: 20px;
+  list-style: decimal;
+}
+.mentor-card pre {
+  background: #1c1c24;
+  color: #f8f8fc;
+  padding: 18px;
+  border-radius: 10px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.mentor-card details {
+  border-bottom: 1px solid #e8e8ed;
+  padding: 7px 0;
+}
+.mentor-card summary {
+  position: relative;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.mentor-card details[open] summary {
+  color: #e90036;
+}
+.mentor-card blockquote {
+  border-left: 3px solid #e90036;
+  padding-left: 16px;
+  color: #4f5059;
+}
+.mentor-full {
+  grid-column: 1/-1;
+}
+.mentor-code-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mentor-code-heading button {
+  border: 1px solid #dedee3;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.mentor-form,
+.mentor-search,
+.mentor-form label {
+  display: grid;
+  gap: 10px;
+}
+.mentor-form {
+  gap: 18px;
+}
+.mentor-form label,
+.mentor-search {
+  font-size: 13px;
+  font-weight: 650;
+}
+.mentor-form input,
+.mentor-form select,
+.mentor-form textarea,
+.mentor-search input,
+.mentor-preview textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d4d4dd;
+  background: white;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  font-weight: 400;
+  color: #25252b;
+}
+.mentor-form textarea,
+.mentor-preview textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+.mentor-preview textarea {
+  font-size: 14px;
+}
+.mentor-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.mentor-primary {
+  display: inline-flex;
+  justify-content: center;
+  padding: 11px 18px;
+  border-radius: 9px;
+  background: #e90036;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mentor-primary:hover {
+  background: #ca0030;
+}
+.mentor-preview {
+  position: sticky;
+  top: 20px;
+}
+.mentor-search {
+  max-width: 540px;
+  margin-bottom: 18px;
+}
+.mentor-workspace :is(input, textarea, select):focus-visible {
+  outline: 2px solid #e90036;
+  outline-offset: 2px;
+}
+@media (max-width: 1000px) {
+  .mentor-lesson-picker {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .mentor-top {
+    padding: 16px;
+    flex-wrap: wrap;
+  }
+  .mentor-top h1 {
+    font-size: 17px;
+  }
+  .mentor-main {
+    padding: 24px 16px;
+  }
+  .mentor-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .mentor-heading h2 {
+    font-size: 23px;
+  }
+  .mentor-resource-grid {
+    grid-template-columns: 1fr;
+  }
+  .mentor-card {
+    padding: 20px;
+  }
+  .mentor-lesson-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mentor-form-row {
+    grid-template-columns: 1fr;
+  }
+  .mentor-preview {
+    position: static;
+  }
+  .mentor-top .auth-account > span {
+    max-width: 160px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mentor-workspace *::before,
+  .mentor-workspace *::after {
+    transition: none;
+  }
+}
+.mentor-user-dock {
+  position: fixed;
+  bottom: 24px;
+  left: 76px;
+  z-index: 40;
+}
+.mentor-user-dock > button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #dedee3;
+  border-radius: 50%;
+  background: white;
+  color: #e90036;
+  box-shadow: 0 4px 16px #17171b12;
+  cursor: pointer;
+}
+.mentor-user-dock > button:hover {
+  border-color: #e90036;
+}
+.mentor-user-popover {
+  position: fixed;
+  inset: auto auto 84px 24px;
+  margin: 0;
+  width: min(320px, calc(100vw - 48px));
+  padding: 20px;
+  border: 1px solid #dedee3;
+  border-radius: 14px;
+  background: #fff;
+  color: #17171b;
+  box-shadow: 0 8px 28px #17171b18;
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+}
+.mentor-user-popover > p {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: #777985;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+}
+.mentor-user-popover .auth-account {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+}
+.mentor-user-popover .auth-account > span {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mentor-user-popover .auth-account > button {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+}
+.mentor-workspace {
+  padding-bottom: 84px;
+}
+/* Teacher dashboard: shared gutters for both navigation rows, at the existing 80% lesson scale. */
+.mentor-workspace {
+  --mentor-gutter: clamp(16px, 2vw, 32px);
+  background: #fbfbfd;
+}
+.mentor-workspace .mentor-top {
+  padding: 20px calc(var(--mentor-gutter) + 14px);
+  border-bottom: 0;
+  background: #fff;
+  min-height: 84px;
+}
+.mentor-top .brand-lockup {
+  --brand-mindx-width: 110px;
+  --brand-board-size: 44px;
+  gap: 18px;
+}
+.mentor-top .brand-name {
+  font-size: 28px;
+}
+.mentor-workspace .learning-workspace {
+  background: #fbfbfd;
+}
+@media (max-width: 600px) {
+  .mentor-workspace .mentor-top {
+    padding: 18px var(--mentor-gutter);
+    min-height: 72px;
+  }
+  .mentor-top .brand-lockup {
+    --brand-mindx-width: 78px;
+    --brand-board-size: 32px;
+    gap: 10px;
+  }
+  .mentor-top .brand-name {
+    font-size: 20px;
+  }
+}
+/* Lesson-level answer tab shares the guide/classwork tab strip. */
+.mentor-workspace .lesson-heading-row:has(.lesson-mode-tabs[data-has-answers]) {
+  flex-wrap: wrap;
+}
+.mentor-workspace .lesson-mode-tabs[data-has-answers] {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-left: 14px;
+  flex: 0 1 auto;
+}
+.mentor-workspace .lesson-mode-tabs[data-has-answers] button {
+  flex: none;
+  white-space: nowrap;
+}
+.mentor-workspace .mentor-answers {
+  padding: 12px 0 24px;
+}
+.mentor-workspace .mentor-answers > h2 {
+  margin: 0 0 20px;
+  font-size: 24px;
+  font-weight: 750;
+}
+.mentor-workspace .mentor-answers .mentor-card {
+  font-size: 15px;
+}
+.mentor-workspace .mentor-answers .mentor-card h3 {
+  margin: 8px 0 16px;
+  font-size: 21px;
+}
+.mentor-workspace .mentor-answers .mentor-search select {
+  border: 1px solid #d4d4dd;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  max-width: 100%;
+  font: inherit;
+}
+/* Compact account header, matching the teacher workspace reference. */
+.mentor-workspace .mentor-top {
+  min-height: 72px;
+  padding: 14px var(--mentor-gutter);
+  gap: 20px;
+}
+.mentor-header-account {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-left: auto;
+}
+.mentor-header-account button {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  color: #17171b;
+}
+.mentor-notification-trigger {
+  padding: 8px 20px 8px 4px;
+  border-right: 1px solid #d7d7df !important;
+  display: grid;
+  place-items: center;
+}
+.mentor-account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 750;
+  padding: 0;
+}
+.mentor-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #e90036;
+  color: white;
+  font-size: 15px;
+  font-weight: 750;
+}
+.mentor-account-name {
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mentor-header-account .mentor-user-popover,
+.mentor-notifications {
+  inset: 80px 24px auto auto;
+}
+.mentor-notifications {
+  margin: 0;
+  padding: 22px;
+  width: min(320px, calc(100vw - 32px));
+  border: 1px solid #dedee3;
+  border-radius: 12px;
+  background: white;
+  color: #17171b;
+  box-shadow: 0 8px 28px #17171b18;
+  font: inherit;
+  font-size: 14px;
+}
+.mentor-notifications p {
+  margin: 12px 0 0;
+  color: #62626b;
+}
+/* Keep one shared slanted border instead of two offset tab outlines. */
+.mentor-workspace .lesson-mode-tabs button + button::before {
+  border-left-width: 0;
+}
+.mentor-workspace .lesson-mode-tabs button:last-child::before {
+  inset: 0;
+  transform: skewX(-24deg);
+  clip-path: none;
+  border-radius: 0 8px 0 0;
+}
+.mentor-workspace .lesson-mode-tabs button:last-child {
+  margin-right: 12px;
+}
+@media (max-width: 700px) {
+  .mentor-header-account {
+    gap: 10px;
+  }
+  .mentor-notification-trigger {
+    padding-right: 12px;
+  }
+  .mentor-account-name {
+    display: none;
+  }
+  .mentor-account-trigger {
+    gap: 6px;
+  }
+  .mentor-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+  }
+  .mentor-workspace .mentor-top {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .mentor-top .brand-lockup {
+    --brand-mindx-width: 70px;
+    --brand-board-size: 28px;
+    gap: 8px;
+  }
+  .mentor-top .brand-name {
+    font-size: 18px;
+  }
+  .mentor-header-account .mentor-user-popover,
+  .mentor-notifications {
+    right: 16px;
+    top: 76px;
+  }
+}
+@media (max-width: 400px) {
+  .mentor-notification-trigger {
+    padding-right: 8px;
+  }
+  .mentor-header-account {
+    gap: 7px;
+  }
+  .mentor-top .brand-lockup {
+    --brand-mindx-width: 62px;
+    --brand-board-size: 26px;
+    gap: 6px;
+  }
+  .mentor-top .brand-name {
+    font-size: 16px;
+  }
+}
+/* Compact two-level navigation, sharing the same visible gutters at 80% lesson scale. */
+.mentor-workspace .mentor-tabs {
+  display: grid;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 0 var(--mentor-gutter);
+  min-height: 52px;
+  border: 0;
+  border-bottom: 1px solid #e8e8ed;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  grid-template-columns: 12.5% max-content;
+}
+.mentor-workspace .mentor-tabs button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  flex: none;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #5a5b65;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.18s;
+}
+.mentor-workspace .mentor-tabs button > svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.9;
+  flex: none;
+}
+.mentor-workspace .mentor-tabs button::after {
+  content: "";
+  position: absolute;
+  inset: auto 10.4px 0 2px;
+  height: 2.4px;
+  border-radius: 3px 3px 0 0;
+  background: #e90036;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.22s ease;
+}
+.mentor-workspace
+  .mentor-tabs
+  button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: transparent;
+  color: #e90036;
+}
+.mentor-workspace
+  .mentor-tabs
+  button:is(:hover, :focus-visible, [aria-pressed="true"])::after {
+  transform: scaleX(1);
+}
+.mentor-workspace .learning-workspace .catalog-course-nav {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0 calc(var(--mentor-gutter) / 0.8);
+  border: 0;
+  border-bottom: 1px solid #e3e3e9;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.mentor-workspace .learning-workspace .catalog-course-nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 70px;
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.mentor-workspace .catalog-course-nav button:first-child {
+  padding-left: 2.5px;
+}
+.mentor-workspace .catalog-course-nav button > svg {
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #e90036;
+  stroke-width: 1.9;
+  flex: none;
+}
+.mentor-workspace .catalog-course-nav button small {
+  font-size: 12px;
+  font-weight: 450;
+  color: #777985;
+  margin-bottom: 2px;
+}
+.mentor-workspace .catalog-course-nav button strong {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+  color: #282930;
+  letter-spacing: -0.2px;
+}
+.mentor-workspace .catalog-course-nav button[aria-current] strong {
+  color: #e90036;
+}
+.mentor-workspace .catalog-course-nav button:is(:hover, [aria-current]) {
+  background: transparent;
+}
+.mentor-workspace .catalog-course-nav button + button::before {
+  top: 30%;
+  bottom: 30%;
+  background: #e8e8ed;
+}
+.mentor-workspace .catalog-course-nav button::after {
+  left: 13px;
+  right: 13px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+}
+.mentor-workspace .catalog-course-nav button:first-child::after {
+  left: 2.5px;
+}
+@media (max-width: 1250px) {
+  .mentor-workspace .learning-workspace .catalog-course-nav {
+    grid-template-columns: repeat(8, minmax(190px, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .mentor-workspace .mentor-tabs {
+    gap: 0;
+    min-height: 48px;
+  }
+  .mentor-workspace .mentor-tabs button {
+    min-height: 48px;
+    font-size: 13px;
+    gap: 7px;
+  }
+  .mentor-workspace .mentor-tabs button > svg {
+    width: 17px;
+    height: 17px;
+  }
+  .mentor-workspace .learning-workspace .catalog-course-nav button {
+    min-height: 64px;
+  }
+  .mentor-workspace .catalog-course-nav button strong {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mentor-workspace .mentor-tabs button,
+  .mentor-workspace .mentor-tabs button::after {
+    transition: none;
+  }
+}
+.mentor-workspace .mentor-teaching-support {
+  padding: 20px 0 28px;
+}
+.mentor-teaching-support .mentor-search > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mentor-teaching-support .mentor-card summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mentor-teaching-support .mentor-card summary > svg {
+  color: #e90036;
+  flex: none;
+}
+@media (max-width: 1250px) {
+  .mentor-workspace .mentor-tabs {
+    grid-template-columns: 152px max-content;
+  }
+}

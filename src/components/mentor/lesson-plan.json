@@ -1,0 +1,333 @@
+{
+  "source": "[Coding - SI] Lesson Plan.docx",
+  "lessons": [
+    {
+      "number": 1,
+      "title": "LÀM QUEN VỚI MICRO:BIT",
+      "contents": [
+        "Tìm hiểu nội quy lớp học, lộ trình khóa học và các mốc Checkpoint 1, Checkpoint 2, thuyết trình cuối khóa.",
+        "Tìm hiểu khái niệm STEM và cách vận dụng Khoa học, Công nghệ, Kỹ thuật, Toán học để giải quyết vấn đề thực tế.",
+        "Nhận biết bảng mạch Micro:bit và các thành phần chính ở mặt trước, mặt sau của thiết bị.",
+        "Cài đặt Scratch Link, thêm tiện ích Micro:bit và ghép nối Micro:bit với dự án Scratch.",
+        "Ôn tập lập trình nhân vật Scratch di chuyển bằng phím bấm và thực hành điều khiển nhân vật qua Micro:bit.",
+        "Làm quen với giao diện MakeCode: trình mô phỏng, khu vực thẻ lệnh, khu vực lập trình và các công cụ quản lý dự án.",
+        "Thực hành ghép nối, nạp chương trình vào Micro:bit và lưu file dự án về máy tính."
+      ],
+      "outcomes": [
+        "Trình bày được khái niệm STEM và vai trò của hoạt động thực hành trong STEM.",
+        "Mô tả được chức năng cơ bản của các bộ phận trên bảng mạch Micro:bit.",
+        "Phân biệt được các khu vực chính của giao diện MakeCode và quy trình kết nối Scratch Link.",
+        "Thực hiện được việc cài đặt Scratch Link, thêm extension Micro:bit và ghép nối thiết bị.",
+        "Lập trình được nhân vật Scratch di chuyển bằng phím bấm.",
+        "Tạo, mô phỏng, nạp và lưu được một chương trình MakeCode đơn giản.",
+        "Tuân thủ nội quy lớp học và quy tắc sử dụng thiết bị điện tử an toàn.",
+        "Chủ động quan sát, đặt câu hỏi và kiểm tra kết quả trên mô phỏng lẫn thiết bị thật.",
+        "Hứng thú khám phá ứng dụng của Micro:bit trong các sản phẩm công nghệ."
+      ]
+    },
+    {
+      "number": 2,
+      "title": "GAME VỚI MICRO:BIT",
+      "contents": [
+        "Ôn tập các bộ phận và cảm biến được tích hợp trên bảng mạch Micro:bit.",
+        "Trải nghiệm game Pacman trên Micro:bit và phân tích nhân vật.",
+        "Tạo biến và khởi tạo các sprite nhân vật tại những vị trí khác nhau trên ma trận LED 5x5.",
+        "Sử dụng cảm biến gia tốc để điều khiển Pacman bằng thao tác nghiêng bảng mạch.",
+        "So sánh tọa độ để lập trình Ghost di chuyển dần về phía Pacman.",
+        "Xử lý va chạm Pacman - Food: tăng điểm, đặt Food ở vị trí ngẫu nhiên và đặt lại vị trí Ghost.",
+        "Xử lý điều kiện kết thúc game và kiểm thử trò chơi hoàn chỉnh."
+      ],
+      "outcomes": [
+        "Giải thích được vai trò của biến và sprite trong nhóm lệnh Game của MakeCode.",
+        "Trình bày được cách cảm biến gia tốc phản ánh độ nghiêng theo trục x, y.",
+        "Mô tả được logic so sánh tọa độ, va chạm, tăng điểm và kết thúc game.",
+        "Khởi tạo được các sprite Pacman, Ghost và Food trên ma trận LED.",
+        "Lập trình được Pacman di chuyển bằng cảm biến gia tốc và Ghost đuổi theo Pacman.",
+        "Lập trình được cơ chế ăn Food, tăng điểm, đặt lại vị trí và điều kiện kết thúc game.",
+        "Kiên trì kiểm thử từng chức năng trước khi ghép thành trò chơi hoàn chỉnh.",
+        "Chủ động phân tích lỗi dựa trên tọa độ và trạng thái của các sprite.",
+        "Tích cực trao đổi giải pháp với bạn học trong quá trình thực hành."
+      ]
+    },
+    {
+      "number": 3,
+      "title": "CẢM BIẾN TRÊN MICRO:BIT (PHẦN 1)",
+      "contents": [
+        "Khám phá cảm biến nhiệt độ và lập trình Micro:bit hoạt động như một chiếc nhiệt kế.",
+        "Khám phá la bàn, giá trị góc phương vị và cách nhận biết bốn hướng Đông, Tây, Nam, Bắc.",
+        "Vận dụng câu lệnh điều kiện để phân loại khoảng góc và hiển thị hướng tương ứng.",
+        "Tìm hiểu vị trí, nguyên lý hoạt động và đèn báo của cảm biến âm thanh trên Micro:bit.",
+        "Đọc mức âm thanh và kiểm tra phản hồi của cảm biến.",
+        "Lập trình mô phỏng đèn LED tự động bật/tắt bằng tiếng vỗ tay."
+      ],
+      "outcomes": [
+        "Trình bày được chức năng của cảm biến nhiệt độ, la bàn và cảm biến âm thanh.",
+        "Giải thích được ý nghĩa của giá trị nhiệt độ, góc phương vị và mức âm thanh.",
+        "Mô tả được cách dùng câu lệnh điều kiện để chuyển dữ liệu cảm biến thành hành vi của thiết bị.",
+        "Lập trình được nhiệt kế hiển thị nhiệt độ trên Micro:bit.",
+        "Lập trình được la bàn nhận biết bốn hướng cơ bản.",
+        "Lập trình được đèn LED phản hồi với mức âm thanh hoặc tiếng vỗ tay.",
+        "Cẩn thận khi đo, quan sát và đối chiếu dữ liệu cảm biến.",
+        "Chủ động thử nhiều điều kiện môi trường để đánh giá độ ổn định của chương trình.",
+        "Tích cực kiểm thử và điều chỉnh ngưỡng phù hợp."
+      ]
+    },
+    {
+      "number": 4,
+      "title": "CẢM BIẾN TRÊN MICRO:BIT (PHẦN 2)",
+      "contents": [
+        "Tìm hiểu cách Micro:bit đo cường độ ánh sáng.",
+        "Đọc giá trị mức sáng và vận dụng câu lệnh If...Else để phân loại trạng thái sáng/tối.",
+        "Lập trình và kiểm thử chương trình cảm biến ánh sáng.",
+        "Làm quen với mạch mở rộng và chức năng của các cổng kết nối module.",
+        "Thực hành ghép nối Micro:bit với mạch mở rộng.",
+        "Nhận biết và ghép nối module LED giao thông.",
+        "Thực hành lập trình tín hiệu đèn giao thông và ứng dụng Function trong lập trình."
+      ],
+      "outcomes": [
+        "Giải thích được cơ chế đo ánh sáng bằng ma trận LED của Micro:bit.",
+        "Trình bày được vai trò của câu lệnh If...Else trong xử lý ngưỡng cảm biến.",
+        "Nhận biết được chức năng cơ bản của mạch mở rộng MakerEdu, cổng Servo, cảm biến và LED.",
+        "Lập trình được chương trình kiểm tra mức sáng và hiển thị phản hồi phù hợp.",
+        "Kết nối được Micro:bit với mạch mở rộng và module theo sơ đồ.",
+        "Điều khiển được LED giao thông.",
+        "Thực hiện kết nối phần cứng đúng quy trình, không cắm/rút thiết bị khi chưa kiểm tra.",
+        "Cẩn thận quan sát chiều cổng, chân tín hiệu và nguồn điện.",
+        "Chủ động kiểm thử từng module trước khi ghép thành hệ thống."
+      ]
+    },
+    {
+      "number": 5,
+      "title": "KIỂM TRA GIỮA KHÓA",
+      "contents": [
+        "Ôn tập kiến thức về bảng mạch Micro:bit, MakeCode, sprite game và các cảm biến đã học.",
+        "Thực hiện bài kiểm tra giữa khóa trong 45 phút gồm 10 câu trắc nghiệm và 1 bài thực hành.",
+        "Tìm hiểu quy trình tạo dự án gồm sáu bước: xác định vấn đề, tìm ý tưởng, lập kế hoạch, thiết kế và tạo sản phẩm, kiểm tra và cải tiến, chia sẻ và phát triển.",
+        "Phân tích vai trò của người dùng, vấn đề thực tế, chức năng sản phẩm và phiên bản prototype.",
+        "Thực hiện hoạt động khám phá tính cách để phân chia nhóm dự án.",
+        "Thống nhất nguyên tắc làm việc nhóm, phân công nhiệm vụ và trách nhiệm của từng thành viên."
+      ],
+      "outcomes": [
+        "Hệ thống hóa được kiến thức Micro:bit, MakeCode, game và cảm biến trong giai đoạn đầu khóa.",
+        "Trình bày được sáu bước của quy trình tạo dự án.",
+        "Mô tả được vai trò của phân công và nguyên tắc làm việc nhóm.",
+        "Hoàn thành được phần trắc nghiệm và bài thực hành theo yêu cầu kiểm tra.",
+        "Phân tích được một vấn đề thực tế và đề xuất ý tưởng sản phẩm ban đầu.",
+        "Tham gia phân nhóm, xác định vai trò và thống nhất cách phối hợp.",
+        "Trung thực, nghiêm túc và tự chủ trong quá trình kiểm tra.",
+        "Tôn trọng sự khác biệt về tính cách và năng lực của các thành viên.",
+        "Có trách nhiệm với nhiệm vụ chung của nhóm."
+      ]
+    },
+    {
+      "number": 6,
+      "title": "CÁNH CỬA THÔNG MINH (PHẦN 1)",
+      "contents": [
+        "Trải nghiệm mô hình Cánh cửa thông minh: cửa mở bằng nút bấm và phát báo động khi cửa bị mở.",
+        "Tìm hiểu vị trí, chức năng và dữ liệu của cảm biến từ trường trên Micro:bit.",
+        "Đo cường độ từ trường và phân tích sự khác nhau khi Micro:bit ở gần hoặc xa nam châm.",
+        "Lập trình phát hiện trạng thái cửa mở và kích hoạt cảnh báo.",
+        "Tìm hiểu động cơ Servo, góc quay và các ứng dụng cần chuyển động chính xác.",
+        "Kết nối Micro:bit, mạch mở rộng, Servo và các module liên quan.",
+        "Thêm extension Servo trên MakeCode và lập trình điều khiển góc quay của Servo."
+      ],
+      "outcomes": [
+        "Giải thích được nguyên lý phát hiện nam châm của cảm biến từ trường.",
+        "Mô tả được quan hệ giữa vị trí cửa và cường độ từ trường đo được.",
+        "Trình bày được đặc điểm, góc quay và ứng dụng cơ bản của động cơ Servo.",
+        "Đọc và kiểm tra được dữ liệu từ trường trên Micro:bit.",
+        "Lập trình được cảnh báo khi cửa mở dựa trên ngưỡng từ trường.",
+        "Kết nối và điều khiển được Servo thông qua mạch mở rộng và MakeCode.",
+        "Cẩn thận khi sử dụng nam châm, dây nối và động cơ.",
+        "Chủ động hiệu chỉnh ngưỡng dựa trên dữ liệu thực tế.",
+        "Hợp tác phân công người lắp ráp, lập trình và kiểm thử trong nhóm."
+      ]
+    },
+    {
+      "number": 7,
+      "title": "CÁNH CỬA THÔNG MINH (PHẦN 2)",
+      "contents": [
+        "Ôn tập điều khiển góc Servo và lập trình cửa đóng/mở bằng nút A, nút B.",
+        "Thiết lập góc Servo cho trạng thái đóng và mở.",
+        "Tìm hiểu nguyên lý đo khoảng cách của cảm biến siêu âm.",
+        "Kết nối cảm biến siêu âm với mạch mở rộng.",
+        "Lập trình đọc, hiển thị và kiểm tra giá trị khoảng cách.",
+        "Xây dựng cửa tự động mở khi phát hiện người/vật tiến đến gần và đóng lại khi rời xa.",
+        "Tìm hiểu sơ lược cảm biến lửa dùng mắt thu hồng ngoại."
+      ],
+      "outcomes": [
+        "Trình bày được quan hệ giữa góc quay Servo và trạng thái đóng/mở của cửa.",
+        "Giải thích được nguyên lý và phạm vi đo của cảm biến siêu âm.",
+        "Lập trình được cửa đóng/mở bằng nút A, nút B.",
+        "Kết nối và đọc được khoảng cách từ cảm biến siêu âm.",
+        "Lập trình được cửa tự động hoạt động theo ngưỡng khoảng cách.",
+        "Thực hiện thử nghiệm cảm biến theo quy trình và giữ khoảng cách an toàn.",
+        "Chủ động hiệu chỉnh ngưỡng để giảm đóng/mở sai.",
+        "Tuân thủ hướng dẫn an toàn, không tự ý thử cảm biến lửa bằng ngọn lửa thật."
+      ]
+    },
+    {
+      "number": 8,
+      "title": "CÁNH CỬA THÔNG MINH (PHẦN 3)",
+      "contents": [
+        "Làm quen với Teachable Machine và quy trình tạo mô hình AI phân loại hình ảnh.",
+        "Tạo các lớp dữ liệu, thu thập hình ảnh bằng webcam và bảo đảm dữ liệu đủ đa dạng.",
+        "Huấn luyện mô hình và kiểm tra kết quả dự đoán.",
+        "Nhập URL mô hình tại trang Teachable Micro:bit để kiểm tra kết quả và kết nối với Micro:bit.",
+        "Thực hiện nhiệm vụ nhận diện động tác giơ tay trái hoặc tay phải.",
+        "Vận dụng mô hình AI để đề xuất/triển khai cửa tự động nhận diện người hoặc khuôn mặt được cho phép."
+      ],
+      "outcomes": [
+        "Mô tả được các bước thu thập dữ liệu, huấn luyện và xuất mô hình Teachable Machine.",
+        "Giải thích được vai trò của lớp dữ liệu, số lượng mẫu và sự đa dạng của hình ảnh.",
+        "Trình bày được cách mô hình AI gửi kết quả nhận diện để điều khiển dự án Micro:bit.",
+        "Tạo và huấn luyện được mô hình phân loại hai lớp.",
+        "Xuất được mô hình TensorFlow.js và kiểm tra trên nền tảng Teachable Micro:bit.",
+        "Tích hợp được kết quả nhận diện vào logic đóng/mở cửa.",
+        "Thu thập dữ liệu có trách nhiệm.",
+        "Kiên trì bổ sung dữ liệu khi mô hình dự đoán chưa chính xác.",
+        "Chủ động đánh giá giới hạn và sai số của mô hình AI."
+      ]
+    },
+    {
+      "number": 9,
+      "title": "KIỂM TRA CUỐI KHÓA VÀ LÊN Ý TƯỞNG DỰ ÁN",
+      "contents": [
+        "Ôn tập toàn bộ kiến thức về Micro:bit, MakeCode, cảm biến, Servo, mạch mở rộng và AI.",
+        "Thực hiện bài kiểm tra cuối khóa trong 45 phút gồm 10 câu trắc nghiệm và 1 bài thực hành.",
+        "Tìm hiểu timeline thực hiện sản phẩm cuối khóa và các mốc kiểm tra tiến độ.",
+        "Xác định công cụ, thiết bị, module và tài nguyên cần chuẩn bị cho dự án.",
+        "Tham khảo một số dự án sáng chế công nghệ sử dụng Micro:bit.",
+        "Đề xuất ý tưởng sản phẩm, xác định vấn đề thực tế và chức năng chính.",
+        "Chia sẻ ý tưởng với cả lớp, tiếp nhận góp ý và lựa chọn hướng triển khai."
+      ],
+      "outcomes": [
+        "Hệ thống hóa được kiến thức và nguyên lý của các thành phần đã học trong khóa.",
+        "Trình bày được timeline và các mốc cần hoàn thành của sản phẩm cuối khóa.",
+        "Mô tả được vấn đề, người dùng và chức năng cốt lõi của ý tưởng dự án.",
+        "Hoàn thành được bài kiểm tra cuối khóa theo yêu cầu.",
+        "Xây dựng được ý tưởng dự án có mục tiêu, chức năng và danh sách công cụ rõ ràng.",
+        "Trình bày, phản biện và điều chỉnh được ý tưởng dựa trên góp ý.",
+        "Trung thực và tự chủ trong kiểm tra.",
+        "Cởi mở tiếp nhận phản hồi và tôn trọng ý tưởng của các nhóm khác.",
+        "Có ý thức lập kế hoạch và cam kết tiến độ dự án."
+      ]
+    },
+    {
+      "number": 10,
+      "title": "DỰ ÁN CỦA EM (PHẦN 1)",
+      "contents": [
+        "Báo cáo và nhận xét tiến độ sản phẩm cuối khóa theo timeline đã thống nhất.",
+        "Rà soát vấn đề, mục tiêu, chức năng chính và phân công nhiệm vụ của nhóm.",
+        "Xây dựng phiên bản prototype đầu tiên của sản phẩm.",
+        "Lập trình các chức năng cốt lõi và kết nối các thành phần phần cứng cần thiết.",
+        "Kiểm thử từng chức năng, ghi nhận lỗi và đề xuất hướng xử lý.",
+        "Bắt đầu hoàn thiện hình thức, trang trí và bố trí mô hình sản phẩm."
+      ],
+      "outcomes": [
+        "Trình bày được mục tiêu, chức năng cốt lõi và tiêu chí hoàn thành của dự án.",
+        "Mô tả được mối liên hệ giữa cảm biến đầu vào, chương trình xử lý và thiết bị đầu ra.",
+        "Nhận biết được các rủi ro có thể ảnh hưởng đến tiến độ.",
+        "Lập kế hoạch công việc trong buổi và cập nhật tiến độ nhóm.",
+        "Xây dựng được prototype với các chức năng chính.",
+        "Ghi nhận, phân loại và xử lý được lỗi cơ bản.",
+        "Chủ động chịu trách nhiệm với phần việc được giao.",
+        "Hợp tác hỗ trợ thành viên khi gặp khó khăn.",
+        "Kiên trì kiểm thử và không bỏ qua lỗi ảnh hưởng đến chức năng chính."
+      ]
+    },
+    {
+      "number": 11,
+      "title": "DỰ ÁN CỦA EM (PHẦN 2)",
+      "contents": [
+        "Nhận xét tiến độ và đối chiếu sản phẩm với checklist chức năng.",
+        "Tiếp tục hoàn thiện các chức năng còn thiếu hoặc hoạt động chưa ổn định.",
+        "Tối ưu kết nối phần cứng, vị trí cảm biến và chuyển động của thiết bị đầu ra.",
+        "Hoàn thiện hình thức, trang trí và độ chắc chắn của mô hình.",
+        "Thực hiện kiểm thử chéo giữa các nhóm và thu thập phản hồi.",
+        "Sửa lỗi, cải tiến trải nghiệm sử dụng và cập nhật tiến độ dự án."
+      ],
+      "outcomes": [
+        "Giải thích được tiêu chí đánh giá mức độ hoàn thiện và ổn định của sản phẩm.",
+        "Phân tích được nguyên nhân lỗi từ phần cứng, dữ liệu cảm biến hoặc logic chương trình.",
+        "Mô tả được vai trò của phản hồi người dùng trong cải tiến sản phẩm.",
+        "Hoàn thiện được các chức năng theo checklist.",
+        "Kiểm thử chéo, ghi nhận phản hồi và ưu tiên lỗi cần sửa.",
+        "Trang trí, gia cố và bố trí mô hình phù hợp với thao tác trải nghiệm.",
+        "Tôn trọng phản hồi và trao đổi dựa trên bằng chứng kiểm thử.",
+        "Cẩn thận bảo vệ thiết bị trong quá trình lắp ráp và trang trí.",
+        "Chủ động hỗ trợ nhóm hoàn thành đúng tiến độ."
+      ]
+    },
+    {
+      "number": 12,
+      "title": "DỰ ÁN CỦA EM (PHẦN 3)",
+      "contents": [
+        "Nhận xét tiến độ và xác định các hạng mục cuối cùng cần hoàn thiện.",
+        "Kiểm tra đầy đủ chức năng, kết nối và độ ổn định của sản phẩm.",
+        "Thử nghiệm sản phẩm theo các tình huống sử dụng bình thường và tình huống biên.",
+        "Sửa lỗi còn lại, tối ưu thao tác và hoàn thiện phần trang trí.",
+        "Chuẩn bị nội dung demo: vấn đề, giải pháp, cách hoạt động và điểm nổi bật.",
+        "Lưu bản dự phòng mã nguồn, chuẩn bị thiết bị và checklist cho buổi demo sản phẩm."
+      ],
+      "outcomes": [
+        "Trình bày được tiêu chí sẵn sàng demo của một sản phẩm công nghệ.",
+        "Phân biệt được kiểm thử chức năng, kiểm thử tình huống và kiểm tra hình thức.",
+        "Mô tả được cấu trúc nội dung demo sản phẩm.",
+        "Thực hiện được kiểm thử toàn diện và xử lý lỗi còn lại.",
+        "Hoàn thiện được sản phẩm, mã nguồn và bộ thiết bị đi kèm.",
+        "Xây dựng được kịch bản demo ngắn, rõ ràng và có phân công người trình bày.",
+        "Có trách nhiệm kiểm tra sản phẩm trước khi công bố.",
+        "Bình tĩnh xử lý lỗi và ưu tiên tính ổn định hơn việc thêm chức năng mới.",
+        "Tự tin chuẩn bị chia sẻ sản phẩm với người khác."
+      ]
+    },
+    {
+      "number": 13,
+      "title": "DEMO SẢN PHẨM",
+      "contents": [
+        "Tìm hiểu khái niệm thuyết trình và vai trò của thuyết trình trong giới thiệu sản phẩm.",
+        "Xác định đúng chủ đề, sắp xếp nội dung theo ba phần mở đầu, nội dung chính, kết thúc.",
+        "Luyện nói rõ ràng, mạch lạc, đủ lớn, tốc độ vừa phải và ngắt nghỉ hợp lý.",
+        "Rèn sự tự tin, ánh mắt, tư thế, nét mặt và cử chỉ phù hợp.",
+        "Chuẩn bị ý chính và luyện tập trước để bảo đảm đúng thời gian.",
+        "Các nhóm lần lượt demo sản phẩm, thuyết trình thử, trả lời câu hỏi và nhận nhận xét.",
+        "Chuẩn bị triển lãm và nắm timeline buổi 14: 20 phút setup, 20 phút chinh phục kiến thức, 60 phút triển lãm, 20 phút tổng kết."
+      ],
+      "outcomes": [
+        "Trình bày được cấu trúc và các nguyên tắc cơ bản của một bài thuyết trình sản phẩm.",
+        "Mô tả được yêu cầu về giọng nói, tư thế, ánh mắt, cử chỉ và thời lượng.",
+        "Nêu được quy trình và timeline chuẩn bị triển lãm cuối khóa.",
+        "Xây dựng và trình bày được bài demo sản phẩm có mở đầu, nội dung chính và kết thúc.",
+        "Vận hành sản phẩm đồng thời giải thích cách hoạt động.",
+        "Trả lời câu hỏi, tiếp nhận nhận xét và điều chỉnh bài thuyết trình.",
+        "Tự tin, bình tĩnh và tôn trọng người nghe.",
+        "Lắng nghe phản hồi với tinh thần cầu thị.",
+        "Chủ động hỗ trợ nhóm chuẩn bị sản phẩm và gian hàng đúng tiến độ."
+      ]
+    },
+    {
+      "number": 14,
+      "title": "TRIỂN LÃM SẢN PHẨM",
+      "contents": [
+        "Thiết lập gian hàng, kiểm tra sản phẩm, nguồn điện, bảng tên và khu vực trải nghiệm.",
+        "Tham gia minigame chinh phục kiến thức về các bộ phận, cảm biến và chức năng của Micro:bit.",
+        "Thực hiện triển lãm sản phẩm theo quy trình: học viên trình bày, khách mời trải nghiệm, lắng nghe nhận xét và trả lời câu hỏi.",
+        "Vận hành sản phẩm an toàn, giải thích rõ vấn đề, giải pháp và cách hoạt động.",
+        "Tiếp nhận phản hồi từ Ban giám khảo và khách mời.",
+        "Tổng kết quá trình học, ghi nhận tiến bộ và trao thưởng."
+      ],
+      "outcomes": [
+        "Hệ thống hóa được kiến thức về bảng mạch Micro:bit, cảm biến, thiết bị đầu ra và quy trình tạo dự án.",
+        "Trình bày được vấn đề, giải pháp và nguyên lý hoạt động của sản phẩm nhóm.",
+        "Mô tả được quy trình thuyết trình và tiếp nhận phản hồi tại triển lãm.",
+        "Thiết lập và vận hành được gian hàng, sản phẩm an toàn.",
+        "Thuyết trình, demo, hướng dẫn khách mời trải nghiệm và trả lời câu hỏi.",
+        "Ghi nhận, phân loại và phản hồi được nhận xét từ Ban giám khảo/khách mời.",
+        "Tự tin chia sẻ thành quả học tập và tôn trọng sản phẩm của các nhóm.",
+        "Lịch sự, chủ động hỗ trợ khách mời trải nghiệm.",
+        "Trân trọng quá trình hợp tác, học hỏi và cải tiến sản phẩm."
+      ]
+    }
+  ]
+}

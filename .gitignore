@@ -1,4 +1,6 @@
 node_modules/
+/.microlab-data/
+/.microlab-data.lock/
 .next/
 out/
 .vercel/

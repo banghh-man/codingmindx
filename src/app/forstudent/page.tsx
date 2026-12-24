@@ -5,8 +5,9 @@ import Brand from "@/components/brand";
 import { courseRoot } from "@/components/microbit/routes";
 import styles from "./courses.module.css";
 
-import { upcoming } from "@/components/coding-courses";
-export default function StudentCourses() {
+import { getTracks } from "@/lib/admin/public-content";
+export default async function StudentCourses() {
+  const upcoming = (await getTracks()).filter((t) => t.id !== "scratch");
   return (
     <div className={styles.page}>
       <header className={styles.header}>

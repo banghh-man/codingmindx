@@ -1,0 +1,8 @@
+import { NextResponse } from "next/server";
+import { currentUser } from "@/lib/auth-session";
+export async function GET() {
+  return NextResponse.json(
+    { user: await currentUser() },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}

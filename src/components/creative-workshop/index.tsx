@@ -15,7 +15,7 @@ export default function CreativeWorkshop({
   onSession: (id: string) => void;
   embedded?: boolean;
   activityId?: string;
-  homework?: { task: number; kit?: Kit };
+  homework?: { task: number; storageId?: string; kit?: Kit };
 }) {
   const host = useRef<HTMLDivElement>(null);
   const nativeFullscreen = useRef(false);

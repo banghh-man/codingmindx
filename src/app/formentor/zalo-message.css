@@ -1,0 +1,45 @@
+/* Arial 400/700 keeps Vietnamese glyphs in the same font on Windows. */
+.zalo-message-preview :is(strong, b) {
+  font-weight: 700;
+}
+.zalo-message-greeting {
+  padding-bottom: 0;
+  color: #142f4d;
+  font-size: 15px;
+  line-height: 1.58;
+}
+.zalo-message-section {
+  margin-top: 12px;
+  padding-top: 0;
+  line-height: 1.58;
+}
+.zalo-message-section-title {
+  color: #ef4444;
+  font-weight: 700;
+}
+.zalo-message-highlight {
+  color: #173b63;
+}
+.zalo-message-line {
+  margin-top: 0;
+  line-height: 1.58;
+}
+.zalo-message-bullet {
+  display: block;
+  padding-left: 0;
+  text-indent: 0;
+  margin-top: 0;
+  line-height: 1.58;
+}
+.zalo-message-subheading {
+  margin-top: 4px;
+  color: #173b63;
+  font-weight: 700;
+}
+.zalo-message-closing {
+  margin-top: 12px;
+  padding-top: 0;
+  color: #173b63;
+  font-weight: 400;
+  line-height: 1.58;
+}

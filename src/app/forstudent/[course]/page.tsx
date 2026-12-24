@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { upcoming } from "@/components/coding-courses";
+import {getTracks} from "@/lib/admin/public-content";
 import { Roadmap } from "@/app/roadmap/roadmap";
 export default async function Preview({
   params,
@@ -7,6 +7,6 @@ export default async function Preview({
   params: Promise<{ course: string }>;
 }) {
   const { course } = await params;
-  if (!upcoming.some((c) => c.slug === course)) notFound();
+  if (!(await getTracks()).some((c) => c.slug === course)) notFound();
   return <Roadmap course={course} />;
 }

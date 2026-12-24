@@ -5,6 +5,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
@@ -16,6 +17,8 @@ import {
   Cat,
   ChevronRight,
   ClipboardList,
+  CheckCheck,
+  Headset,
   CodeXml,
   Copy,
   Download,
@@ -35,7 +38,7 @@ import { LessonClasswork } from "./lesson-classwork";
 const heart = ["01010", "11111", "11111", "01110", "00100"];
 const happy = ["00000", "01010", "00000", "10001", "01110"];
 
-function LessonCode({ code }: { code: string }) {
+export function LessonCode({ code }: { code: string }) {
   return code
     .split(
       /\b(function|if|else|let|return|number|input|basic|pins|control|Button\.[AB]|IconNames\.\w+|DigitalPin\.\w+|PulseValue\.\w+|Math\.\w+|onButtonPressed|showIcon|forever|pause|digitalWritePin|digitalReadPin|pulseIn|waitMicros|showNumber|showString)\b/g,
@@ -58,7 +61,7 @@ function LessonCode({ code }: { code: string }) {
     });
 }
 
-function LedPicture({
+export function LedPicture({
   smile = false,
   board = false,
 }: {
@@ -149,7 +152,7 @@ function Note({ children }: { children: ReactNode }) {
   );
 }
 
-function LessonResults({ id }: { id: string }) {
+export function LessonResults({ id }: { id: string }) {
   if (id === "den")
     return (
       <div className="lesson-result-figures lesson-traffic-results">
@@ -537,19 +540,29 @@ export function LessonPage({
   step,
   onStep,
   viewer,
+  answers,
+  teachingSupport,
 }: {
   lesson: Lesson;
   step: number;
   onStep: (step: number) => void;
   onPractice: () => void;
   viewer: ReactNode;
+  answers?: ReactNode;
+  teachingSupport?: ReactNode;
   challenge: ReactNode;
 }) {
   const presentation = lessonPresentations[lesson.id];
   const intro = lesson.id === "ketnoi";
-  const [mode, setMode] = useState<"guide" | "classwork">("guide");
+  type Mode = "guide" | "classwork" | "answers" | "support";
+  const interactive = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const [mode, setMode] = useState<Mode>("guide");
   const [classworkOpened, setClassworkOpened] = useState(false);
-  function selectMode(next: "guide" | "classwork") {
+  function selectMode(next: Mode) {
     if (next === "classwork") setClassworkOpened(true);
     setMode(next);
   }
@@ -567,11 +580,22 @@ export function LessonPage({
       nav.scrollTop = button.offsetTop + button.offsetHeight - nav.clientHeight;
   }, [step]);
   function moveTab(event: KeyboardEvent<HTMLButtonElement>) {
-    let next: "guide" | "classwork";
+    const modes: Mode[] = [
+      "guide",
+      "classwork",
+      ...(answers ? ["answers" as const] : []),
+      ...(teachingSupport ? ["support" as const] : []),
+    ];
+    let next: Mode;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight")
-      next = mode === "guide" ? "classwork" : "guide";
+      next =
+        modes[
+          (modes.indexOf(mode) +
+            (event.key === "ArrowRight" ? 1 : modes.length - 1)) %
+            modes.length
+        ];
     else if (event.key === "Home") next = "guide";
-    else if (event.key === "End") next = "classwork";
+    else if (event.key === "End") next = modes[modes.length - 1];
     else return;
     event.preventDefault();
     selectMode(next);
@@ -590,11 +614,13 @@ export function LessonPage({
           className="lesson-mode-tabs"
           role="tablist"
           aria-label="Nội dung bài học"
+          data-has-answers={answers ? true : undefined}
         >
           <button
             type="button"
             role="tab"
             id={`${tabId}-guide-tab`}
+            disabled={!interactive}
             aria-controls={`${tabId}-guide-panel`}
             aria-selected={mode === "guide"}
             tabIndex={mode === "guide" ? 0 : -1}
@@ -608,6 +634,7 @@ export function LessonPage({
             type="button"
             role="tab"
             id={`${tabId}-classwork-tab`}
+            disabled={!interactive}
             aria-controls={`${tabId}-classwork-panel`}
             aria-selected={mode === "classwork"}
             tabIndex={mode === "classwork" ? 0 : -1}
@@ -617,6 +644,38 @@ export function LessonPage({
             <ClipboardList aria-hidden="true" />
             Bài tập trên lớp
           </button>
+          {answers && (
+            <button
+              type="button"
+              role="tab"
+              id={`${tabId}-answers-tab`}
+              disabled={!interactive}
+              aria-controls={`${tabId}-answers-panel`}
+              aria-selected={mode === "answers"}
+              tabIndex={mode === "answers" ? 0 : -1}
+              onClick={() => selectMode("answers")}
+              onKeyDown={moveTab}
+            >
+              <CheckCheck aria-hidden="true" />
+              Thư viện luyện tập
+            </button>
+          )}
+          {teachingSupport && (
+            <button
+              type="button"
+              role="tab"
+              id={`${tabId}-support-tab`}
+              disabled={!interactive}
+              aria-controls={`${tabId}-support-panel`}
+              aria-selected={mode === "support"}
+              tabIndex={mode === "support" ? 0 : -1}
+              onClick={() => selectMode("support")}
+              onKeyDown={moveTab}
+            >
+              <Headset aria-hidden="true" />
+              Hỗ trợ giảng dạy
+            </button>
+          )}
         </div>
       </div>
       <div
@@ -808,6 +867,26 @@ export function LessonPage({
           <LessonClasswork lessonId={lesson.id} number={presentation.number} />
         )}
       </div>
+      {answers && (
+        <div
+          id={`${tabId}-answers-panel`}
+          role="tabpanel"
+          aria-labelledby={`${tabId}-answers-tab`}
+          hidden={mode !== "answers"}
+        >
+          {answers}
+        </div>
+      )}
+      {teachingSupport && (
+        <div
+          id={`${tabId}-support-panel`}
+          role="tabpanel"
+          aria-labelledby={`${tabId}-support-tab`}
+          hidden={mode !== "support"}
+        >
+          {teachingSupport}
+        </div>
+      )}
     </main>
   );
 }

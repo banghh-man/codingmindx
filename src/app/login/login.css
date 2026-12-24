@@ -1,0 +1,229 @@
+.login-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  background: #fafafc;
+  padding: 48px 24px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+  color: #111;
+}
+.login-page::before,
+.login-page::after {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 100px;
+  border: 45px solid #f1f1f5;
+  border-radius: 36px;
+  transform: rotate(-47deg);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.6;
+}
+.login-page::before {
+  top: -40px;
+  left: -100px;
+}
+.login-page::after {
+  bottom: -40px;
+  right: -100px;
+}
+.login-brand {
+  display: block;
+  text-decoration: none;
+  --brand-mindx-width: 132px;
+  --brand-board-size: 52px;
+  --brand-name-size: 32px;
+}
+.login-brand .brand-lockup {
+  gap: 22px;
+}
+.login-card {
+  width: min(600px, 100%);
+  padding: 34px 42px 36px;
+  border: 1px solid #cccdd5;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 10px 24px #17172609;
+}
+.login-card::before {
+  content: "";
+  display: block;
+  width: 90px;
+  height: 8px;
+  background: #e90036;
+  border-radius: 8px;
+  margin-bottom: 22px;
+}
+.login-card h1 {
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  line-height: 1.25;
+  margin: 0 0 14px;
+}
+.login-card > p {
+  font-size: 16px;
+  color: #777985;
+  line-height: 1.6;
+  margin: 0;
+}
+.login-card form {
+  display: grid;
+  gap: 22px;
+  margin: 26px 0 20px;
+}
+.login-card label {
+  display: grid;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.login-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.login-label svg {
+  width: 24px;
+  height: 24px;
+  color: #e90036;
+  stroke-width: 2.2;
+}
+.login-card input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  border: 1px solid #bfc1cd;
+  border-radius: 10px;
+  background: white;
+  padding: 12px 18px;
+  color: #17171b;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+.login-card input::placeholder {
+  color: #858793;
+  opacity: 1;
+}
+.login-card input:focus-visible {
+  outline: 2px solid #e90036;
+  outline-offset: 2px;
+}
+.login-password {
+  position: relative;
+  display: block;
+}
+.login-password input {
+  padding-right: 54px;
+}
+.login-eye {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  background: none;
+  border: 0;
+  color: #7c7e89;
+  cursor: pointer;
+}
+.login-eye svg {
+  width: 23px;
+  height: 23px;
+}
+.login-card .login-submit {
+  margin-top: 10px;
+  background: #e90036;
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font: inherit;
+  font-size: 23px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.login-submit svg {
+  width: 27px;
+  height: 27px;
+}
+.login-card .login-submit:hover {
+  background: #cf0030;
+}
+.login-card button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.login-card p[role="alert"] {
+  color: #bd002c;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+.login-card > a:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 650;
+  color: #5a5c67;
+  text-decoration: none;
+}
+.login-card > a:last-child svg {
+  color: #e90036;
+  width: 23px;
+}
+.login-card > a:last-child:hover {
+  color: #e90036;
+}
+@media (max-width: 600px) {
+  .login-page {
+    padding: 32px 18px;
+    gap: 28px;
+  }
+  .login-brand {
+    --brand-mindx-width: 90px;
+    --brand-board-size: 34px;
+    --brand-name-size: 22px;
+  }
+  .login-brand .brand-lockup {
+    gap: 12px;
+  }
+  .login-card {
+    padding: 28px 22px;
+    border-radius: 20px;
+  }
+  .login-card h1 {
+    letter-spacing: -0.8px;
+  }
+  .login-card label {
+    font-size: 15px;
+  }
+  .login-card > p {
+    font-size: 14px;
+  }
+  .login-card > a:last-child {
+    font-size: 13px;
+  }
+  .login-card .login-submit {
+    font-size: 20px;
+  }
+  .login-card input {
+    font-size: 16px;
+  }
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSlides } from "@/lib/admin/public-content";
 import Home from "@/components/home";
 import "./home.css";
 import "./hero.css";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   description:
     "Khám phá năm khóa học Coding của MindX từ Scratch, GameMaker, App Producer đến Web Developer và Computer Science.",
 };
-export default function Page() {
-  return <Home />;
+export default async function Page() {
+  return <Home slides={await getSlides()} />;
 }
 import "./studio.css";

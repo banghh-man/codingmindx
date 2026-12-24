@@ -115,7 +115,7 @@ export default function Traffic({
   onSession: (id: string) => void;
   embedded?: boolean;
   activityId?: string;
-  homework?: { task: number; kit?: Kit };
+  homework?: { task: number; storageId?: string; kit?: Kit };
   fullscreen?: boolean;
   onFullscreen?: () => void;
 }) {
@@ -131,7 +131,7 @@ export default function Traffic({
       : null,
   );
   const defaultSuffix = homework
-    ? "-homework-v2-" + (draft ?? homework.task)
+    ? "-homework-v2-" + (draft ?? homework.storageId ?? homework.task)
     : activity && activity.id !== "ketnoi"
       ? `-lesson-${activity.id}-v1`
       : sessionId === "06"

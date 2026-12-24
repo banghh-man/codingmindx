@@ -318,9 +318,9 @@
   font-size: 15px;
   line-height: 1.5;
   padding: 12px 17px;
-  border: 1px solid #ffc0cf;
+  border: 1px solid #dedee3;
   border-radius: 16px 16px 3px 16px;
-  box-shadow: 0 6px 22px #370f2017;
+  box-shadow: 0 6px 22px #17171b12;
 }
 .homework-lab .bot-hint {
   position: absolute;
@@ -390,7 +390,7 @@
   margin: 6px 0 14px;
 }
 .bot-hint .kit-summary {
-  background: #fff2f5;
+  background: #f5f5f6;
   border-radius: 8px;
   padding: 9px;
   font-size: 14px;
@@ -503,6 +503,7 @@
   margin-bottom: 4px;
   border-radius: 10px;
   font-weight: 600;
+  background: #fff;
 }
 .homework-drawer small {
   display: block;
@@ -510,7 +511,7 @@
   font-weight: 500;
 }
 .homework-drawer details button:is(:hover, [aria-current]) {
-  background: #fff0f4;
+  background: #fff;
   color: #cc0031;
 }
 .homework-drawer > a {
@@ -578,6 +579,8 @@
 }
 .homework-lab .homework-drawer details summary {
   list-style: none;
+  padding-inline: 14px;
+  cursor: pointer;
 }
 .homework-lab .homework-drawer details[open] summary {
   color: var(--red);
@@ -585,11 +588,72 @@
 .homework-lab .homework-drawer details summary::marker {
   content: "";
 }
-.homework-lab .homework-drawer details button[aria-current] {
-  box-shadow: inset 3px 0 var(--red);
-}
 .homework-lab .homework-drawer details button small {
   margin-bottom: 3px;
+}
+/* Match lesson steps: a top-to-bottom red marker, with no tinted hover fill. */
+.homework-lab
+  :is(
+    .homework-drawer summary,
+    .homework-drawer details button,
+    .homework-drawer .saved-draft,
+    .bot-hint > div button
+  ) {
+  position: relative;
+  background-image: none;
+  box-shadow: none;
+}
+.homework-lab
+  :is(
+    .homework-drawer summary,
+    .homework-drawer details button,
+    .homework-drawer .saved-draft,
+    .bot-hint > div button
+  )::before {
+  content: "";
+  position: absolute;
+  inset: 8px auto 8px 0;
+  width: 3px;
+  border-radius: 3px;
+  background: #e90036;
+  pointer-events: none;
+  transform: scaleY(0);
+  transform-origin: top center;
+}
+.homework-lab
+  :is(
+    .homework-drawer summary,
+    .homework-drawer details button,
+    .homework-drawer .saved-draft,
+    .bot-hint > div button
+  ):is(:hover, :focus-visible, [aria-current="true"]):not(:disabled)::before {
+  transform: scaleY(1);
+}
+.homework-lab
+  :is(
+    .homework-drawer summary,
+    .homework-drawer details button,
+    .homework-drawer .saved-draft
+  ):hover {
+  background: #fff;
+}
+.homework-lab .bot-hint > div button {
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.homework-lab .bot-hint > div button:last-child::before {
+  background: #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .homework-lab
+    :is(
+      .homework-drawer summary,
+      .homework-drawer details button,
+      .homework-drawer .saved-draft,
+      .bot-hint > div button
+    )::before {
+    transition: transform 240ms ease;
+  }
 }
 body:has(.homework-drawer[open]) {
   overflow: hidden;
@@ -618,7 +682,7 @@ body:has(.homework-drawer[open]) {
 
 .homework-drawer .saved-draft {
   color: var(--red);
-  padding: 14px 0;
+  padding: 14px;
   font-weight: 650;
 }
 .learning-shell.learning-workspace.catalog-redesign .lab:has(> .homework-lab) {
