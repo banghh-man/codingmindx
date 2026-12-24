@@ -1,4 +1,5 @@
 "use client";
+import type { Kit } from "../microbit/homework";
 
 import Traffic from "./traffic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -8,11 +9,13 @@ export default function CreativeWorkshop({
   onSession,
   embedded = false,
   activityId,
+  homework,
 }: {
   sessionId: string;
   onSession: (id: string) => void;
   embedded?: boolean;
   activityId?: string;
+  homework?: { task: number; kit?: Kit };
 }) {
   const host = useRef<HTMLDivElement>(null);
   const nativeFullscreen = useRef(false);
@@ -59,7 +62,7 @@ export default function CreativeWorkshop({
           !(sibling instanceof HTMLElement) ||
           sibling === branch ||
           sibling.matches(
-            ".floating-part-shelf, .creative-workshop-ghost, .blocklyWidgetDiv, .blocklyDropDownDiv, .blocklyTooltipDiv, script, style",
+            ".homework-coach, .homework-drawer, .floating-part-shelf, .creative-workshop-ghost, .blocklyWidgetDiv, .blocklyDropDownDiv, .blocklyTooltipDiv, script, style",
           )
         )
           continue;
@@ -121,6 +124,7 @@ export default function CreativeWorkshop({
         onSession={onSession}
         embedded={embedded}
         activityId={activityId}
+        homework={homework}
         fullscreen={fullscreen}
         onFullscreen={embedded ? toggleFullscreen : undefined}
       />

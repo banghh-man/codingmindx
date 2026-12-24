@@ -1,5 +1,6 @@
 "use client";
 
+import { courseUrl } from "@/components/microbit/routes";
 import {
   ArrowRight,
   BookOpen,
@@ -15,7 +16,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogClose,
@@ -41,7 +42,7 @@ const partImages: Record<string, { src: string; rearSrc?: string }> = {
   ir: { src: "/microbit/ir.png" },
   sonar: { src: "/catalog/sonar.jpg" },
 };
-// Illustrations are only used on discovery cards; the gallery uses original photos.
+// Shared illustrations for cards, gallery and detail backdrop.
 const partCovers: Record<string, string> = {
   bo: "/catalog/covers/microbit-v2.webp",
   io: "/catalog/covers/iobit-v2.webp",
@@ -70,6 +71,51 @@ const categories: Record<string, string> = {
   ir: "Cảm biến",
   sonar: "Cảm biến",
 };
+function PartBanner({ id }: { id: string }) {
+  const accessory = ["io", "usb", "day"].includes(id);
+  return (
+    <span
+      className="catalog-art"
+      data-banner={accessory ? id : related[id].id}
+      aria-hidden="true"
+      style={
+        accessory
+          ? ({ "--art": `url(${partCovers[id]})` } as CSSProperties)
+          : undefined
+      }
+    >
+      {id === "bo" && (
+        <svg className="banner-heart" viewBox="0 0 480 360">
+          <g transform="matrix(22 12.5 -15 16.6 221 123)">
+            {["01010", "11111", "11111", "01110", "00100"].map((row, y) =>
+              [...row].map(
+                (bit, x) =>
+                  bit === "1" && (
+                    <rect
+                      key={y * 5 + x}
+                      x={x - 0.19}
+                      y={y - 0.25}
+                      width=".38"
+                      height=".5"
+                      rx=".06"
+                    />
+                  ),
+              ),
+            )}
+          </g>
+        </svg>
+      )}
+      {["den", "ir", "sonar"].includes(id) && (
+        <span className="banner-signal">
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
+    </span>
+  );
+}
+
 const related: Record<string, { id: string; label: string }> = {
   bo: { id: "ketnoi", label: "Bài 01 · Kết nối micro:bit" },
   io: { id: "ketnoi", label: "Bài 01 · Kết nối micro:bit" },
@@ -427,9 +473,9 @@ export function Catalog() {
           <Link href="/" aria-label="Trang chủ">
             <Home />
           </Link>
-          <span>Không gian học tập</span>
+          <Link href="/forstudent">Khóa học Coding</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">Bài 00</span>
+          <span aria-current="page">Scratch · micro:bit · Bài 00</span>
         </nav>
       </div>
       <header className="catalog-banner catalog-uploaded-banner">
@@ -593,7 +639,13 @@ export function Catalog() {
               }
             }}
           >
+            <div
+              aria-hidden="true"
+              className="catalog-detail-backdrop"
+              style={{ backgroundImage: `url(${partCovers[selected.id]})` }}
+            />
             <header className="catalog-dialog-heading">
+              <PartBanner id={selected.id} />
               <div>
                 <span className="catalog-kind">
                   <Layers3 aria-hidden="true" />
@@ -659,22 +711,29 @@ export function Catalog() {
                   className="catalog-part-information"
                   aria-label="Thông tin linh kiện"
                 >
-                  <h3>Nhận biết & cách dùng</h3>
-                  <dl>
-                    {selected.details.slice(1).map(({ label, value }) => (
-                      <div
-                        key={label}
-                        className={
-                          label === "An toàn" || label === "Trước khi nối"
-                            ? "is-caution"
-                            : ""
-                        }
-                      >
-                        <dt>{label}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                  <table aria-label="Nhận biết và cách dùng">
+                    <thead>
+                      <tr>
+                        <th scope="col">Thông tin</th>
+                        <th scope="col">Chi tiết</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selected.details.slice(1).map(({ label, value }) => (
+                        <tr
+                          key={label}
+                          className={
+                            label === "An toàn" || label === "Trước khi nối"
+                              ? "is-caution"
+                              : undefined
+                          }
+                        >
+                          <th scope="row">{label}</th>
+                          <td>{value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                   <aside className="catalog-part-tip">
                     <strong>Em thử nhé</strong>
                     <p>{tips[selected.id]}</p>
@@ -691,7 +750,7 @@ export function Catalog() {
                 </span>
               </div>
               <Link
-                href={`/learn?lesson=${related[selected.id].id}`}
+                href={courseUrl({ lesson: related[selected.id].id })}
                 className="catalog-next-button"
               >
                 Mở bài học <ArrowRight aria-hidden="true" />

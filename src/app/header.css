@@ -201,3 +201,26 @@
     font-size: 18px;
   }
 }
+
+.home .site-header .main-nav a.student-menu {
+  display: none;
+}
+@media (max-width: 580px) {
+  .home .site-header .main-nav.open a.student-menu {
+    display: inline-flex;
+    color: #ce002b;
+    font-weight: 700;
+  }
+  .home .site-header .brand-lockup .coding-space-name {
+    font-size: clamp(16px, 4.5vw, 21px);
+  }
+}
+
+.home main section[id] {
+  scroll-margin-top: calc(var(--site-header-height) + 12px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.home) {
+    scroll-behavior: smooth;
+  }
+}

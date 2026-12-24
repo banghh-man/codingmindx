@@ -1,9 +1,11 @@
 import Image from "next/image";
 
 export default function Brand({
+  variant = "microLAB",
   priority = false,
   inverse = false,
 }: {
+  variant?: "microLAB" | "coding-space";
   priority?: boolean;
   inverse?: boolean;
 }) {
@@ -28,7 +30,16 @@ export default function Brand({
       />
       <span className="brand-rule" />
       <div className="brand-product">
-        {inverse ? (
+        {variant === "coding-space" ? (
+          <Image
+            src={inverse ? "/brand/coding-space-inverse.svg" : "/brand/coding-space.svg"}
+            width={43}
+            height={43}
+            alt=""
+            unoptimized
+            style={{ width: "var(--brand-board-size)", height: "auto" }}
+          />
+        ) : inverse ? (
           <svg
             viewBox="0 0 64 60"
             fill="none"
@@ -130,8 +141,22 @@ export default function Brand({
             ))}
           </svg>
         )}
-        <span className="brand-name">
-          micro <b>Lab</b>
+        <span
+          className={
+            variant === "coding-space"
+              ? "brand-name coding-space-name"
+              : "brand-name"
+          }
+        >
+          {variant === "coding-space" ? (
+            <>
+              Coding <b>Space</b>
+            </>
+          ) : (
+            <>
+              micro<b>LAB</b>
+            </>
+          )}
         </span>
       </div>
     </div>

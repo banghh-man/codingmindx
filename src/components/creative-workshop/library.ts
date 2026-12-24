@@ -210,12 +210,37 @@ export function register() {
     })),
   );
 }
-export function palette(index: number) {
+export const makeGroups = [
+  [
+    "Cơ bản",
+    "#1e72e8",
+    "start continuous matrix pattern digit scroll erase pause",
+  ],
+  [
+    "Đầu vào",
+    "#bd35ac",
+    "button key sensor distance environment timer resetTimer",
+  ],
+  ["Nhạc", "#cb315c", "sound note mute volume"],
+  ["LED", "#5842bf", "pixel toggle pattern erase matrix"],
+  ["Vòng lặp", "#168551", "repeat times while waitfor pause stop"],
+  ["Logic", "#247c98", "if ifelse when compare logic not"],
+  ["Biến", "#c93752", groups[7][2]],
+  ["Toán học", "#784bc1", groups[6][2]],
+  ["Chân", "#986224", "write level pulse pin read until lamp servo magnetic"],
+  ["Hàm", "#415682", "define call"],
+  [
+    "Nâng cao",
+    "#414954",
+    "log say trigger broadcast receive wait delay walk spin",
+  ],
+];
+export function palette(index: number, categories = groups) {
   return {
     kind: "flyoutToolbox",
     contents: [
-      { kind: "label", text: groups[index][0] },
-      ...groups[index][2].split(" ").map((name) => {
+      { kind: "label", text: categories[index][0] },
+      ...categories[index][2].split(" ").map((name) => {
         const defaults = specs.find((s) => s[0] === name)?.[4] ?? [];
         const inputs = Object.fromEntries(
           defaults.map((v, i) => [

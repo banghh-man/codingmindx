@@ -1,6 +1,8 @@
+import { homeworkCircuit } from "./homework-circuit";
+import type { Kit } from "../microbit/homework";
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { course } from "./course";
-import { initialBoard, instructions, starterCode } from "./workshop";
+import { initialBoard, instructions } from "./workshop";
 import { lessonActivities } from "./lesson-activities";
 import dynamic from "next/dynamic";
 import {
@@ -23,7 +25,6 @@ import {
   MoveHorizontal,
 } from "lucide-react";
 const Bench = dynamic(() => import("./bench"), { ssr: false });
-const MakeCode = dynamic(() => import("./makecode"), { ssr: false });
 const MindBlocks = dynamic(() => import("./mindblocks"), { ssr: false });
 import {
   demo,
@@ -37,6 +38,22 @@ import {
   type Output,
   type Cable,
 } from "./circuit";
+function BenchUtilities({
+  popup,
+  children,
+}: {
+  popup: boolean;
+  children: React.ReactNode;
+}) {
+  if (!popup) return <>{children}</>;
+  return (
+    <div id="homework-test" popover="auto" className="homework-test">
+      {children}
+    </div>
+  );
+}
+
+const blankBlocks: never[] = [];
 const pins = ["GND", "P2", "P1", "P0"];
 const sample = {
   ...demo,
@@ -90,6 +107,7 @@ export default function Traffic({
   onSession,
   embedded = false,
   activityId,
+  homework,
   fullscreen = false,
   onFullscreen,
 }: {
@@ -97,6 +115,7 @@ export default function Traffic({
   onSession: (id: string) => void;
   embedded?: boolean;
   activityId?: string;
+  homework?: { task: number; kit?: Kit };
   fullscreen?: boolean;
   onFullscreen?: () => void;
 }) {
@@ -104,8 +123,16 @@ export default function Traffic({
   const trafficActivity = activity ? activity.id === "den" : sessionId === "04";
   const legacyKey = "mindx-freebench-v1" + (sessionId ? "-" + sessionId : "");
   const mechanical = ["06", "07", "08"].includes(sessionId);
-  const defaultSuffix =
-    activity && activity.id !== "ketnoi"
+  const [draft] = useState(() =>
+    homework && !homework.kit
+      ? homework.task < 0
+        ? Date.now()
+        : homework.task
+      : null,
+  );
+  const defaultSuffix = homework
+    ? "-homework-v2-" + (draft ?? homework.task)
+    : activity && activity.id !== "ketnoi"
       ? `-lesson-${activity.id}-v1`
       : sessionId === "06"
         ? "-servo-key"
@@ -114,7 +141,7 @@ export default function Traffic({
           : "";
   const [suffix, setSuffix] = useState(defaultSuffix);
   const [previous] = useState(() => {
-    if (!mechanical) return [];
+    if (homework || !mechanical) return [];
     try {
       return ["-servo", ""].filter(
         (s) =>
@@ -129,15 +156,23 @@ export default function Traffic({
   });
   const key = legacyKey + suffix;
   const lesson = course.find((item) => item.n === sessionId);
-  const initial = {
-    ...empty,
-    ...(activity?.circuit ?? initialBoard(sessionId)),
-    blocks: activity?.lampBlocks ?? empty.blocks,
-  };
-  const [design, set] = useState(() => restore(key, initial));
+  const initial = homework
+    ? { ...homeworkCircuit(homework.kit), blocks: [] }
+    : {
+        ...empty,
+        ...(activity?.circuit ?? initialBoard(sessionId)),
+        blocks: activity?.lampBlocks ?? empty.blocks,
+      };
+  const [design, set] = useState<Design>(() => {
+    const saved = restore(key, initial);
+    return homework?.kit && !saved.items.length
+      ? { ...initial, nextId: saved.nextId }
+      : saved;
+  });
   const { items, links, blocks } = design;
-  const [mode, choose] = useState(!activity && trafficActivity ? 0 : 1),
-    [pxt, open] = useState(false),
+  const [mode, choose] = useState(
+      !homework && !activity && trafficActivity ? 0 : 1,
+    ),
     [msg, say] = useState(""),
     [step, run] = useState(-1),
     [fast, speed] = useState(false);
@@ -146,8 +181,8 @@ export default function Traffic({
     [target, aim] = useState(0);
   const [undo, recover] = useState<Circuit | null>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
-  const [split, setSplit] = useState(75);
-  const [layout, setLayout] = useState("code");
+  const [split, setSplit] = useState(homework ? 55 : 75);
+  const [layout, setLayout] = useState(homework ? "custom" : "code");
   const [resizing, setResizing] = useState(false);
   const [editorExpanded, setEditorExpanded] = useState(false);
   function resizeSplit(value: number) {
@@ -160,13 +195,23 @@ export default function Traffic({
     return () => clearTimeout(timeout);
   }, [msg, from, undo]);
   const [states, write] = useState<Record<number, Output>>({});
-  const [fitRequest, fit] = useState(sessionId === "07" ? 1 : 0);
+  const [fitRequest, fit] = useState(homework || sessionId === "07" ? 1 : 0);
   const [session, restart] = useState(0);
   const [counter, count] = useState(
     () =>
       Math.max(3, (design.nextId ?? 1) - 1, ...design.items.map((p) => p.id)) +
       1,
   );
+  useEffect(() => {
+    if (!homework || draft) return;
+    try {
+      localStorage.setItem(key, JSON.stringify({ ...design, nextId: counter }));
+    } catch {
+      queueMicrotask(() =>
+        say("Không thể tự lưu bàn 3D trên trình duyệt này."),
+      );
+    }
+  }, [homework, design, key, counter, draft]);
   const boards = items.filter((p) => p.kind === 1);
   const board = boards.find((b) => b.id === target) ?? boards[0];
   const id = board?.id ?? 0;
@@ -183,6 +228,8 @@ export default function Traffic({
   function save() {
     try {
       localStorage.setItem(key, JSON.stringify({ ...design, nextId: counter }));
+      if (draft)
+        localStorage.setItem("microLAB-last-free-draft", String(draft));
       say("Đã lưu trên trình duyệt này.");
       return true;
     } catch {
@@ -249,7 +296,9 @@ export default function Traffic({
     if (kind === 1) aim(counter);
     change({
       items: [...items, snap(item, items)],
-      ...(kind === 1 && !boards.length && !sessionId
+      ...(kind === 1 &&
+      !boards.length &&
+      (!sessionId || (homework && !homework.kit))
         ? { draftBoard: counter }
         : {}),
     });
@@ -380,6 +429,47 @@ export default function Traffic({
       links,
     });
   }
+  const benchActions = (
+    <div className="workstation-footer">
+      <div className="rack">
+        {active && (
+          <button onClick={() => remove(selected)}>Cất {label(active)}</button>
+        )}
+        {from && (
+          <button
+            onClick={() => {
+              pick("");
+              say("");
+            }}
+          >
+            Hủy nối
+          </button>
+        )}
+        <button
+          disabled={!links.length}
+          onClick={() => change({ links: links.slice(0, -1) })}
+        >
+          {embedded && <Trash2 aria-hidden="true" />}
+          Tháo dây cuối
+        </button>
+      </div>
+      <p className="workstation-help">
+        {embedded ? (
+          <>
+            <Info aria-hidden="true" /> Kéo chuột phải để xoay, lăn chuột để
+            zoom, kéo nền để di chuyển.
+          </>
+        ) : (
+          <>
+            Kéo linh kiện ra khỏi bàn để xóa. Cuộn hoặc chụm hai ngón để thu
+            phóng. Kéo chuột phải để xoay, kéo nền để di chuyển bàn. Đặt cạnh
+            vàng micro:bit lên khe IObit trước khi nối dây. Có thể nối thẳng vào
+            micro:bit.
+          </>
+        )}
+      </p>
+    </div>
+  );
   const Container = embedded ? "section" : "main";
   const editorTarget = (
     <div className="rack editor-target">
@@ -423,7 +513,7 @@ export default function Traffic({
   );
   const editorTabs = (
     <div className="rack modes" role="group" aria-label="Chọn trình lập trình">
-      {["Khối đèn", "MindBlocks · Kiểu Scratch", "Microsoft MakeCode"].map(
+      {["Khối đèn", "MindBlocks | Scratch", "MindBlocks | Makecode"].map(
         (title, i) =>
           i === 0 &&
           !trafficActivity &&
@@ -437,7 +527,6 @@ export default function Traffic({
                 choose(i);
                 run(-1);
                 write({});
-                if (i === 2) open(true);
               }}
             >
               {title}
@@ -446,108 +535,123 @@ export default function Traffic({
       )}
     </div>
   );
+  const actions = (
+    <div className={homework ? "homework-actions" : "lab-actions"}>
+      {homework && <button popoverTarget="homework-test">Thử mạch</button>}
+      <button
+        onClick={() => reset(homework ? { ...empty, blocks: [] } : empty)}
+      >
+        Dọn bàn
+      </button>
+      {previous.length > 0 && (
+        <select
+          aria-label="Phiên bản bài thực hành"
+          value={suffix}
+          onChange={(e) => {
+            if (!save()) return;
+            const next = restore(legacyKey + e.target.value, initial);
+            setSuffix(e.target.value);
+            count(
+              Math.max(
+                counter,
+                next.nextId ?? 1,
+                ...next.items.map((p) => p.id + 1),
+              ),
+            );
+            reset(next);
+          }}
+        >
+          <option value={defaultSuffix}>
+            {sessionId === "06" ? "Khóa từ" : "Bàn servo"}
+          </option>
+          {previous.map((s) => (
+            <option value={s} key={s}>
+              {s ? "Báo động cũ" : "Bản LED cũ"}
+            </option>
+          ))}
+        </select>
+      )}
+      {!homework && (lesson || activity) && (
+        <button onClick={() => reset(initial)}>Lắp lại mẫu</button>
+      )}
+      <button onClick={save}>
+        <Save /> Lưu bài
+      </button>
+      {embedded && onFullscreen && (
+        <button
+          type="button"
+          className="workshop-fullscreen-toggle"
+          aria-label={
+            fullscreen
+              ? "Thoát toàn màn hình khu thực hành"
+              : "Toàn màn hình khu thực hành"
+          }
+          aria-pressed={fullscreen}
+          title={
+            fullscreen
+              ? "Thoát toàn màn hình (Esc)"
+              : "Toàn màn hình khu thực hành"
+          }
+          onClick={onFullscreen}
+        >
+          {fullscreen ? (
+            <Minimize2 aria-hidden="true" />
+          ) : (
+            <Maximize2 aria-hidden="true" />
+          )}
+          <span>{fullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}</span>
+        </button>
+      )}
+      <button
+        className="primary"
+        disabled={!ready || !blocks.length || mode === 1}
+        hidden={mode === 1 || (mode === 2 && step < 0)}
+        onClick={() => {
+          say("");
+          run(step < 0 ? 0 : -1);
+        }}
+      >
+        {step < 0 ? (
+          <>
+            <Play /> Chạy
+          </>
+        ) : (
+          <>
+            <Square /> Dừng
+          </>
+        )}
+      </button>
+    </div>
+  );
   return (
     <Container className="studio">
-      <header
-        className={embedded ? "classwork-workshop-tools" : "lab-title"}
-        data-banner={embedded ? undefined : "studio"}
-      >
-        {embedded && (
-          <div className="classwork-task">
-            <strong>Đề bài</strong>
-            <p>{activity?.instructions ?? instructions[sessionId]}</p>
-          </div>
-        )}
-        {!embedded && (
-          <div>
-            <div className="lab-overline">microLAB · Mô phỏng 3D</div>
-            <h1>Phòng nghiên cứu</h1>
-          </div>
-        )}
-        <div className="lab-actions">
-          <button onClick={() => reset(empty)}>Dọn bàn</button>
-          {previous.length > 0 && (
-            <select
-              aria-label="Phiên bản bài thực hành"
-              value={suffix}
-              onChange={(e) => {
-                if (!save()) return;
-                const next = restore(legacyKey + e.target.value, initial);
-                setSuffix(e.target.value);
-                count(
-                  Math.max(
-                    counter,
-                    next.nextId ?? 1,
-                    ...next.items.map((p) => p.id + 1),
-                  ),
-                );
-                reset(next);
-              }}
-            >
-              <option value={defaultSuffix}>
-                {sessionId === "06" ? "Khóa từ" : "Bàn servo"}
-              </option>
-              {previous.map((s) => (
-                <option value={s} key={s}>
-                  {s ? "Báo động cũ" : "Bản LED cũ"}
-                </option>
-              ))}
-            </select>
+      {!homework && (
+        <header
+          className={embedded ? "classwork-workshop-tools" : "lab-title"}
+          data-banner={embedded ? undefined : "studio"}
+        >
+          {embedded && (
+            <div className="classwork-task">
+              <strong>Đề bài</strong>
+              <p>
+                {(
+                  activity?.instructions ?? instructions[sessionId]
+                )?.replaceAll("Cờ xanh", mode === 2 ? "Chạy" : "Cờ xanh")}
+              </p>
+            </div>
           )}
-          {(lesson || activity) && (
-            <button onClick={() => reset(initial)}>Lắp lại mẫu</button>
+          {!embedded && (
+            <div>
+              <div className="lab-overline">
+                <span className="normal-case tracking-normal">microLAB</span> ·
+                Mô phỏng 3D
+              </div>
+              <h1>Phòng nghiên cứu</h1>
+            </div>
           )}
-          <button onClick={save}>
-            <Save /> Lưu bài
-          </button>
-          {embedded && onFullscreen && (
-            <button
-              type="button"
-              className="workshop-fullscreen-toggle"
-              aria-label={
-                fullscreen
-                  ? "Thoát toàn màn hình khu thực hành"
-                  : "Toàn màn hình khu thực hành"
-              }
-              aria-pressed={fullscreen}
-              title={
-                fullscreen
-                  ? "Thoát toàn màn hình (Esc)"
-                  : "Toàn màn hình khu thực hành"
-              }
-              onClick={onFullscreen}
-            >
-              {fullscreen ? (
-                <Minimize2 aria-hidden="true" />
-              ) : (
-                <Maximize2 aria-hidden="true" />
-              )}
-              <span>
-                {fullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
-              </span>
-            </button>
-          )}
-          <button
-            className="primary"
-            disabled={!ready || !blocks.length || mode === 1}
-            hidden={mode === 1 || (mode === 2 && step < 0)}
-            onClick={() => {
-              say("");
-              run(step < 0 ? 0 : -1);
-            }}
-          >
-            {step < 0 ? (
-              <>
-                <Play /> Chạy
-              </>
-            ) : (
-              <>
-                <Square /> Dừng
-              </>
-            )}
-          </button>
-        </div>
-      </header>
+          {actions}
+        </header>
+      )}
       {embedded && msg && (
         <p className="classwork-feedback" role="status">
           {msg}
@@ -596,7 +700,7 @@ export default function Traffic({
       {!embedded && editorTabs}
       <div
         ref={workspaceRef}
-        className={"workspace mode" + mode}
+        className={"workspace mode" + (mode === 0 ? 0 : 1)}
         data-layout={embedded ? layout : undefined}
         data-resizing={resizing || undefined}
         data-expanded={editorExpanded ? "editor" : undefined}
@@ -614,7 +718,7 @@ export default function Traffic({
           <header className="stationtitle">
             <h2>
               <Box />
-              Bàn micro:bit 3D
+              MicroLAB 3D
             </h2>
             <span className={Object.keys(faults).length ? "incomplete" : ""}>
               {Object.keys(faults).length
@@ -626,6 +730,7 @@ export default function Traffic({
           </header>
           <Bench
             compact={embedded}
+            actions={homework ? actions : undefined}
             angles={angles}
             fitRequest={fitRequest}
             key={embedded ? "classwork-bench" : session}
@@ -641,253 +746,234 @@ export default function Traffic({
             join={join}
             press={(p, n) => value(p, p.value === n ? 0 : n)}
           />
-          {board && mode !== 0 && (
-            <details className="weather" open={!activity && sessionId === "03"}>
-              <summary>Môi trường · {label(board)}</summary>
-              <div className="rack">
-                {["A", "B", "A+B", "Lắc"].map((title, i) => (
-                  <button
-                    key={title}
-                    aria-pressed={board.value === i + 1}
-                    onClick={() =>
-                      value(board, board.value === i + 1 ? 0 : i + 1)
-                    }
-                  >
-                    {title}
-                  </button>
-                ))}
-              </div>
-              <label>
-                Nhiệt độ {board.temperature ?? 25} °C{" "}
-                <input
-                  type="range"
-                  min="-10"
-                  max="50"
-                  value={board.temperature ?? 25}
-                  onChange={(e) =>
-                    update({
-                      links,
-                      items: items.map((b) =>
-                        b === board
-                          ? { ...b, temperature: +e.target.value }
-                          : b,
-                      ),
-                    })
-                  }
-                />
-              </label>
-              <label>
-                Hướng {board.heading ?? 0}°
-                <input
-                  type="range"
-                  min="0"
-                  max="359"
-                  value={board.heading ?? 0}
-                  onChange={(e) =>
-                    update({
-                      links,
-                      items: items.map((b) =>
-                        b === board ? { ...b, heading: +e.target.value } : b,
-                      ),
-                    })
-                  }
-                />
-              </label>
-              <label>
-                Ánh sáng {board.light ?? 128}{" "}
-                <input
-                  type="range"
-                  min="0"
-                  max="255"
-                  value={board.light ?? 128}
-                  onChange={(e) =>
-                    update({
-                      links,
-                      items: items.map((b) =>
-                        b === board ? { ...b, light: +e.target.value } : b,
-                      ),
-                    })
-                  }
-                />
-              </label>
-            </details>
-          )}
-          <div className="workstation-footer">
-            <div className="rack">
-              {active && (
-                <button onClick={() => remove(selected)}>
-                  Cất {label(active)}
-                </button>
-              )}
-              {from && (
-                <button
-                  onClick={() => {
-                    pick("");
-                    say("");
-                  }}
-                >
-                  Hủy nối
-                </button>
-              )}
-              <button
-                disabled={!links.length}
-                onClick={() => change({ links: links.slice(0, -1) })}
-              >
-                {embedded && <Trash2 aria-hidden="true" />}
-                Tháo dây cuối
-              </button>
-            </div>
-            <p className="workstation-help">
-              {embedded ? (
-                <>
-                  <Info aria-hidden="true" /> Kéo chuột phải để xoay, lăn chuột
-                  để zoom, kéo nền để di chuyển.
-                </>
-              ) : (
-                <>
-                  Kéo linh kiện ra khỏi bàn để xóa. Cuộn hoặc chụm hai ngón để
-                  thu phóng. Kéo chuột phải để xoay, kéo nền để di chuyển bàn.
-                  Đặt cạnh vàng micro:bit lên khe IObit trước khi nối dây. Có
-                  thể nối thẳng vào micro:bit.
-                </>
-              )}
-            </p>
-          </div>
-          <details className="workstation-details">
-            <summary>
-              {embedded && <Link2 aria-hidden="true" />} Dây đã nối (
-              {links.length}) {embedded && <ChevronDown aria-hidden="true" />}
-            </summary>
-            {links.map(([a, b], i) => (
-              <button
-                key={a + b}
-                onClick={() =>
-                  change({ links: links.filter((_, n) => i !== n) })
-                }
-              >
-                #{a} ↔ #{b} ×
-              </button>
-            ))}
-          </details>
-          {items
-            .filter((p) => p.kind >= 2)
-            .map((p) => (
-              <div className="sensor" key={p.id}>
-                <strong>{label(p)}</strong>
-                {p.kind === 2 ? (
-                  (lights[p.id] ?? [])
-                    .map(
-                      (l) =>
-                        ({ R: "Đỏ", Y: "Vàng", G: "Xanh" })[
-                          l as "R" | "Y" | "G"
-                        ],
-                    )
-                    .join(" · ") || "Tắt"
-                ) : p.kind === 6 ? (
-                  <span>
-                    {angles[p.id] === undefined
-                      ? "Chưa nối"
-                      : angles[p.id] + "°"}
-                  </span>
-                ) : p.kind === 7 ? (
-                  <span>
-                    {board
-                      ? "Từ trường tại bo #" +
-                        id +
-                        " · " +
-                        inputs[id]?.magnetic +
-                        " µT"
-                      : "Thêm micro:bit"}
-                  </span>
-                ) : p.kind >= 8 ? (
-                  <label>
-                    <select
-                      aria-label={"Ghép trục " + label(p)}
-                      value={p.drive ?? ""}
-                      onChange={(e) => {
-                        const motor = items.find(
-                          (s) => s.id === Number(e.target.value),
-                        );
-                        change({
-                          items: items.map((t) =>
-                            t === p
-                              ? mount(motor ? p : { ...p, x: p.x + 5 }, motor)
-                              : t,
-                          ),
-                        });
-                        fit((n) => n + 1);
-                      }}
-                    >
-                      <option value="">Chưa ghép</option>
-                      {items
-                        .filter((s) => s.kind === 6)
-                        .map((s) => (
-                          <option
-                            key={s.id}
-                            value={s.id}
-                            disabled={items.some(
-                              (t) => t !== p && t.drive === s.id,
-                            )}
-                          >
-                            {label(s)}
-                          </option>
-                        ))}
-                    </select>
-                    {p.drive &&
-                      (angles[p.drive] === undefined
-                        ? "Chưa nối"
-                        : angles[p.drive] === 0
-                          ? "Đóng"
-                          : "Mở " + angles[p.drive] + "°")}
-                  </label>
-                ) : p.kind === 5 ? (
-                  <label>
-                    {p.value ?? 30} cm
-                    <input
-                      type="range"
-                      min={2}
-                      max={100}
-                      value={p.value ?? 30}
-                      onChange={(e) => value(p, +e.target.value)}
-                    />
-                  </label>
-                ) : (
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={!!p.value}
-                      onChange={() => value(p, p.value ? 0 : 1)}
-                    />{" "}
-                    {p.kind === 3 ? "Mưa" : "Tín hiệu IR"}
-                  </label>
+          <BenchUtilities popup={!!homework}>
+            {homework && (
+              <header>
+                <strong>Thử mạch 3D</strong>
+                {homework.kit && (
+                  <button onClick={() => reset(initial)}>Lắp lại mạch</button>
                 )}
-                {faults[p.id] && <small>{faults[p.id]}</small>}
-              </div>
-            ))}
-          <details className="workstation-details">
-            <summary>
-              {embedded && <Lightbulb aria-hidden="true" />} Gợi ý lắp mạch ảo{" "}
-              {embedded && <ChevronDown aria-hidden="true" />}
-            </summary>
-            <p>
-              Kéo linh kiện lên bàn. Chọn hai chân để nối dây, chọn lại để tháo.
-              Trong MindBlocks, bấm Cờ xanh để chạy.
-            </p>
-            <p>
-              Servo mô phỏng dùng IObit. Nối GND → GND, VCC → 5V và SIG → P2.
-              Kéo bản lề cửa hoặc đầu thanh chắn lên servo, hoặc chọn servo bên
-              dưới bàn. Trong nhóm micro:bit, chọn lệnh xoay servo P2 đến 0° để
-              đóng, 90° để mở.
-            </p>
-            <p>
-              Thử làm cổng bãi xe bằng cách thay cánh cửa ở buổi 07 bằng thanh
-              chắn và ghép với servo. Nam châm không cần dây.
-            </p>
-            Đèn dùng GND → GND, P0 → G, P1 → Y, P2 → R. Mưa và IR dùng 3V → VCC,
-            GND → GND, DO → chân tín hiệu. Bộ mưa cần D1 → IN1, D2 → IN2. Cảm
-            biến khoảng cách dùng 5V → VCC, GND → GND, Echo → R1, R2 → GND, Trig
-            và OUT đến hai chân tín hiệu khác nhau. Chỉ dùng trong mô phỏng.
-          </details>
+                <button
+                  popoverTarget="homework-test"
+                  popoverTargetAction="hide"
+                >
+                  Đóng
+                </button>
+              </header>
+            )}
+            {board && mode !== 0 && (
+              <details
+                className="weather"
+                open={!activity && sessionId === "03"}
+              >
+                <summary>Môi trường · {label(board)}</summary>
+                <div className="rack">
+                  {["A", "B", "A+B", "Lắc"].map((title, i) => (
+                    <button
+                      key={title}
+                      aria-pressed={board.value === i + 1}
+                      onClick={() =>
+                        value(board, board.value === i + 1 ? 0 : i + 1)
+                      }
+                    >
+                      {title}
+                    </button>
+                  ))}
+                </div>
+                <label>
+                  Nhiệt độ {board.temperature ?? 25} °C{" "}
+                  <input
+                    type="range"
+                    min="-10"
+                    max="50"
+                    value={board.temperature ?? 25}
+                    onChange={(e) =>
+                      update({
+                        links,
+                        items: items.map((b) =>
+                          b === board
+                            ? { ...b, temperature: +e.target.value }
+                            : b,
+                        ),
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  Hướng {board.heading ?? 0}°
+                  <input
+                    type="range"
+                    min="0"
+                    max="359"
+                    value={board.heading ?? 0}
+                    onChange={(e) =>
+                      update({
+                        links,
+                        items: items.map((b) =>
+                          b === board ? { ...b, heading: +e.target.value } : b,
+                        ),
+                      })
+                    }
+                  />
+                </label>
+                <label>
+                  Ánh sáng {board.light ?? 128}{" "}
+                  <input
+                    type="range"
+                    min="0"
+                    max="255"
+                    value={board.light ?? 128}
+                    onChange={(e) =>
+                      update({
+                        links,
+                        items: items.map((b) =>
+                          b === board ? { ...b, light: +e.target.value } : b,
+                        ),
+                      })
+                    }
+                  />
+                </label>
+              </details>
+            )}
+            {benchActions}
+            <details className="workstation-details">
+              <summary>
+                {embedded && <Link2 aria-hidden="true" />} Dây đã nối (
+                {links.length}) {embedded && <ChevronDown aria-hidden="true" />}
+              </summary>
+              {links.map(([a, b], i) => (
+                <button
+                  key={a + b}
+                  onClick={() =>
+                    change({ links: links.filter((_, n) => i !== n) })
+                  }
+                >
+                  #{a} ↔ #{b} ×
+                </button>
+              ))}
+            </details>
+            {items
+              .filter((p) => p.kind >= 2)
+              .map((p) => (
+                <div className="sensor" key={p.id}>
+                  <strong>{label(p)}</strong>
+                  {p.kind === 2 ? (
+                    (lights[p.id] ?? [])
+                      .map(
+                        (l) =>
+                          ({ R: "Đỏ", Y: "Vàng", G: "Xanh" })[
+                            l as "R" | "Y" | "G"
+                          ],
+                      )
+                      .join(" · ") || "Tắt"
+                  ) : p.kind === 6 ? (
+                    <span>
+                      {angles[p.id] === undefined
+                        ? "Chưa nối"
+                        : angles[p.id] + "°"}
+                    </span>
+                  ) : p.kind === 7 ? (
+                    <span>
+                      {board
+                        ? "Từ trường tại bo #" +
+                          id +
+                          " · " +
+                          inputs[id]?.magnetic +
+                          " µT"
+                        : "Thêm micro:bit"}
+                    </span>
+                  ) : p.kind >= 8 ? (
+                    <label>
+                      <select
+                        aria-label={"Ghép trục " + label(p)}
+                        value={p.drive ?? ""}
+                        onChange={(e) => {
+                          const motor = items.find(
+                            (s) => s.id === Number(e.target.value),
+                          );
+                          change({
+                            items: items.map((t) =>
+                              t === p
+                                ? mount(motor ? p : { ...p, x: p.x + 5 }, motor)
+                                : t,
+                            ),
+                          });
+                          fit((n) => n + 1);
+                        }}
+                      >
+                        <option value="">Chưa ghép</option>
+                        {items
+                          .filter((s) => s.kind === 6)
+                          .map((s) => (
+                            <option
+                              key={s.id}
+                              value={s.id}
+                              disabled={items.some(
+                                (t) => t !== p && t.drive === s.id,
+                              )}
+                            >
+                              {label(s)}
+                            </option>
+                          ))}
+                      </select>
+                      {p.drive &&
+                        (angles[p.drive] === undefined
+                          ? "Chưa nối"
+                          : angles[p.drive] === 0
+                            ? "Đóng"
+                            : "Mở " + angles[p.drive] + "°")}
+                    </label>
+                  ) : p.kind === 5 ? (
+                    <label>
+                      {p.value ?? 30} cm
+                      <input
+                        type="range"
+                        min={2}
+                        max={100}
+                        value={p.value ?? 30}
+                        onChange={(e) => value(p, +e.target.value)}
+                      />
+                    </label>
+                  ) : (
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={!!p.value}
+                        onChange={() => value(p, p.value ? 0 : 1)}
+                      />{" "}
+                      {p.kind === 3 ? "Mưa" : "Tín hiệu IR"}
+                    </label>
+                  )}
+                  {faults[p.id] && <small>{faults[p.id]}</small>}
+                </div>
+              ))}
+            <details className="workstation-details">
+              <summary>
+                {embedded && <Lightbulb aria-hidden="true" />} Gợi ý lắp mạch ảo{" "}
+                {embedded && <ChevronDown aria-hidden="true" />}
+              </summary>
+              <p>
+                Kéo linh kiện lên bàn. Chọn hai chân để nối dây, chọn lại để
+                tháo. Trong MindBlocks, bấm {mode === 2 ? "Chạy" : "Cờ xanh"} để
+                thử chương trình.
+              </p>
+              <p>
+                Servo mô phỏng dùng IObit. Nối GND → GND, VCC → 5V và SIG → P2.
+                Kéo bản lề cửa hoặc đầu thanh chắn lên servo, hoặc chọn servo
+                bên dưới bàn. Trong nhóm micro:bit, chọn lệnh xoay servo P2 đến
+                0° để đóng, 90° để mở.
+              </p>
+              <p>
+                Thử làm cổng bãi xe bằng cách thay cánh cửa ở buổi 07 bằng thanh
+                chắn và ghép với servo. Nam châm không cần dây.
+              </p>
+              Đèn dùng GND → GND, P0 → G, P1 → Y, P2 → R. Mưa và IR dùng 3V →
+              VCC, GND → GND, DO → chân tín hiệu. Bộ mưa cần D1 → IN1, D2 → IN2.
+              Cảm biến khoảng cách dùng 5V → VCC, GND → GND, Echo → R1, R2 →
+              GND, Trig và OUT đến hai chân tín hiệu khác nhau. Chỉ dùng trong
+              mô phỏng.
+            </details>
+          </BenchUtilities>
         </section>
         {embedded && (
           <div
@@ -976,50 +1062,27 @@ export default function Traffic({
               </div>
             </div>
           )}
-          {(!embedded || mode !== 1) && editorTarget}
-          {mode === 1 &&
+          {!embedded && editorTarget}
+          {mode !== 0 &&
             (boards.length ? boards.map((b) => b.id) : [0]).map((n) => (
               <div
                 className="editor-program"
-                key={session + "." + n}
+                key={session + "." + n + "." + mode}
                 hidden={n !== id}
               >
                 <MindBlocks
+                  makecode={mode === 2}
                   storageSuffix={suffix}
                   sessionId={sessionId}
                   board={design.draftBoard === n ? 0 : n}
                   inputs={inputs[n] ?? {}}
                   active
                   controls={embedded ? editorTarget : undefined}
-                  initialBlocks={activity?.blocks}
+                  initialBlocks={homework ? blankBlocks : activity?.blocks}
                   output={(state) => write((prev) => ({ ...prev, [n]: state }))}
                 />
               </div>
             ))}{" "}
-          {pxt && (
-            <div className="editor-program" hidden={mode !== 2}>
-              <h2>Microsoft MakeCode</h2>
-              <MakeCode
-                key={key}
-                sessionId={sessionId + suffix}
-                code={
-                  trafficActivity
-                    ? source(
-                        blocks.length
-                          ? blocks
-                          : (activity?.lampBlocks ?? sample.blocks),
-                      )
-                    : (activity?.code ??
-                      starterCode[sessionId] ??
-                      "basic.forever(function () {\n})")
-                }
-                active={mode === 2}
-                board={id}
-                inputs={inputs[id] ?? {}}
-                output={(state) => write({ [id]: state })}
-              />
-            </div>
-          )}{" "}
           <div hidden={mode !== 0}>
             <h2>Lập trình đèn</h2>
             <p>

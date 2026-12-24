@@ -364,7 +364,10 @@ function LessonProgram({ lesson }: { lesson: Lesson }) {
           Scratch
         </button>
       </div>
-      <div className={`intro-program-content${scratch ? " is-scratch" : ""}`}>
+      <div
+        key={scratch ? "scratch" : "makecode"}
+        className={`intro-program-content${scratch ? " is-scratch" : ""}`}
+      >
         <div className="intro-instructions">
           <h3>
             {scratch ? "Thử chương trình với Scratch" : "Nạp bài vào micro:bit"}
@@ -616,40 +619,6 @@ export function LessonPage({
           </button>
         </div>
       </div>
-      {mode === "guide" && (
-        <header
-          className={`intro-banner intro-uploaded-banner${intro ? "" : " intro-wide-banner"}`}
-          data-banner={lesson.id}
-        >
-          <Image
-            className="connection-banner-full-image"
-            src={presentation.banner}
-            width={presentation.bannerWidth}
-            height={presentation.bannerHeight}
-            alt=""
-            aria-hidden="true"
-            unoptimized
-            priority
-          />
-          <div className="connection-banner-content">
-            <h1>
-              {presentation.titleLead} <span>{presentation.titleAccent}</span>
-            </h1>
-            <p>{lesson.subtitle}.</p>
-            <button
-              type="button"
-              onClick={() =>
-                document
-                  .getElementById("chuong-trinh")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
-              }
-            >
-              <CodeXml aria-hidden="true" />
-              Xem chương trình
-            </button>
-          </div>
-        </header>
-      )}
       <div
         id={`${tabId}-guide-panel`}
         role="tabpanel"
@@ -663,10 +632,24 @@ export function LessonPage({
           <div className="intro-assembly-top">
             <div className="intro-model">{viewer}</div>
             <aside className="intro-steps">
-              <h2>
-                <Target aria-hidden="true" />
-                Các bước thực hành
-              </h2>
+              <div className="steps-title-row">
+                <h2>
+                  <Target aria-hidden="true" />
+                  Các bước thực hành
+                </h2>
+                {mode === "guide" && (
+                  <button
+                    className="mast-program"
+                    onClick={() =>
+                      document
+                        .getElementById("chuong-trinh")
+                        ?.scrollIntoView({ behavior: "smooth" })
+                    }
+                  >
+                    <CodeXml size={17} /> Xem chương trình
+                  </button>
+                )}
+              </div>
               <nav
                 ref={stepsRef}
                 aria-label={`Các bước Bài ${presentation.number}`}

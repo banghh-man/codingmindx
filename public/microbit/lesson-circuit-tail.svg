@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 144" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="fade">
+      <stop offset=".56" stop-color="white"/>
+      <stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <mask id="blend"><rect width="256" height="144" fill="url(#fade)"/></mask>
+    <g id="plug">
+      <path d="M0 0H14" stroke="#cf963e" stroke-width="3" stroke-linecap="round"/>
+      <rect x="11" y="-5" width="23" height="10" rx="1.6" fill="#373340"/>
+      <path d="M13 -3H32" stroke="#777580"/>
+      <path d="M26 -2H30V2H26Z" fill="#b3adb2"/>
+    </g>
+  </defs>
+  <g mask="url(#blend)" fill="none" stroke-linejoin="round">
+    <g stroke="#c73652" stroke-width="2">
+      <path d="M32 12H76L98 34H142L167 9H256M9 62H68L86 44H150L170 24H256M89 69H153L179 43H256"/>
+      <g fill="white">
+        <circle cx="32" cy="12" r="4"/><circle cx="9" cy="62" r="4"/><circle cx="89" cy="69" r="4"/>
+      </g>
+    </g>
+    <g stroke="#767587" stroke-width="1.6">
+      <path d="M104 13H129L147 -5M46 85H105L126 106H172L203 75H256M24 105H85L110 130H195L235 90H256M68 115H32L3 144"/>
+      <g fill="white">
+        <circle cx="104" cy="13" r="3.5"/><circle cx="46" cy="85" r="4"/><circle cx="24" cy="105" r="4"/><circle cx="68" cy="115" r="3.5"/>
+      </g>
+    </g>
+    <path d="M36 34C90 34 94 63 148 55S213 8 256 14" stroke="white" stroke-width="8"/>
+    <path d="M36 34C90 34 94 63 148 55S213 8 256 14" stroke="#e90036" stroke-width="5"/>
+    <path d="M36 33C90 33 94 62 148 54S213 7 256 13" stroke="#ff8196"/>
+    <use href="#plug" x="3" y="34"/>
+    <path d="M124 92C183 92 183 54 256 54" stroke="#373340" stroke-width="5"/>
+    <use href="#plug" x="91" y="92"/>
+  </g>
+</svg>

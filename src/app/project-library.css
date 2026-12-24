@@ -1,0 +1,466 @@
+.videos.catalog-page .project-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: stretch;
+  border-radius: 20px 20px 0 0;
+  min-height: clamp(420px, 28vw, 600px);
+  margin-bottom: 0;
+  padding-bottom: var(--overlap);
+}
+.project-banner .showcase-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-position: center;
+  background-size: cover;
+}
+.project-banner .showcase-photo:before {
+  content: "";
+  position: absolute;
+  inset: -32px;
+  background: inherit;
+  filter: blur(22px);
+}
+.project-banner .showcase-photo img {
+  object-fit: cover;
+  object-position: center 49%;
+  mask-image: linear-gradient(90deg, transparent 40%, black 57%);
+  padding-left: 40%;
+}
+.project-banner .showcase-photo[data-project="vn31"] img {
+  object-position: center 45%;
+}
+.project-banner .showcase-photo[data-project="vn40"] img {
+  object-position: center 62%;
+}
+.project-banner .showcase-photo[data-project="arm"] img {
+  padding-left: 30%;
+  object-fit: contain;
+}
+.project-banner:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    92deg,
+    #090912fa 0%,
+    #0c0a13e6 23%,
+    #0b0a14ab 41%,
+    #08081224 66%,
+    transparent 82%
+  );
+}
+.project-banner .showcase-copy {
+  width: 49%;
+  background: none;
+  padding: clamp(32px, 3vw, 64px);
+  padding-right: 0;
+}
+.learning-shell .lab .videos .project-banner h1 {
+  font-size: 14px;
+  color: white;
+  letter-spacing: 0.08em;
+}
+.project-banner h1 svg,
+.project-banner h1 span {
+  color: #ff5178;
+}
+.learning-shell .lab .videos .showcase-story h2 {
+  font-size: clamp(36px, 3.2vw, 66px);
+  margin: 24px 0 16px;
+  text-wrap: balance;
+}
+.showcase-story em {
+  color: #ff416a;
+}
+.project-banner .showcase-story p {
+  max-width: 46ch;
+  line-height: 1.65;
+  text-shadow: 0 1px 5px #0005;
+}
+.project-banner .slide-tools {
+  gap: 12px;
+}
+.project-banner .slide-bars {
+  width: min(40%, 250px);
+}
+.project-banner .slide-bars button {
+  min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-banner .showcase-photo {
+    animation: course-reveal 0.55s ease;
+  }
+  .project-banner .showcase-photo img {
+    animation: none;
+  }
+}
+.learning-workspace.catalog-redesign .lab .videos {
+  max-width: 2400px;
+  --red: #f20d4e;
+  --ink: #171717;
+  --line: #eaeaea;
+  --overlap: clamp(26px, 2.4vw, 54px);
+  --gutter: clamp(14px, 1.8vw, 40px);
+}
+.videos.catalog-page .video-library {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  position: relative;
+  margin-top: calc(-1 * var(--overlap));
+  padding: 14px var(--gutter);
+  background: linear-gradient(175deg, #fffefefa, #f9f9fc);
+  border-radius: var(--overlap);
+  box-shadow: 0 12px 34px #28213b0b;
+  gap: 12px clamp(12px, 1.3vw, 32px);
+  margin-bottom: 0;
+}
+.lab .videos .library-heading h2 {
+  font-size: 23px;
+  white-space: nowrap;
+  gap: 8px;
+}
+.library-heading span {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.learning-shell.learning-workspace .lab .videos .video-library .topics {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+  grid-column: auto;
+  grid-row: auto;
+  gap: 8px;
+  padding: 12px;
+  background: white;
+  box-shadow: 0 4px 22px #3610300a;
+  border-radius: 42px;
+  scrollbar-width: thin;
+  scrollbar-color: #ddd transparent;
+}
+.learning-shell.learning-workspace .lab .videos .video-library .topics button {
+  flex: none;
+  white-space: nowrap;
+  font-size: 14px;
+  min-height: 42px;
+  padding: 8px 13px;
+}
+.learning-shell.learning-workspace
+  .lab
+  .videos
+  .video-library
+  .topics
+  button:not([aria-pressed="true"]):hover {
+  color: var(--red);
+  background: #fff4f7;
+}
+.learning-shell.learning-workspace .lab .videos .video-library .video-filters {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.learning-shell.learning-workspace
+  .lab
+  .videos
+  .video-library
+  .video-filters
+  :is(label, select) {
+  min-height: 48px;
+  height: 48px;
+  background: #f0f0f4;
+  border: 1px solid #e4e4ea;
+  border-radius: 32px;
+  font-size: 14px;
+}
+.learning-shell.learning-workspace .lab .videos .video-filters label {
+  flex: 1;
+  width: clamp(220px, 18vw, 290px);
+  padding: 0 12px;
+  gap: 8px;
+}
+.learning-shell.learning-workspace .lab .videos .video-filters input {
+  font-size: 14px;
+}
+.part-filter {
+  position: relative;
+}
+.part-filter svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.learning-shell.learning-workspace
+  .lab
+  .videos
+  .video-library
+  .part-filter
+  select {
+  padding-left: 38px;
+  width: 100%;
+}
+.videos .library-notice {
+  margin: 12px var(--gutter);
+  padding: 0;
+  border: 0;
+}
+
+.learning-shell.learning-workspace .lab .videos .video-grid .video-card {
+  padding: 8px;
+  border: 1px solid #dcdde4;
+  background: white;
+  box-shadow: 0 4px 14px #1713220d;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.videos .video-card .poster {
+  border-radius: 14px;
+  flex: none;
+}
+.videos .video-card .watch-icon {
+  left: 12px;
+  right: auto;
+}
+.video-time {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #08080bd9;
+  color: white;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.lab .videos .video-grid .video-card .video-caption {
+  padding: 16px 10px 10px;
+  gap: 8px;
+}
+.lab .videos .video-grid .video-card .channel-name {
+  border: 0;
+  color: #737373;
+  padding-top: 4px;
+}
+.lab .videos .video-grid .video-card:hover strong {
+  color: var(--red);
+}
+@media (max-width: 1250px) {
+  .videos.catalog-page .video-library {
+    grid-template-columns: auto 1fr;
+  }
+  .learning-shell.learning-workspace .lab .videos .video-library .topics {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .learning-shell.learning-workspace
+    .lab
+    .videos
+    .video-library
+    .video-filters {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@media (max-width: 1024px) {
+  .learning-shell.learning-workspace .lab .videos .video-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .project-banner .showcase-copy {
+    width: 59%;
+  }
+  .project-banner .showcase-photo {
+    aspect-ratio: auto;
+  }
+}
+@media (max-width: 760px) {
+  .videos.catalog-page .video-library {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-shell.learning-workspace
+    .lab
+    .videos
+    .video-library
+    .video-filters {
+    grid-column: 1;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-shell.learning-workspace
+    .lab
+    .videos
+    .video-library
+    .video-filters
+    label {
+    width: 100%;
+    max-width: none;
+  }
+  .videos.catalog-page .project-banner {
+    min-height: 460px;
+  }
+  .project-banner .showcase-copy {
+    width: 100%;
+    padding: 178px 20px 18px;
+  }
+  .project-banner .showcase-photo img,
+  .project-banner .showcase-photo[data-project="arm"] img {
+    padding: 0;
+    height: 56% !important;
+    mask-image: linear-gradient(black 55%, transparent 100%);
+  }
+  .project-banner:before {
+    background: linear-gradient(
+      0deg,
+      #090912 0%,
+      #090912ea 38%,
+      #090912a8 61%,
+      transparent 89%
+    );
+  }
+  .learning-shell .lab .videos .showcase-story h2 {
+    font-size: 30px;
+    margin: 12px 0;
+  }
+  .project-banner .showcase-story p {
+    font-size: 15px;
+  }
+  .project-banner .slide-tools {
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  .project-banner .slide-bars {
+    order: 5;
+    width: 100%;
+    height: 14px;
+  }
+  .project-banner .slide-tools > button:last-child {
+    margin-left: auto;
+  }
+  .learning-shell .lab .videos .project-banner h1 {
+    font-size: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .learning-shell.learning-workspace .lab .videos .video-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.project-banner h1 b {
+  color: #ff4272;
+}
+.project-banner .showcase-copy {
+  background: radial-gradient(
+    ellipse at left bottom,
+    #e3155130,
+    transparent 50%
+  );
+  padding-left: clamp(32px, 3.6vw, 78px);
+}
+.lab .videos .library-heading h2 svg {
+  background: #ffdae6;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+}
+.library-heading {
+  padding-right: 18px;
+  border-right: 1px solid #dfdfe6;
+}
+.lab .videos .part-filter svg {
+  color: var(--red);
+}
+.lab .videos .video-library .topics button[aria-pressed="true"] {
+  box-shadow: 0 5px 14px #f20d4e26;
+}
+.learning-shell.learning-workspace .lab .videos .video-grid {
+  padding: 0 var(--gutter);
+  margin-top: 16px;
+  gap: clamp(16px, 1.5vw, 32px);
+}
+@media (min-width: 1025px) {
+  .learning-shell.learning-workspace .lab .videos .video-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.videos .video-card .poster {
+  box-shadow: 0 7px 20px #15152414;
+}
+@media (max-width: 1250px) {
+  .library-heading {
+    border: none;
+    padding: 0;
+  }
+}
+@media (max-width: 760px) {
+  .project-banner .showcase-copy {
+    padding-left: 20px;
+  }
+  .videos.catalog-page .video-library {
+    padding-block: 16px;
+  }
+  .videos .library-notice {
+    margin-block: 16px;
+  }
+}
+
+@media (min-width: 1251px) and (max-width: 1550px) {
+  .learning-shell.learning-workspace
+    .lab
+    .videos
+    .video-library
+    .topics
+    button {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+  .learning-shell.learning-workspace .lab .videos .video-library .topics {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  .videos.catalog-page .video-library {
+    column-gap: 12px;
+  }
+}
+@media (min-width: 1251px) and (max-width: 1420px) {
+  .learning-shell.learning-workspace
+    .lab
+    .videos
+    .video-library
+    .topics
+    button
+    svg {
+    display: none;
+  }
+}
+
+@media (min-width: 1551px) {
+  .learning-shell.learning-workspace
+    .lab
+    .videos
+    .video-library
+    .topics
+    button {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+}
+
+.learning-shell.learning-workspace
+  .lab
+  .videos
+  .video-grid
+  .video-card:is(:hover, :focus-visible) {
+  border-color: var(--red);
+  box-shadow: 0 6px 18px #ad003614;
+}
+.lab .videos .video-grid .video-card .channel-name {
+  border-top: 1px solid #ececf0;
+  padding-top: 12px;
+  color: #555560;
+}

@@ -7,7 +7,9 @@ export function LearningBreadcrumb({ current }: { current: string }) {
       <Link href="/" aria-label="Trang chủ">
         <Home aria-hidden="true" />
       </Link>
-      <Link href="/learn?view=catalog">Không gian học tập</Link>
+      <Link href="/forstudent">Khóa học Coding</Link>
+      <ChevronRight aria-hidden="true" />
+      <Link href="/forstudent/scratch/microbit">Scratch · micro:bit</Link>
       <ChevronRight aria-hidden="true" />
       <span aria-current="page">{current}</span>
     </nav>

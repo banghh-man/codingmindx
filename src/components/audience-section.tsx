@@ -114,6 +114,7 @@ export default function AudienceSection({
           </div>
         </div>
         <div
+          key={audience}
           id="audience-panel"
           className={`audience-panel audience-${audience}`}
           role="tabpanel"
@@ -193,9 +194,9 @@ export default function AudienceSection({
             <div className="audience-actions">
               <Link
                 className="btn btn-dark"
-                href={teacher ? "/learn?view=homework" : "/learn"}
+                href={teacher ? "/formentor" : "/forstudent"}
               >
-                {teacher ? "Khám phá học liệu" : "Vào bài học đầu tiên"}
+                {teacher ? "Không gian giáo viên" : "Chọn khóa học"}
                 <ArrowRight size={21} />
               </Link>
               {teacher && (

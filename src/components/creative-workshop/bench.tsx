@@ -36,6 +36,7 @@ const leds = ["R", "Y", "G"];
 import { pixels } from "./pixels";
 type Props = {
   compact?: boolean;
+  actions?: React.ReactNode;
   c: Circuit;
   fitRequest: number;
   remove: (id: number, snapshot: Circuit) => void;
@@ -52,6 +53,7 @@ type Props = {
 };
 export default function Bench({
   compact = false,
+  actions,
   fitRequest,
   c,
   update,
@@ -586,11 +588,24 @@ export default function Bench({
               ref={shelfButton}
               aria-expanded={shelfOpen}
               aria-controls={shelfId}
-              onClick={() => setShelfOpen(!shelfOpen)}
+              onClick={(event) => {
+                if (
+                  !shelfOpen &&
+                  !shelfPosition &&
+                  event.currentTarget.closest(".homework-lab")
+                ) {
+                  setShelfPosition({
+                    x: 16,
+                    y: event.currentTarget.getBoundingClientRect().bottom + 8,
+                  });
+                }
+                setShelfOpen(!shelfOpen);
+              }}
             >
               <LayoutGrid aria-hidden="true" />
               Kệ linh kiện
             </button>
+            {actions}
             <div className="bench-zoom-tools">
               <button
                 aria-label="Thu nhỏ"

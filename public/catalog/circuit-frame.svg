@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 190" preserveAspectRatio="none" fill="none">
+ <defs>
+  <g id="traces" stroke="#dc0036" stroke-width="1.2">
+   <path opacity=".28" d="M0 44h49l23 23h39l21 21h24M0 52h46l23 23h38l21 21h11M0 104h26l35-35M75 190v-28l35-35h40M86 190v-25l30-30h16"/>
+   <g opacity=".48" fill="#fff"><circle cx="159" cy="88" r="3"/><circle cx="142" cy="96" r="3"/><circle cx="153" cy="127" r="3"/><circle cx="135" cy="135" r="3"/></g>
+   <path stroke-width="2" opacity=".7" d="M14 26V14h12M14 164v12h12"/>
+  </g>
+ </defs>
+ <use href="#traces"/><use href="#traces" transform="translate(560 190) rotate(180)"/>
+</svg>

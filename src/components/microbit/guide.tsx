@@ -1,5 +1,6 @@
 "use client";
 
+import { courseUrl, courseRoot, readSection } from "./routes";
 import Brand from "@/components/brand";
 import {
   PanelLeftClose,
@@ -107,12 +108,10 @@ function Safety() {
 }
 
 export default function Guide({
-  lab = false,
   initialView = "",
   initialLesson = "",
   initialSession = "",
 }: {
-  lab?: boolean;
   initialView?: string;
   initialLesson?: string;
   initialSession?: string;
@@ -133,15 +132,12 @@ export default function Guide({
     } catch {}
   }
   const [extra, show] = useState(
-    lab
+    initialView === "studio"
       ? "Xưởng nghiên cứu"
-      : initialView === "studio"
-        ? "Xưởng nghiên cứu"
-        : initialView === "projects"
-          ? "Dự án thực tế"
-          : "",
+      : initialView === "projects"
+        ? "Dự án thực tế"
+        : "",
   );
-  const [initial, begin] = useState(0);
   const [workshop, setWorkshop] = useState(initialSession);
   function navigate(page: string, session = "") {
     updateAddress({
@@ -156,8 +152,6 @@ export default function Guide({
   }
   const [catalog, setCatalog] = useState(initialView === "catalog");
   const [practice, setPractice] = useState(initialView === "homework");
-  const [guideIndex, setGuideIndex] = useState(0);
-  const [guideStep, setGuideStep] = useState(0);
   const [index, setIndex] = useState(
       Math.max(
         0,
@@ -166,20 +160,23 @@ export default function Guide({
     ),
     [step, setStep] = useState(0);
   const lesson = lessons[index];
-
+  const presentation = lessonPresentations[lesson.id];
   function updateAddress(values: Record<string, string>) {
-    const address = "/learn?" + new URLSearchParams(values).toString();
+    const address = courseUrl(values);
     if (window.location.pathname + window.location.search !== address)
       window.history.pushState(null, "", address);
   }
   useEffect(() => {
     function restoreAddress() {
       const params = new URLSearchParams(window.location.search);
-      const view = params.get("view");
+      const { view, lesson: restoredLesson } =
+        readSection(
+          window.location.pathname.slice(courseRoot.length + 1) || undefined,
+        ) ?? {};
       setCatalog(view === "catalog");
       setPractice(view === "homework");
       show(
-        view === "studio" || window.location.pathname === "/lab"
+        view === "studio"
           ? "Xưởng nghiên cứu"
           : view === "projects"
             ? "Dự án thực tế"
@@ -189,7 +186,7 @@ export default function Guide({
       setIndex(
         Math.max(
           0,
-          lessons.findIndex((item) => item.id === params.get("lesson")),
+          lessons.findIndex((item) => item.id === restoredLesson),
         ),
       );
       setStep(0);
@@ -216,132 +213,129 @@ export default function Guide({
     setStep(0);
     window.scrollTo(0, 0);
   }
-  function openLessonMaterials(i: number) {
-    choose(i);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() =>
-        document.getElementById("lesson-materials")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        }),
-      ),
-    );
-  }
-  function openCourseMaterials() {
-    updateAddress({ view: "homework" });
-    setGuideIndex(index);
-    setGuideStep(step);
-    show("");
-    begin(0);
-    setPractice(true);
-    setCatalog(false);
-    window.scrollTo(0, 0);
-  }
-  function returnToCourse() {
-    updateAddress({ lesson: lessons[guideIndex].id });
-    setPractice(false);
-    setCatalog(false);
-    setIndex(guideIndex);
-    setStep(guideStep);
-    window.scrollTo(0, 0);
-  }
   const catalogPage = catalog && !practice && !extra;
   const connectionPage = !catalog && !practice && !extra;
-  const horizontalCoursePage = catalogPage || connectionPage;
+  const horizontalCoursePage = extra !== "Xưởng nghiên cứu";
   const courseIcons = [Cable, CourseTrafficIcon, CloudRain, Radio, Ruler];
   function openHomework() {
     updateAddress({ view: "homework" });
     show("");
     setCatalog(false);
-    begin(0);
     setPractice(true);
     window.scrollTo(0, 0);
   }
   return (
     <div
-      className={`learning-shell learning-workspace${horizontalCoursePage ? " catalog-redesign" : ""}${connectionPage ? " connection-redesign" : ""}`}
+      className={`learning-shell learning-workspace${horizontalCoursePage ? " catalog-redesign" : ""}${horizontalCoursePage ? " connection-redesign" : ""}`}
     >
-      <header className="learning-topbar">
-        <Link
-          href="/"
-          className="learning-brand"
-          aria-label="mindX · micro Lab, trang chủ"
-        >
-          <Brand />
-        </Link>
-        <div>
-          <Link href="/">Trang chủ</Link>
-          <Link href="/learn?view=homework">Bài tập về nhà</Link>
-          <Link href="/lab">
-            Xưởng sáng tạo <ArrowRight size={14} />
-          </Link>
-        </div>
-      </header>
-      {horizontalCoursePage && (
-        <nav className="catalog-course-nav" aria-label="Điều hướng khóa học">
-          <button
-            type="button"
-            aria-current={catalogPage ? "page" : undefined}
-            onClick={() => choose(-1)}
+      <div className={connectionPage ? "lesson-mast" : "contents"}>
+        {connectionPage && (
+          <div
+            key={lesson.id}
+            className="lesson-mast-art"
+            data-tail={lesson.id}
+            style={{
+              backgroundImage: "url(" + presentation.banner + ")",
+            }}
           >
-            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <rect
-                x="4"
-                y="3"
-                width="24"
-                height="26"
-                rx="4"
-                stroke="currentColor"
-                strokeWidth="2.2"
-              />
-              {Array.from({ length: 25 }, (_, i) => (
-                <circle
-                  key={i}
-                  cx={10 + (i % 5) * 3}
-                  cy={9 + Math.floor(i / 5) * 3.3}
-                  r=".85"
-                  fill="currentColor"
+            <h1>
+              {presentation.titleLead} <span>{presentation.titleAccent}</span>
+            </h1>
+            <p>{lesson.subtitle}.</p>
+          </div>
+        )}
+        <header className="learning-topbar">
+          <Link
+            href="/"
+            className="learning-brand"
+            aria-label="mindX · microLAB, trang chủ"
+          >
+            <Brand />
+          </Link>
+          <div>
+            <Link href="/">Trang chủ</Link>
+            <Link href="/forstudent/scratch/microbit/homework">
+              Bài tập về nhà
+            </Link>
+            <Link href="/forstudent/scratch/microbit/homework">
+              Xưởng sáng tạo <ArrowRight size={14} />
+            </Link>
+          </div>
+        </header>
+        {horizontalCoursePage && (
+          <nav className="catalog-course-nav" aria-label="Điều hướng khóa học">
+            <button
+              type="button"
+              aria-current={catalogPage ? "page" : undefined}
+              onClick={() => choose(-1)}
+            >
+              <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect
+                  x="4"
+                  y="3"
+                  width="24"
+                  height="26"
+                  rx="4"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
                 />
-              ))}
-            </svg>
-            <span>
-              <small>Bài 00</small>
-              <strong>Giới thiệu linh kiện</strong>
-            </span>
-          </button>
-          {lessons.map((item, i) => {
-            const Icon = courseIcons[i];
-            return (
-              <button
-                type="button"
-                key={item.id}
-                aria-current={
-                  connectionPage && i === index ? "page" : undefined
-                }
-                onClick={() => choose(i)}
-              >
-                <Icon aria-hidden="true" />
-                <span>
-                  <small>Bài 0{i + 1}</small>
-                  <strong>{item.name}</strong>
-                </span>
-              </button>
-            );
-          })}
-          <button type="button" onClick={() => navigate("Dự án thực tế")}>
-            <Rocket aria-hidden="true" />
-            <span>
-              <strong>Dự án thực tế</strong>
-            </span>
-          </button>
-          <button type="button" onClick={openHomework}>
-            <ClipboardList aria-hidden="true" />
-            <span>
-              <strong>Bài tập về nhà</strong>
-            </span>
-          </button>
-        </nav>
-      )}
+                {Array.from({ length: 25 }, (_, i) => (
+                  <circle
+                    key={i}
+                    cx={10 + (i % 5) * 3}
+                    cy={9 + Math.floor(i / 5) * 3.3}
+                    r=".85"
+                    fill="currentColor"
+                  />
+                ))}
+              </svg>
+              <span>
+                <small>Bài 00</small>
+                <strong>Giới thiệu linh kiện</strong>
+              </span>
+            </button>
+            {lessons.map((item, i) => {
+              const Icon = courseIcons[i];
+              return (
+                <button
+                  type="button"
+                  key={item.id}
+                  aria-current={
+                    connectionPage && i === index ? "page" : undefined
+                  }
+                  onClick={() => choose(i)}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>
+                    <small>Bài 0{i + 1}</small>
+                    <strong>{item.name}</strong>
+                  </span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              aria-current={extra === "Dự án thực tế" ? "page" : undefined}
+              onClick={() => navigate("Dự án thực tế")}
+            >
+              <Rocket aria-hidden="true" />
+              <span>
+                <strong>Dự án thực tế</strong>
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-current={practice ? "page" : undefined}
+              onClick={openHomework}
+            >
+              <ClipboardList aria-hidden="true" />
+              <span>
+                <strong>Bài tập về nhà</strong>
+              </span>
+            </button>
+          </nav>
+        )}
+      </div>
       <div
         className={
           "lab nav-" +
@@ -382,7 +376,6 @@ export default function Guide({
                   updateAddress({ view: "homework" });
                   show("");
                   setCatalog(false);
-                  begin(0);
                   setPractice(true);
                 } else choose(value === "catalog" ? -1 : Number(value));
               }}
@@ -469,7 +462,6 @@ export default function Guide({
               onClick={() => {
                 updateAddress({ view: "homework" });
                 show("");
-                begin(0);
                 setPractice(true);
                 window.scrollTo(0, 0);
               }}
@@ -512,12 +504,7 @@ export default function Guide({
         ) : extra ? (
           <Projects />
         ) : practice ? (
-          <Practice
-            initial={initial}
-            lab={(session) => navigate("Xưởng nghiên cứu", session)}
-            onMaterial={openLessonMaterials}
-            returnToCourse={returnToCourse}
-          />
+          <Practice />
         ) : catalog ? (
           <Catalog />
         ) : (
@@ -526,7 +513,7 @@ export default function Guide({
             lesson={lesson}
             step={step}
             onStep={change}
-            onPractice={openCourseMaterials}
+            onPractice={openHomework}
             viewer={
               <Viewer
                 lesson={lesson}

@@ -1,185 +1,200 @@
-import { Extras } from "./projects";
-import { useState } from "react";
-import {
-  Blocks,
-  CodeXml,
-  Download,
-  Cable,
-  Lightbulb,
-  ExternalLink,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import { X, ChevronRight, Download, ChevronLeft } from "lucide-react";
+import { useCoachPosition } from "./use-coach-position";
 import { course } from "./course";
-import { lessons } from "./lessons";
+import { homework, kits, taskTypes } from "./homework";
 import { LearningBreadcrumb } from "./learning-breadcrumb";
 
-export function Practice({
-  initial,
-  lab,
-  onMaterial,
-  returnToCourse,
-}: {
-  initial: number;
-  lab: (session: string) => void;
-  onMaterial: (index: number) => void;
-  returnToCourse?: () => void;
-}) {
-  const [active, setActive] = useState(initial);
-  const item = course[active];
-  const base = "/microbit/buoi-" + item.n;
-  const materialLinks =
-    item.n === "07"
-      ? [
-          { index: 4, label: "Cảm biến khoảng cách" },
-          { index: 2, label: "Cảm biến mưa" },
-          { index: 3, label: "Cảm biến hồng ngoại" },
-        ]
-      : [
-          {
-            index: item.guide,
-            label: `Bài hướng dẫn · ${lessons[item.guide].name}`,
-          },
-        ];
+const Workshop = dynamic(() => import("../creative-workshop"), {
+  ssr: false,
+  loading: () => <p role="status">Đang mở bàn thực hành…</p>,
+});
+
+export function Practice() {
+  const { host, moved, events, reset } = useCoachPosition();
+  const [selection, select] = useState<{
+    session: string;
+    task: number;
+  } | null>(null);
+  const [step, setStep] = useState(0);
+  const [hint, setHint] = useState(false);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [savedDraft, setSavedDraft] = useState(0);
+  const current = selection && homework[selection.session]?.[selection.task];
+  const session = selection?.session ?? "Tự do";
+  const task = selection?.task ?? -1;
+  function openDrawer() {
+    try {
+      setSavedDraft(
+        Number(localStorage.getItem("microLAB-last-free-draft")) || 0,
+      );
+    } catch {
+      setSavedDraft(0);
+    }
+    drawer.current?.showModal();
+  }
   return (
-    <main className="homework">
+    <main className="homework catalog-page homework-lab">
       <LearningBreadcrumb current="Bài tập về nhà" />
-      <header className="lab-title" data-banner="homework">
-        <div>
-          <div className="lab-overline">
-            Buổi {item.n} · {item.short}
-          </div>
-          <h1>Bài tập về nhà</h1>
-          <p>Chọn một buổi, làm bài chính rồi thử sức với phần mở rộng.</p>
-        </div>
-        <div className="lab-actions">
-          <Button variant="outline" onClick={returnToCourse}>
-            Quay lại hướng dẫn
-          </Button>
-          <Button variant="outline" asChild>
-            <a href="/microbit/bai-thuc-hanh.zip" download>
-              <Download />
-              Tải toàn bộ bài tập
-            </a>
-          </Button>
-        </div>
-      </header>
-      <nav aria-label="Chọn buổi học" className="practice-tabs">
-        {course.map((entry, i) => (
-          <button
-            key={entry.n}
-            aria-current={active === i ? "page" : undefined}
-            onClick={() => setActive(i)}
-          >
-            <small>Buổi </small>
-            {entry.n}
+      <h1 className="sr-only">Bài tập về nhà</h1>
+      <div ref={host} className="homework-coach">
+        <button
+          className="bot-trigger"
+          aria-label="MIBOT · Mở bài tập"
+          aria-haspopup="dialog"
+          {...events}
+          title="Chạm để mở bài tập, kéo để di chuyển MIBOT"
+          onClick={(e) => {
+            if (!e.detail || !moved.current) openDrawer();
+          }}
+        >
+          {!current && <span>Hãy chạm tôi để mở bài tập</span>}
+          <Image
+            src="/microbit/mibot-idle-animated-v1.webp"
+            alt="MIBOT"
+            draggable={false}
+            width={80}
+            height={80}
+            unoptimized
+          />
+        </button>
+        {current && !hint && (
+          <button className="resume-hint" onClick={() => setHint(true)}>
+            Xem hướng dẫn
           </button>
-        ))}
-      </nav>
-      <section key={item.n} className="practice-lesson" aria-live="polite">
-        <div className="practice-heading">
-          <div>
-            <div className="lab-overline">Bài tập chính · Buổi {item.n}</div>
-            <h2>{item.title}</h2>
-            <p>{item.goal}</p>
-          </div>
-          <Button onClick={() => lab(item.n)}>
-            Mở buổi {item.n} trong xưởng →
-          </Button>
-        </div>
-        <details className="homework-resources" id="tom-tat-bai">
-          <summary>
-            <Lightbulb /> Gợi ý, học liệu và đề bài
-          </summary>
-          <div className="practice-hint-content">
-            <p>{item.note}</p>
-            <div className="practice-material-links">
-              {materialLinks.map(({ index, label }) => (
-                <button
-                  className="practice-material-button"
-                  key={index}
-                  type="button"
-                  onClick={() => onMaterial(index)}
-                >
-                  <Cable />
-                  {label}
+        )}
+        {current && hint && (
+          <aside className="bot-hint" aria-live="polite">
+            <button
+              className="hint-close"
+              aria-label="Thu gọn hướng dẫn"
+              onClick={() => setHint(false)}
+            >
+              <X />
+            </button>
+            <small>
+              Buổi {session} · {taskTypes[task]}
+            </small>
+            <strong>{current.title}</strong>
+            <p className="kit-summary">{kits[current.kit]}</p>
+            <b>
+              {["Mục tiêu", "Lập trình", "Chạy thử"][step]} · {step + 1}/3
+            </b>
+            <p>{current.steps[step]}</p>
+            <div>
+              <button disabled={!step} onClick={() => setStep(step - 1)}>
+                <ChevronLeft />
+                Trước
+              </button>
+              {step < 2 ? (
+                <button onClick={() => setStep(step + 1)}>
+                  Tiếp theo <ChevronRight />
                 </button>
-              ))}
-              <a download href={base + ".txt"}>
-                Tải đề bài buổi {item.n} <Download />
-              </a>
-              <a download href="/microbit/hoc-vien.zip">
-                Gói bài tập học viên <Download />
-              </a>
+              ) : (
+                <button onClick={openDrawer}>Chọn bài khác</button>
+              )}
             </div>
-          </div>
-        </details>
-        <div className="lab-grid">
-          {[true, false].map((s) => {
-            const tool = s ? "Scratch" : "MakeCode",
-              Icon = s ? Blocks : CodeXml;
-            return (
-              <section className="lab-paper practice-card" key={tool}>
-                <h2>
-                  <Icon />
-                  {tool}
-                </h2>
-                <ol>
-                  {(s ? item.scratch : item.make).map((line, i) => (
-                    <li key={line}>
-                      <b>
-                        {
-                          [
-                            "1 · Chạy bài mẫu",
-                            "2 · Mở bài cho học viên",
-                            "3 · Tự kiểm tra",
-                          ][i]
-                        }
-                      </b>
-                      {line}
-                    </li>
-                  ))}
-                </ol>
-                <div className="lab-actions">
-                  <Button asChild>
-                    <a download href={base + (s ? ".sb3" : ".mkcd")}>
-                      <Download />
-                      Bài mẫu {s ? "(.sb3)" : "(.mkcd)"}
-                    </a>
-                  </Button>
-                  <Button variant="outline" asChild>
-                    <a download href={base + "-trong" + (s ? ".sb3" : ".mkcd")}>
-                      <Download />
-                      Bài cho học viên
-                    </a>
-                  </Button>
-                  <a
-                    target="_blank"
-                    rel="noreferrer"
-                    href={
-                      s
-                        ? "https://scratch.mit.edu/projects/editor/"
-                        : "https://makecode.microbit.org/"
-                    }
-                  >
-                    Mở {tool} <ExternalLink />
-                  </a>
-                </div>
-                <p>
-                  {s
-                    ? "Chọn Tập tin → Tải từ máy tính. Chọn Sân khấu hoặc nhân vật để xem mã. Dùng bàn phím để thử."
-                    : "Chọn Import → Import File. Chọn Blocks để ghép lệnh và chạy trên bo ảo."}
-                </p>
-                {!s && (
-                  <a download href={base + ".ts.txt"}>
-                    Tải mã để dán vào JavaScript
-                  </a>
-                )}
-              </section>
-            );
-          })}
-        </div>
-      </section>
-      <Extras key={active} index={active} />
+          </aside>
+        )}
+      </div>
+      <dialog
+        className="homework-drawer"
+        ref={drawer}
+        aria-label="Chọn bài tập về nhà"
+        onClick={(e) => {
+          if (
+            e.target === e.currentTarget &&
+            e.clientX < e.currentTarget.getBoundingClientRect().left
+          )
+            drawer.current?.close();
+        }}
+      >
+        <header>
+          <h2>Bài tập về nhà</h2>
+          <button
+            aria-label="Đóng danh sách"
+            onClick={() => drawer.current?.close()}
+          >
+            <X />
+          </button>
+        </header>
+        <button
+          className="saved-draft"
+          onClick={() => {
+            reset();
+            drawer.current?.close();
+          }}
+        >
+          Đưa MIBOT về góc trên phải
+        </button>
+        {savedDraft > 0 && (
+          <button
+            className="saved-draft"
+            onClick={() => {
+              select({ session: "Tự do", task: savedDraft });
+              setHint(false);
+              drawer.current?.close();
+            }}
+          >
+            Mở bàn tự do đã lưu
+          </button>
+        )}
+        {course.map((lesson) => (
+          <details
+            key={lesson.n}
+            open={selection ? session === lesson.n : lesson.n === "01"}
+          >
+            <summary>
+              Buổi {lesson.n} · {lesson.short}
+              <ChevronRight />
+            </summary>
+            {homework[lesson.n].map(({ title }, j) => (
+              <button
+                key={title}
+                aria-current={
+                  session === lesson.n && task === j ? "true" : undefined
+                }
+                onClick={() => {
+                  select({ session: lesson.n, task: j });
+                  setStep(0);
+                  setHint(true);
+                  drawer.current?.close();
+                  window.scrollTo(0, 0);
+                }}
+              >
+                <small>{taskTypes[j]}</small>
+                {title}
+              </button>
+            ))}
+          </details>
+        ))}
+        <a href="/microbit/bai-tap-microLAB.md" download>
+          <Download />
+          Tải 35 bài thực hành 3D
+        </a>
+        <a href="/microbit/bai-thuc-hanh.zip" download>
+          <Download />
+          Học liệu Scratch và MakeCode gốc
+        </a>
+      </dialog>
+      <div
+        className="lesson-classwork lesson-classwork-interactive"
+        key={session + "-" + task}
+        onPointerDownCapture={(event) => {
+          if (hint && (event.target as Element).closest(".workstation")) {
+            setHint(false);
+          }
+        }}
+      >
+        <Workshop
+          embedded
+          sessionId={session}
+          homework={{ task, kit: current?.kit }}
+          onSession={() => {}}
+        />
+      </div>
     </main>
   );
 }

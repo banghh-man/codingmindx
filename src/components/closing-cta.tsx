@@ -31,7 +31,7 @@ export default function ClosingCta() {
             <span>điều gì đó của</span>
             <span className="closing-title-accent">riêng mình?</span>
           </h2>
-          <p>Một bo mạch nhỏ. Vô vàn khả năng.</p>
+          <p>Chọn khóa học để bắt đầu dự án đầu tiên.</p>
         </div>
         <svg
           className="closing-cta-artwork"
@@ -78,7 +78,7 @@ export default function ClosingCta() {
           />
         </svg>
         <div className="closing-cta-action">
-          <Link className="closing-start-button" href="/learn">
+          <Link className="closing-start-button" href="/forstudent">
             Cùng bắt đầu thôi <ArrowRight aria-hidden="true" />
           </Link>
         </div>

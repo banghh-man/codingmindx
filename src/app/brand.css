@@ -76,3 +76,9 @@
     font-size: 18px;
   }
 }
+
+@media (max-width: 400px) {
+  .brand-lockup .brand-name.coding-space-name {
+    font-size: 17px;
+  }
+}

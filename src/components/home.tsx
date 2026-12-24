@@ -1,5 +1,6 @@
 "use client";
 
+import { courseUrl } from "@/components/microbit/routes";
 import Brand from "@/components/brand";
 import AudienceSection from "@/components/audience-section";
 import FaqSection from "@/components/faq-section";
@@ -261,37 +262,41 @@ export default function Home() {
           <Link
             href="/"
             className="brand"
-            aria-label="mindX · micro Lab, trang chủ"
+            aria-label="mindX · Coding Space, trang chủ"
           >
-            <Brand priority />
+            <Brand variant="coding-space" priority />
           </Link>
           <nav
             className={menu ? "main-nav open" : "main-nav"}
             aria-label="Điều hướng chính"
           >
-            <a href="#kham-pha" onClick={() => setMenu(false)}>
-              Khám phá
-            </a>
-            <a href="#lo-trinh" onClick={() => setMenu(false)}>
-              Lộ trình học
-            </a>
-            <a
-              href="#dong-hanh"
-              onClick={() => {
-                setAudience("teacher");
-                setMenu(false);
-              }}
-            >
-              Dành cho giáo viên
-            </a>
-            <Link href="/learn?view=homework" onClick={() => setMenu(false)}>
-              Bài tập về nhà
+            <Link href="/forstudent" onClick={() => setMenu(false)}>
+              Khóa học
             </Link>
-            <Link href="/lab" onClick={() => setMenu(false)}>
-              Xưởng sáng tạo
+            <Link href="/roadmap" onClick={() => setMenu(false)}>
+              Lộ trình học
+            </Link>
+            <a href="#lo-trinh" onClick={() => setMenu(false)}>
+              Bài học mẫu
+            </a>
+            <a href="#kham-pha" onClick={() => setMenu(false)}>
+              Dự án mẫu
+            </a>
+            <a href="#hoi-dap" onClick={() => setMenu(false)}>
+              Hỏi đáp
+            </a>
+            <Link href="/formentor" onClick={() => setMenu(false)}>
+              Dành cho giáo viên
+            </Link>
+            <Link
+              className="student-menu"
+              href="/forstudent"
+              onClick={() => setMenu(false)}
+            >
+              Vào học
             </Link>
           </nav>
-          <Link className="nav-cta" href="/learn">
+          <Link className="nav-cta" href="/forstudent">
             Vào học <ArrowUpRight size={16} />
           </Link>
           <button
@@ -308,7 +313,7 @@ export default function Home() {
         <section className="hero container">
           <div className="hero-copy">
             <span className="eyebrow hero-eyebrow">
-              <span className="status-dot" /> HỌC VÀ SÁNG TẠO CÙNG MICRO:BIT
+              <span className="status-dot" /> HỌC LẬP TRÌNH CÙNG MINDX
             </span>
             <h1>
               <span>Ý tưởng nhỏ.</span>
@@ -317,20 +322,16 @@ export default function Home() {
               </span>
             </h1>
             <p className="hero-lead">
-              Chạm vào thế giới công nghệ với micro:bit. Tự tay lắp mạch, viết
-              những dòng lệnh đầu tiên và biến ý tưởng của bạn thành hiện thực.
+              Từ những khối lệnh đầu tiên đến trò chơi, ứng dụng và website của
+              riêng bạn. Khám phá 5 khóa học tại Coding Space.
             </p>
             <div className="hero-actions">
-              <Link className="btn btn-dark" href="/learn">
-                Học bài đầu tiên <ArrowUpRight size={18} />
+              <Link className="btn btn-dark" href="/forstudent">
+                Tôi là học viên <ArrowUpRight size={18} />
               </Link>
-              <a
-                className="btn btn-text"
-                href="#dong-hanh"
-                onClick={() => setAudience("teacher")}
-              >
+              <Link className="btn btn-text" href="/formentor">
                 <Users size={18} /> Tôi là giáo viên <ArrowRight size={16} />
-              </a>
+              </Link>
             </div>
           </div>
           <HeroCarousel />
@@ -360,18 +361,16 @@ export default function Home() {
           </svg>
           <div className="section-heading">
             <div>
-              <p className="eyebrow">
-                TỪ BƯỚC ĐẦU TIÊN ĐẾN DỰ ÁN CỦA RIÊNG BẠN
-              </p>
+              <p className="eyebrow">LỘ TRÌNH ĐANG MỞ · SCRATCH</p>
               <h2>
-                Bắt đầu với một <span>bài học.</span>
+                Bắt đầu với <span>micro:bit.</span>
               </h2>
               <p className="section-intro">
                 Mới làm quen? Chọn bài 01 để tìm hiểu bo mạch. Đã có kinh
                 nghiệm? Chọn chủ đề bạn muốn thử.
               </p>
             </div>
-            <Link className="text-link" href="/learn?view=catalog">
+            <Link className="text-link" href="/forstudent/scratch/microbit">
               <Cpu size={25} />
               Xem bộ linh kiện <ArrowUpRight size={18} />
             </Link>
@@ -395,14 +394,14 @@ export default function Home() {
               {visible.length} bài hướng dẫn thực hành
             </span>
           </div>
-          <div className="lesson-grid">
+          <div key={filter} className="lesson-grid">
             {(filter === "Tất cả" && !expanded
               ? visible.slice(0, 3)
               : visible
             ).map((lesson) => (
               <Link
                 className="lesson-card"
-                href={`/learn?lesson=${lesson.id}`}
+                href={courseUrl({ lesson: lesson.id })}
                 key={lesson.id}
               >
                 <div className={`lesson-image ${lesson.color}`}>
@@ -460,7 +459,7 @@ export default function Home() {
         <section id="kham-pha" className="section container">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">MỘT Ý TƯỞNG, NHIỀU CÁCH KHÁM PHÁ</p>
+              <p className="eyebrow">TRẢI NGHIỆM MẪU · SCRATCH VỚI MICRO:BIT</p>
               <h2>
                 Học bằng cách <span>làm.</span>
               </h2>
@@ -472,7 +471,10 @@ export default function Home() {
             </p>
           </div>
           <div className="explore-grid">
-            <Link href="/learn" className="explore-card explore-main">
+            <Link
+              href="/forstudent/scratch/microbit/lesson1"
+              className="explore-card explore-main"
+            >
               <div className="card-top">
                 <span className="icon-tile">
                   <Box />
@@ -497,7 +499,10 @@ export default function Home() {
                 Khám phá lắp ráp 3D <ArrowRight size={17} />
               </span>
             </Link>
-            <Link href="/lab" className="explore-card explore-code">
+            <Link
+              href="/forstudent/scratch/microbit/studio"
+              className="explore-card explore-code"
+            >
               <div className="card-top">
                 <span className="icon-tile">
                   <Code2 />
@@ -523,7 +528,7 @@ export default function Home() {
               </span>
             </Link>
             <Link
-              href="/learn?view=projects"
+              href="/forstudent/scratch/microbit/projects"
               className="explore-card explore-project"
             >
               <div className="card-top">
@@ -599,26 +604,32 @@ export default function Home() {
             <Link
               href="/"
               className="brand"
-              aria-label="mindX · micro Lab, trang chủ"
+              aria-label="mindX · Coding Space, trang chủ"
             >
-              <Brand inverse />
+              <Brand variant="coding-space" inverse />
             </Link>
           </div>
           <div>
             <h2>Khám phá</h2>
-            <Link href="/learn">Lắp ráp 3D</Link>
-            <Link href="/lab">Xưởng lập trình</Link>
-            <Link href="/learn?view=projects">Dự án thực tế</Link>
+            <Link href="/forstudent">Khóa học Coding</Link>
+            <Link href="/roadmap">Lộ trình học</Link>
+            <Link href="/forstudent/scratch/microbit/lesson1">Lắp ráp 3D</Link>
+            <Link href="/forstudent/scratch/microbit/studio">
+              Xưởng lập trình
+            </Link>
+            <Link href="/forstudent/scratch/microbit/projects">
+              Dự án thực tế
+            </Link>
           </div>
           <div>
             <h2>Cùng đồng hành</h2>
-            <a href="#dong-hanh" onClick={() => setAudience("teacher")}>
-              Dành cho giáo viên
-            </a>
+            <Link href="/formentor">Dành cho giáo viên</Link>
             <a href="/microbit/hoc-vien.zip" download>
               Học liệu học viên <Download size={15} aria-hidden="true" />
             </a>
-            <Link href="/learn?view=homework">Bài tập thực hành</Link>
+            <Link href="/forstudent/scratch/microbit/homework">
+              Bài tập thực hành
+            </Link>
           </div>
         </div>
         <p className="footer-credit">

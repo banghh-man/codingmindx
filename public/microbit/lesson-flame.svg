@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 144" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="fade">
+      <stop stop-opacity=".46"/>
+      <stop offset=".28" stop-opacity=".83"/>
+      <stop offset=".55"/>
+      <stop offset="1" stop-opacity=".68"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#fade)" d="M86 0H1200V144H55
+    C91 139 106 120 157 124
+    C132 110 83 128 33 110
+    C96 119 118 80 204 95
+    C174 73 117 98 84 83
+    C115 87 134 70 153 69
+    C103 62 53 94 0 55
+    C65 78 88 25 187 45
+    C143 20 102 53 47 26
+    C88 36 113 12 157 21
+    C136 8 107 15 86 0Z"/>
+  <path opacity=".38" d="M5 39Q27 52 75 43Q35 61 5 39M46 95Q68 99 96 93Q64 106 46 95M134 137Q169 125 185 135Q168 130 134 137"/>
+</svg>

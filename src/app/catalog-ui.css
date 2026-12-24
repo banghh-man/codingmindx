@@ -795,41 +795,6 @@
   line-height: 1.6;
   margin-top: 10px;
 }
-.catalog-part-information h3 {
-  color: #202733;
-  font-size: 16px;
-  font-weight: 700;
-  margin: 0 0 10px;
-}
-.catalog-part-information dl {
-  margin: 0;
-}
-.catalog-part-information dl > div {
-  padding: 10px 0;
-  border-bottom: 1px solid #e6dff2;
-  font-size: 14px;
-  line-height: 1.7;
-}
-.catalog-part-information dt {
-  font-weight: 700;
-  color: #5b6472;
-  margin-bottom: 3px;
-}
-.catalog-part-information dd {
-  margin: 0;
-  color: #5b6472;
-}
-.catalog-part-information dl > .is-caution {
-  background: #fff3d8;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 9px;
-  margin-top: 9px;
-}
-.catalog-part-information .is-caution dt,
-.catalog-part-information .is-caution dd {
-  color: #974215;
-}
 .catalog-part-tip {
   background: #f7f4fc;
   border-radius: 10px;

@@ -1,10 +1,23 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { miniSteps } from "./mini-steps";
-import { course } from "./course";
 import { LearningBreadcrumb } from "./learning-breadcrumb";
 import Image from "next/image";
-import { Play, Search, ExternalLink, Sparkles } from "lucide-react";
+import { ProjectShowcase } from "./project-showcase";
+import {
+  Play,
+  Search,
+  ExternalLink,
+  LayoutGrid,
+  TrafficCone,
+  House,
+  Gamepad2,
+  Leaf,
+  Bot,
+  BookOpen,
+  SquarePlay,
+  CircleUserRound,
+  ArrowUpRight,
+} from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -12,149 +25,6 @@ import {
   DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog";
-const tasks = [
-  [
-    "Trái tim đập|Hiện tim lớn rồi tim nhỏ, mỗi hình nửa giây. Đếm 5 nhịp trong 5 giây.",
-    "Xúc xắc|Lắc bo để chọn số từ 1 đến 6. Thử 10 lần và ghi kết quả.",
-    "Máy biểu cảm|A hiện mặt cười, B hiện mặt buồn. Lắc để xóa cả hai.",
-    "Thẻ tên thông minh|Hiện tên khi khởi động. Bấm A để xem sở thích, B để trở về tên.",
-  ],
-  [
-    "Hứng sao|Dùng A và B di chuyển một điểm. Chạm sao thì tăng điểm và đổi vị trí sao.",
-    "Né thiên thạch|Cho điểm sáng rơi từ hàng đầu. Nếu va vào người chơi, hiện X và dừng.",
-    "Đua điểm|Hứng đủ 5 sao thì hiện cúp. Lắc bo để đặt lại điểm và chơi tiếp.",
-    "Máy chơi game mini|Tạo màn chào, cho chơi trong 30 giây rồi hiện điểm. Kiểm tra lượt sau bắt đầu từ 0.",
-  ],
-  [
-    "La bàn bỏ túi|Chia 360 độ thành bốn hướng. Thử 0, 90, 180 và 270 độ.",
-    "Đèn vỗ tay|Dùng biến bật/tắt. Vỗ hai lần cách nhau một giây để đèn trở về ban đầu.",
-    "Cảnh báo nóng|Đọc nhiệt độ, hiện mặt buồn trên 30°C và mặt cười khi hạ xuống 30°C.",
-    "Trạm thời tiết|A hiện nhiệt độ, B hiện hướng. Lưu nhiệt độ cao nhất và lắc để xem.",
-  ],
-  [
-    "Đèn ban đêm|Đọc mức sáng. Bật LED dưới 80 và tắt từ 80 trở lên. Thử 79 và 80.",
-    "Đổi nhịp|Đổi chu kỳ xanh, vàng, đỏ thành 4, 2, 4 giây. Kiểm tra ba vòng trong 30 giây ở tốc độ thường.",
-    "Nút qua đường|Trong MakeCode, dùng A để ghi yêu cầu. Chờ hết đèn xanh mới hiện biểu tượng đi bộ khi đèn đỏ.",
-    "Ngã tư thông minh|Cho đèn chạy 6, 3, 6 giây. Thử đảo R và G, giải thích kết quả rồi sửa dây.",
-  ],
-  [
-    "Mật mã|Lưu ba lần bấm nút. Chỉ mở cửa với A, B, A. Thử thêm A, A, B.",
-    "Khóa tạm thời|Đếm lần nhập sai. Sau 3 lần, khóa trong 10 giây rồi cho thử lại.",
-    "Chuông cửa|Bấm A để báo khách. Chỉ B mới mở trong 3 giây rồi tự đóng.",
-    "Két sắt điện tử|Kết hợp mật mã và khóa tạm thời. Khi mở đúng, xóa số lần sai và hiện dấu tích.",
-  ],
-  [
-    "Không chạm|Mô phỏng khoảng cách 9, 10 và 11 cm. Chỉ mở cửa dưới 10 cm.",
-    "Báo mưa|Bấm A giả lập mưa, B giả lập khô. Chỉ phát âm khi trạng thái chuyển sang mưa.",
-    "Cửa tự động|Chỉ mở khi ở gần và trời khô. Kiểm tra cả bốn cặp trạng thái.",
-    "Bãi đỗ xe|Giả lập xe đến bằng khoảng cách. Báo đỏ khi có xe, xanh khi trống. Đếm xe một lần mỗi lượt vào.",
-  ],
-  [
-    "Nhận cử chỉ|Gán A cho trái, B cho phải. Chỉ nhãn phải được mở cửa.",
-    "Lệnh lạ|Thử A+B lúc đang mở. Đóng ngay và hiện dấu hỏi.",
-    "Xác thực hai bước|Yêu cầu nhãn phải và đúng mật mã trong 5 giây. Thử khi quá giờ.",
-    "Nhà thông minh|Kết hợp cử chỉ, cảm biến gần và mưa. Ưu tiên đóng khi mưa kể cả khi nhận lệnh mở.",
-  ],
-];
-const levels = ["Luyện thêm", "Thử thách", "Tổng hợp"];
-export function Extras({ index }: { index: number }) {
-  const [title, challenge] = tasks[index][3].split("|");
-  return (
-    <section className="extras">
-      <div className="practice-heading">
-        <div>
-          <div className="lab-overline">
-            Mở rộng · Buổi {course[index].n} · Không bắt buộc
-          </div>
-          <h2>Thử sức sau buổi học</h2>
-          <p>Chọn một thử thách để xem đề bài hoặc bắt tay vào dự án mini.</p>
-        </div>
-      </div>
-      <div className="bonus-tasks">
-        {tasks[index].slice(0, 3).map((entry, i) => {
-          const [title, text] = entry.split("|");
-          return (
-            <details key={title}>
-              <summary>
-                <small>{levels[i]}</small>
-                <span>{title}</span>
-              </summary>
-              <p>{text}</p>
-            </details>
-          );
-        })}
-      </div>
-      <article className="creative">
-        <Sparkles />
-        <div>
-          <div className="lab-overline">Góc sáng tạo · Dự án mini</div>
-          <h3>{title}</h3>
-          <p>{challenge}</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button>Hướng dẫn</Button>
-              </DialogTrigger>
-              <DialogContent className="grid max-h-[85dvh] gap-4 overflow-y-auto md:max-w-xl">
-                <DialogTitle className="pr-8 text-2xl font-bold text-primary">
-                  {title}
-                </DialogTitle>
-                <DialogDescription>
-                  Buổi {course[index].n} · Các bước trên MakeCode
-                </DialogDescription>
-                <ol className="grid gap-3">
-                  {miniSteps[index].map((text, i) => (
-                    <li
-                      key={i}
-                      className="flex gap-3 rounded-xl border bg-muted/40 p-3"
-                    >
-                      <strong className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
-                        {i + 1}
-                      </strong>
-                      <span>{text}</span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="text-muted-foreground">
-                  Với tệp .mkcd, chọn Nhập → Nhập tệp tại{" "}
-                  <a
-                    href="https://makecode.microbit.org/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-bold text-primary underline"
-                  >
-                    MakeCode
-                  </a>
-                  . Với tệp .sb3, mở{" "}
-                  <a
-                    href="https://scratch.mit.edu/projects/editor/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-bold text-primary underline"
-                  >
-                    Scratch
-                  </a>
-                  , chọn Tệp → Tải từ máy tính rồi bấm cờ xanh. Xem phím điều
-                  khiển trên sân khấu.
-                </p>
-              </DialogContent>
-            </Dialog>
-            <Button asChild variant="outline">
-              <a download href={"/microbit/mini-" + course[index].n + ".mkcd"}>
-                MakeCode
-              </a>
-            </Button>
-            <Button asChild variant="outline">
-              <a download href={"/microbit/mini-" + course[index].n + ".sb3"}>
-                Scratch
-              </a>
-            </Button>
-          </div>
-        </div>
-      </article>
-    </section>
-  );
-}
 const videos = [
   [
     "om2zuGLfDh8",
@@ -253,6 +123,15 @@ const videos = [
     "lập trình cơ bản",
   ],
 ] as const;
+const icons = {
+  "": LayoutGrid,
+  "Giao thông": TrafficCone,
+  "Nhà thông minh": House,
+  "Trò chơi": Gamepad2,
+  "Môi trường": Leaf,
+  Robot: Bot,
+  "Nhập môn": BookOpen,
+};
 const normalize = (s: string) =>
   s
     .toLowerCase()
@@ -325,86 +204,99 @@ export function Projects() {
   const current = remote?.query === query ? remote : undefined;
   const results =
     current?.error && !current.items.length ? fallback : (current?.items ?? []);
+  const ids = results.map((row) => row[0]).join(",");
+  const [durations, setDurations] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!ids) return;
+    const controller = new AbortController();
+    const list = ids.split(",");
+    for (let i = 0; i < list.length; i += 50) {
+      fetch("/api/videos/durations?ids=" + list.slice(i, i + 50).join(","), {
+        signal: controller.signal,
+      })
+        .then((res) => (res.ok ? res.json() : {}))
+        .then((times) => {
+          if (!controller.signal.aborted)
+            setDurations((old) => ({ ...old, ...times }));
+        })
+        .catch(() => {
+          /* Missing metadata should never prevent playback. */
+        });
+    }
+    return () => controller.abort();
+  }, [ids]);
   return (
-    <main className="videos">
+    <main className="videos catalog-page">
       <LearningBreadcrumb current="Dự án thực tế" />
-      <header className="lab-title" data-banner="video">
-        <div>
-          <div className="lab-overline">Thư viện video · YouTube</div>
-          <h1>Dự án thực tế</h1>
-          <p>
-            Khám phá cách dùng micro:bit để điều khiển robot, làm nhà thông minh
-            và tạo trò chơi.
-          </p>
+      <ProjectShowcase />
+      <section className="video-library" aria-label="Thư viện video">
+        <div className="library-heading">
+          <h2>
+            <Play fill="currentColor" /> Thư viện video
+          </h2>
+          <span role="status">
+            {loading ? "Đang tìm…" : results.length + " video"}
+          </span>
         </div>
-      </header>
-      <div className="video-filters">
-        <label>
-          <Search />
-          <input
-            aria-label="Tìm video"
-            type="search"
-            placeholder="Tìm dự án micro:bit trên YouTube…"
-            maxLength={100}
-            value={q}
-            onChange={(e) => {
-              setPage("");
-              search(e.target.value);
-            }}
-          />
-        </label>
-        <select
-          value={part}
-          aria-label="Lọc theo linh kiện"
-          onChange={(e) => {
-            setPage("");
-            choose(e.target.value);
-          }}
-        >
-          <option value="">Tất cả linh kiện</option>
-          {Array.from(new Set(videos.map((v) => v[4]))).map((p) => (
-            <option key={p}>{p}</option>
-          ))}
-        </select>
-        <span role="status">
-          {loading ? "Đang tìm…" : results.length + " video"}
-        </span>
-      </div>
-      <div className="topics">
-        {["", ...new Set(videos.map((v) => v[3]))].map((t) => (
-          <button
-            key={t}
-            aria-pressed={t === topic}
-            onClick={() => {
-              setPage("");
-              filter(t);
-            }}
-          >
-            {t || "Tất cả"}
-          </button>
-        ))}
-      </div>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        {current?.error && (
+        <div className="topics">
+          {["", ...new Set(videos.map((v) => v[3]))].map((t) => {
+            const Icon = icons[t as keyof typeof icons];
+            return (
+              <button
+                key={t}
+                aria-pressed={t === topic}
+                onClick={() => {
+                  setPage("");
+                  filter(t);
+                }}
+              >
+                <Icon size={18} />
+                {t || "Tất cả"}
+              </button>
+            );
+          })}
+        </div>
+        <div className="video-filters">
+          <label>
+            <Search />
+            <input
+              aria-label="Tìm video"
+              type="search"
+              placeholder="Tìm dự án micro:bit…"
+              maxLength={100}
+              value={q}
+              onChange={(e) => {
+                setPage("");
+                search(e.target.value);
+              }}
+            />
+          </label>
+          <div className="part-filter">
+            <SquarePlay size={19} />
+            <select
+              value={part}
+              aria-label="Lọc theo linh kiện"
+              onChange={(e) => {
+                setPage("");
+                choose(e.target.value);
+              }}
+            >
+              <option value="">Tất cả linh kiện</option>
+              {Array.from(new Set(videos.map((v) => v[4]))).map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </section>
+      {current?.error && (
+        <div className="library-notice">
           <span role="status">
             {current.error === "unconfigured"
               ? "Chưa cấu hình YouTube API."
               : "Chưa tải được video từ YouTube."}{" "}
             {!current.items.length && "Đang hiển thị thư viện có sẵn."}
           </span>
-        )}
-        <a
-          className="inline-flex items-center gap-2 font-bold text-primary underline"
-          target="_blank"
-          rel="noreferrer"
-          href={
-            "https://www.youtube.com/results?search_query=" +
-            encodeURIComponent("microbit " + query.replace(/[|-]/g, " "))
-          }
-        >
-          Tìm trên YouTube <ExternalLink />
-        </a>
-        {current?.error && (
           <button
             onClick={() => {
               setPage("");
@@ -414,8 +306,8 @@ export function Projects() {
           >
             Thử lại
           </button>
-        )}
-      </div>
+        </div>
+      )}
       {!loading && !results.length && (
         <p>
           Không tìm thấy video phù hợp.{" "}
@@ -432,7 +324,12 @@ export function Projects() {
           </button>
         </p>
       )}
-      <div className="video-grid">
+      <div className="video-grid" key={query}>
+        {loading &&
+          !results.length &&
+          Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="video-placeholder" aria-hidden="true" />
+          ))}
         {results.map(([id, title, channel, category, component]) => (
           <Dialog key={id}>
             <DialogTrigger className="video-card">
@@ -443,16 +340,27 @@ export function Projects() {
                   src={"https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"}
                   alt=""
                 />
-                <Play fill="currentColor" />
+                {durations[id] && (
+                  <span className="video-time">{durations[id]}</span>
+                )}
+                <span className="watch-icon">
+                  <Play fill="currentColor" />
+                </span>
               </span>
               <span className="video-caption">
                 <small>
-                  {category === component
-                    ? category
-                    : category + " · " + component}
+                  {category === "YouTube"
+                    ? topic || part || "micro:bit"
+                    : category === component
+                      ? category
+                      : category + " · " + component}
                 </small>
                 <strong>{title}</strong>
-                <span>{channel}</span>
+                <span className="channel-name">
+                  <CircleUserRound size={18} />
+                  {channel}
+                  <ArrowUpRight size={19} />
+                </span>
               </span>
             </DialogTrigger>
             <DialogContent className="md:max-w-[950px]">

@@ -1,4 +1,4 @@
-import { groups, palette, colorOf, register } from "./library";
+import { makeGroups, groups, palette, colorOf, register } from "./library";
 import { workshopBlocks } from "./workshop-blocks";
 import { scrollFrames, pixels, digits } from "./pixels";
 import { memory, Sound, signalKey, type Inputs } from "./runtime";
@@ -24,6 +24,26 @@ const pinField = {
   name: "PORT",
   options: gpio.map((pin) => [pin, pin]),
 };
+B.common.defineBlocksWithJsonArray([
+  ...[
+    ["start", "khi bắt đầu"],
+    ["continuous", "mãi mãi"],
+  ].map(([name, label]) => ({
+    type: "mind_" + name,
+    message0: label + " %1 %2",
+    args0: [rowLabel, body],
+    colour: "#1e72e8",
+    extensions: ["mind_start_hat"],
+  })),
+  {
+    type: "mind_pause",
+    message0: "tạm dừng (ms) %1",
+    args0: [num(1000, 0, 60000)],
+    colour: "#1e72e8",
+    previousStatement: null,
+    nextStatement: null,
+  },
+]);
 const definitions = [
   {
     type: "button",
@@ -310,6 +330,7 @@ const buttonB = {
 };
 
 export default function Studio({
+  makecode = false,
   storageSuffix,
   sessionId,
   board,
@@ -319,6 +340,7 @@ export default function Studio({
   controls,
   initialBlocks,
 }: {
+  makecode?: boolean;
   storageSuffix: string;
   sessionId: string;
   board: number;
@@ -328,7 +350,10 @@ export default function Studio({
   controls?: ReactNode;
   initialBlocks?: ReturnType<typeof workshopBlocks>;
 }) {
-  const scope = sessionId ? "-" + sessionId + storageSuffix : "";
+  const categories = makecode ? makeGroups : groups;
+  const scope =
+    (sessionId ? "-" + sessionId + storageSuffix : "") +
+    (makecode ? "-makecode" : "");
   const tabKey = "mindx-program-" + board + scope;
   const starter = sessionId ? 5 : 2;
   const [project, pick] = useState(() => {
@@ -355,22 +380,53 @@ export default function Studio({
     const start = programs[project];
     const el = holder.current!;
     const ws = B.inject(el, {
-      renderer: "zelos",
+      renderer: makecode ? "geras" : "zelos",
       media: "/blockly/",
       sounds: false,
       trashcan: true,
       grid: { spacing: 24, length: 2, colour: "#dce4ef", snap: true },
       zoom: { controls: true, wheel: false, startScale: 0.76 },
       move: { scrollbars: true, drag: true },
-      toolbox: palette(0),
+      toolbox: palette(0, categories),
     });
     workspace.current = ws;
+    function adapt(root: B.serialization.blocks.State) {
+      if (!makecode) return root;
+      // Translate the starter without mutating the shared Scratch lesson.
+      root = structuredClone(root);
+      function convertWait(block?: B.serialization.blocks.State) {
+        if (!block) return;
+        if (block.type === "mind_wait") {
+          block.type = "mind_pause";
+          block.fields = { N: Number(block.fields?.N ?? 1) * 1000 };
+        }
+        convertWait(block.next?.block);
+        for (const input of Object.values(block.inputs ?? {}))
+          convertWait(input.block);
+      }
+      convertWait(root);
+      if (root.type !== "mind_flag") return root;
+      const next = root.next?.block;
+      if (next?.type === "mind_forever")
+        return {
+          ...root,
+          type: "mind_continuous",
+          next: undefined,
+          inputs: next.inputs,
+        };
+      return {
+        ...root,
+        type: "mind_start",
+        next: undefined,
+        inputs: next ? { BODY: { block: next } } : {},
+      };
+    }
     const init = () => {
       if (project === 5) {
         let y = 24;
         for (const root of initialBlocks ?? workshopBlocks(sessionId)) {
           const stack = B.serialization.blocks.append(
-            { ...root, x: 24, y },
+            { ...adapt(root), x: 24, y },
             ws,
           ) as B.BlockSvg;
           stack.render();
@@ -378,8 +434,8 @@ export default function Studio({
         }
         return;
       }
-      B.serialization.blocks.append(start, ws);
-      if (project === 3) B.serialization.blocks.append(buttonB, ws);
+      B.serialization.blocks.append(adapt(start), ws);
+      if (project === 3) B.serialization.blocks.append(adapt(buttonB), ws);
     };
     try {
       const saved = localStorage.getItem(storage);
@@ -422,7 +478,16 @@ export default function Studio({
       ws.dispose();
       workspace.current = null;
     };
-  }, [project, board, sound, scope, sessionId, initialBlocks]);
+  }, [
+    project,
+    board,
+    sound,
+    scope,
+    sessionId,
+    initialBlocks,
+    categories,
+    makecode,
+  ]);
   useEffect(() => {
     if (!active) {
       clearTimeout(timer.current);
@@ -448,13 +513,21 @@ export default function Studio({
         .some((b) => ["mind_note", "mind_sound"].includes(b.type))
     )
       sound.open();
-    const roots = ws.getTopBlocks(true).filter((b) => b.getNextBlock());
-    const flags = roots.filter((b) => b.type === "mind_flag");
+    const roots = ws
+      .getTopBlocks(true)
+      .filter((b) => b.getNextBlock() || b.getInputTargetBlock("BODY"));
+    const flags = roots.filter((b) =>
+      ["mind_flag", "mind_start", "mind_continuous"].includes(b.type),
+    );
     const events = roots.filter((b) =>
       ["mind_button", "mind_trigger"].includes(b.type),
     );
     if (!events.length && !flags.length)
-      return say("Ghép lệnh dưới cờ xanh hoặc sự kiện nút A/B.");
+      return say(
+        makecode
+          ? "Ghép lệnh vào khi bắt đầu, mãi mãi hoặc sự kiện A/B."
+          : "Ghép lệnh dưới cờ xanh hoặc sự kiện nút A/B.",
+      );
     let state = off;
     const mem = memory(
       () => values.current,
@@ -649,15 +722,22 @@ export default function Studio({
             while (!b.isDisposed() && !values.current[b.getFieldValue("KEY")])
               yield 50;
             break;
+          case "mind_start":
+            yield* execute(b.getInputTargetBlock("BODY"));
+            break;
+          case "mind_pause":
+            yield Math.max(1, n);
+            continue;
           case "mind_wait":
             yield n * 1000;
             continue;
           case "mind_repeat":
+          case "mind_continuous":
           case "mind_forever":
             for (
               let i = 0;
               !b.isDisposed() &&
-              (b.type === "mind_forever" || i < Math.floor(n));
+              (b.type !== "mind_repeat" || i < Math.floor(n));
               i++
             ) {
               yield 32;
@@ -756,7 +836,11 @@ export default function Studio({
             }
           }}
         >
-          {sessionId && <option value="5">Bài buổi {sessionId}</option>}
+          {sessionId && (
+            <option value="5">
+              {sessionId === "Tự do" ? "Tự do" : "Bài buổi " + sessionId}
+            </option>
+          )}
           <option value="0">Đèn luân phiên</option>
           <option value="1">Báo mưa</option>
           <option value="3">Nút A/B và LED</option>
@@ -764,7 +848,13 @@ export default function Studio({
           <option value="2">Tự sáng tạo</option>
         </select>
         <button className="primary" onClick={play}>
-          <Flag fill="currentColor" /> Cờ xanh
+          {makecode ? (
+            "▶ Chạy"
+          ) : (
+            <>
+              <Flag fill="currentColor" /> Cờ xanh
+            </>
+          )}
         </button>
         <button onClick={stop}>
           <Square fill="currentColor" /> Dừng
@@ -783,18 +873,19 @@ export default function Studio({
       </div>
       {project === 1 && (
         <p>
-          Nối cảm biến mưa theo gợi ý, chạy cờ xanh rồi bật hoặc tắt Mưa. Em có
-          thể đổi điều kiện trong khối nếu.
+          Nối cảm biến mưa theo gợi ý, chạy chương trình rồi bật hoặc tắt Mưa.
+          Em có thể đổi điều kiện trong khối nếu.
         </p>
       )}
       {project === 3 && (
         <p>
-          Bấm cờ xanh rồi chạm A hoặc B trên micro:bit. Chạm lại để nhả nút.
+          Chạy chương trình rồi chạm A hoặc B trên micro:bit. Chạm lại để nhả
+          nút.
         </p>
       )}
       <div className={"scratchdesk" + (category < 0 ? " folded" : "")}>
         <div className="groups" aria-label="Nhóm lệnh">
-          {groups.map(([name, color], i) => (
+          {categories.map(([name, color], i) => (
             <button
               key={name}
               title={category === i ? "Bấm lại để thu gọn" : name}
@@ -809,7 +900,7 @@ export default function Studio({
                   ws.scrollCenter();
                 } else {
                   group(i);
-                  ws.updateToolbox(palette(i));
+                  ws.updateToolbox(palette(i, categories));
                 }
               }}
             >
