@@ -74,6 +74,7 @@ export function magneticField(board: Item, items: Item[]) {
   return strongest;
 }
 export const gpio = ["P0", "P1", "P2", "P8", "P12", "P13", "P14", "P15", "P16"];
+export const powerPins = ["3V", "5V", "GND"] as const;
 export const origins = [
   [-3, 1.35],
   [-3, -1.34],

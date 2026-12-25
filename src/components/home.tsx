@@ -614,7 +614,7 @@ export default function Home() {
             <Link href="/forstudent">Khóa học Coding</Link>
             <Link href="/roadmap">Lộ trình học</Link>
             <Link href="/forstudent/scratch/microbit/lesson1">Lắp ráp 3D</Link>
-            <Link href="/forstudent/scratch/microbit/studio">
+            <Link href="/forstudent/scratch/microbit/homework">
               Xưởng lập trình
             </Link>
             <Link href="/forstudent/scratch/microbit/projects">

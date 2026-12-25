@@ -12,8 +12,10 @@ import Image from "next/image";
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   BookOpen,
   Cat,
+  CheckCircle2,
   ChevronRight,
   ClipboardList,
   CodeXml,
@@ -23,6 +25,8 @@ import {
   Info,
   Cable,
   CircuitBoard,
+  ShieldAlert,
+  ShieldCheck,
   Target,
   TriangleAlert,
   Wrench,
@@ -31,6 +35,14 @@ import { LearningBreadcrumb } from "./learning-breadcrumb";
 import type { Lesson } from "./lessons";
 import { lessonPresentations } from "./lesson-presentation";
 import { LessonClasswork } from "./lesson-classwork";
+import {
+  lessonSafetyChecklists,
+  readCheckedSafetyItems,
+  writeCheckedSafetyItems,
+  type SafetyRiskLevel,
+} from "./safety-checklists";
+import { SafetyChecklist } from "./safety-checklist";
+import { recordChecklistCompleted } from "./student-telemetry";
 
 const heart = ["01010", "11111", "11111", "01110", "00100"];
 const happy = ["00000", "01010", "00000", "10001", "01110"];
@@ -293,7 +305,20 @@ function ScratchReference({ labels }: { labels: [string, string] }) {
     </div>
   );
 }
-function LessonProgram({ lesson }: { lesson: Lesson }) {
+function LessonProgram({
+  lesson,
+  safetyProgress,
+  onJumpToSafety,
+}: {
+  lesson: Lesson;
+  safetyProgress?: {
+    checked: number;
+    total: number;
+    complete: boolean;
+    riskLevel: SafetyRiskLevel;
+  };
+  onJumpToSafety?: () => void;
+}) {
   const presentation = lessonPresentations[lesson.id];
   const intro = lesson.id === "ketnoi";
   const [scratch, setScratch] = useState(false);
@@ -334,6 +359,50 @@ function LessonProgram({ lesson }: { lesson: Lesson }) {
         <CodeXml aria-hidden="true" />
         Chương trình tham khảo
       </h2>
+      {safetyProgress && (
+        <div
+          className="program-safety-reminder"
+          data-risk={safetyProgress.riskLevel}
+          data-complete={safetyProgress.complete || undefined}
+          role="note"
+        >
+          <span className="program-safety-reminder-text">
+            {safetyProgress.complete ? (
+              <>
+                <CheckCircle2 aria-hidden="true" />
+                <span>
+                  Đã hoàn thành Checklist an toàn ({safetyProgress.checked}/
+                  {safetyProgress.total} mục). Em có thể cấp nguồn và nạp chương
+                  trình.
+                </span>
+              </>
+            ) : (
+              <>
+                <ShieldAlert aria-hidden="true" />
+                <span>
+                  Trước khi cắm cáp USB và nạp chương trình, em nhớ kiểm tra
+                  Checklist an toàn ({safetyProgress.checked}/
+                  {safetyProgress.total} mục
+                  {safetyProgress.riskLevel === "critical"
+                    ? " · đặc biệt cầu chia áp R1/R2 HC-SR04"
+                    : ""}
+                  ).
+                </span>
+              </>
+            )}
+          </span>
+          {!safetyProgress.complete && onJumpToSafety && (
+            <button
+              type="button"
+              className="program-safety-jump"
+              onClick={onJumpToSafety}
+            >
+              <ArrowUp aria-hidden="true" />
+              Kiểm tra an toàn
+            </button>
+          )}
+        </div>
+      )}
       <div
         className="intro-program-tabs"
         role="group"
@@ -546,9 +615,43 @@ export function LessonPage({
   challenge: ReactNode;
 }) {
   const presentation = lessonPresentations[lesson.id];
+  const safetyConfig = lessonSafetyChecklists[lesson.id];
   const intro = lesson.id === "ketnoi";
   const [mode, setMode] = useState<"guide" | "classwork">("guide");
   const [classworkOpened, setClassworkOpened] = useState(false);
+  const [checkedSafetyIds, setCheckedSafetyIds] = useState<string[]>([]);
+  useEffect(() => {
+    const saved = readCheckedSafetyItems(lesson.id);
+    queueMicrotask(() => setCheckedSafetyIds(saved));
+  }, [lesson.id]);
+  function toggleSafetyItem(itemId: string) {
+    setCheckedSafetyIds((previous) => {
+      const next = previous.includes(itemId)
+        ? previous.filter((id) => id !== itemId)
+        : [...previous, itemId];
+      writeCheckedSafetyItems(lesson.id, next);
+      if (safetyConfig && next.length >= safetyConfig.items.length) {
+        recordChecklistCompleted(lesson.id);
+      }
+      return next;
+    });
+  }
+  function resetSafetyChecklist() {
+    setCheckedSafetyIds([]);
+    writeCheckedSafetyItems(lesson.id, []);
+  }
+  function scrollToSafetyChecklist() {
+    document
+      .getElementById("checklist-an-toan")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  const safetyTotal = safetyConfig?.items.length ?? 0;
+  const safetyCheckedCount = safetyConfig
+    ? safetyConfig.items.filter((item) => checkedSafetyIds.includes(item.id))
+        .length
+    : 0;
+  const safetyComplete = safetyTotal > 0 && safetyCheckedCount === safetyTotal;
+  const isFinalStep = step === lesson.steps.length - 1;
   function selectMode(next: "guide" | "classwork") {
     if (next === "classwork") setClassworkOpened(true);
     setMode(next);
@@ -673,6 +776,27 @@ export function LessonPage({
                 count={lesson.steps.length}
                 onStep={onStep}
               />
+              {safetyConfig && isFinalStep && (
+                <button
+                  type="button"
+                  className="steps-safety-cta"
+                  data-complete={safetyComplete || undefined}
+                  onClick={scrollToSafetyChecklist}
+                >
+                  {safetyComplete ? (
+                    <>
+                      <ShieldCheck aria-hidden="true" />
+                      Đã xong Checklist an toàn ({safetyCheckedCount}/
+                      {safetyTotal})
+                    </>
+                  ) : (
+                    <>
+                      <ShieldAlert aria-hidden="true" />
+                      Mở Checklist an toàn ({safetyCheckedCount}/{safetyTotal})
+                    </>
+                  )}
+                </button>
+              )}
             </aside>
           </div>
         </section>
@@ -796,7 +920,28 @@ export function LessonPage({
             )}
           </section>
         </div>
-        <LessonProgram lesson={lesson} />
+        {safetyConfig && (
+          <SafetyChecklist
+            config={safetyConfig}
+            checkedIds={checkedSafetyIds}
+            onToggle={toggleSafetyItem}
+            onReset={resetSafetyChecklist}
+          />
+        )}
+        <LessonProgram
+          lesson={lesson}
+          safetyProgress={
+            safetyConfig
+              ? {
+                  checked: safetyCheckedCount,
+                  total: safetyTotal,
+                  complete: safetyComplete,
+                  riskLevel: safetyConfig.riskLevel,
+                }
+              : undefined
+          }
+          onJumpToSafety={scrollToSafetyChecklist}
+        />
       </div>
       <div
         id={`${tabId}-classwork-panel`}

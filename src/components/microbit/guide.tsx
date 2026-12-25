@@ -14,6 +14,7 @@ import {
   Ruler,
   Rocket,
   ClipboardList,
+  Sparkles,
 } from "lucide-react";
 import { useEffect, useState, type SVGProps } from "react";
 import Link from "next/link";
@@ -22,6 +23,7 @@ import { Projects } from "./projects";
 import { Catalog } from "./catalog";
 import { NavigationIcon } from "./navigation-icon";
 import { Practice } from "./practice";
+import { MibotAiCoach } from "./mibot-ai-coach";
 import { LessonPage } from "./intro-lesson";
 import { LessonCoach } from "./lesson-coach";
 import { lessonPresentations } from "./lesson-presentation";
@@ -136,12 +138,19 @@ export default function Guide({
       ? "Xưởng nghiên cứu"
       : initialView === "projects"
         ? "Dự án thực tế"
-        : "",
+        : initialView === "ai-coach"
+          ? "Góc MIBOT AI"
+          : "",
   );
   const [workshop, setWorkshop] = useState(initialSession);
   function navigate(page: string, session = "") {
     updateAddress({
-      view: page === "Xưởng nghiên cứu" ? "studio" : "projects",
+      view:
+        page === "Xưởng nghiên cứu"
+          ? "studio"
+          : page === "Góc MIBOT AI"
+            ? "ai-coach"
+            : "projects",
       ...(session ? { session } : {}),
     });
     setWorkshop(session);
@@ -180,7 +189,9 @@ export default function Guide({
           ? "Xưởng nghiên cứu"
           : view === "projects"
             ? "Dự án thực tế"
-            : "",
+            : view === "ai-coach"
+              ? "Góc MIBOT AI"
+              : "",
       );
       setWorkshop(params.get("session") || "");
       setIndex(
@@ -333,6 +344,16 @@ export default function Guide({
                 <strong>Bài tập về nhà</strong>
               </span>
             </button>
+            <button
+              type="button"
+              aria-current={extra === "Góc MIBOT AI" ? "page" : undefined}
+              onClick={() => navigate("Góc MIBOT AI")}
+            >
+              <Sparkles aria-hidden="true" />
+              <span>
+                <strong>Góc MIBOT AI</strong>
+              </span>
+            </button>
           </nav>
         )}
       </div>
@@ -360,17 +381,20 @@ export default function Guide({
               value={
                 extra === "Xưởng nghiên cứu"
                   ? "studio"
-                  : extra
-                    ? "projects"
-                    : practice
-                      ? "homework"
-                      : catalog
-                        ? "catalog"
-                        : String(index)
+                  : extra === "Góc MIBOT AI"
+                    ? "ai-coach"
+                    : extra
+                      ? "projects"
+                      : practice
+                        ? "homework"
+                        : catalog
+                          ? "catalog"
+                          : String(index)
               }
               onChange={(event) => {
                 const value = event.target.value;
                 if (value === "studio") navigate("Xưởng nghiên cứu");
+                else if (value === "ai-coach") navigate("Góc MIBOT AI");
                 else if (value === "projects") navigate("Dự án thực tế");
                 else if (value === "homework") {
                   updateAddress({ view: "homework" });
@@ -392,6 +416,7 @@ export default function Guide({
                 <option value="studio">Xưởng sáng tạo</option>
                 <option value="projects">Dự án thực tế</option>
                 <option value="homework">Bài tập và học liệu</option>
+                <option value="ai-coach">Góc MIBOT AI</option>
               </optgroup>
             </select>
           </label>
@@ -470,6 +495,16 @@ export default function Guide({
               <span>Bài tập về nhà</span>
               <ChevronRight />
             </button>
+            <button
+              title="Góc MIBOT AI"
+              aria-label="Góc MIBOT AI"
+              aria-current={extra === "Góc MIBOT AI" ? "page" : undefined}
+              onClick={() => navigate("Góc MIBOT AI")}
+            >
+              <Sparkles aria-hidden="true" />
+              <span>Góc MIBOT AI</span>
+              <ChevronRight />
+            </button>
           </nav>
           <div className="nav-footer">
             <Safety />{" "}
@@ -500,6 +535,23 @@ export default function Guide({
             key={workshop}
             sessionId={workshop}
             onSession={setWorkshop}
+          />
+        ) : extra === "Góc MIBOT AI" ? (
+          <MibotAiCoach
+            onNavigate={(target) => {
+              if (target.lesson) {
+                const idx = lessons.findIndex((l) => l.id === target.lesson);
+                choose(idx >= 0 ? idx : 0);
+              } else if (target.view === "studio") {
+                navigate("Xưởng nghiên cứu", target.session ?? "");
+              } else if (target.view === "homework") {
+                openHomework();
+              } else if (target.view === "projects") {
+                navigate("Dự án thực tế");
+              } else if (target.view === "catalog") {
+                choose(-1);
+              }
+            }}
           />
         ) : extra ? (
           <Projects />

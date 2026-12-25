@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { X, ChevronRight, Download, ChevronLeft } from "lucide-react";
@@ -6,6 +6,11 @@ import { useCoachPosition } from "./use-coach-position";
 import { course } from "./course";
 import { homework, kits, taskTypes } from "./homework";
 import { LearningBreadcrumb } from "./learning-breadcrumb";
+import type { CircuitAlertBridge } from "../creative-workshop/circuit-warnings";
+import {
+  MibotCircuitBubble,
+  MibotMoodOverlay,
+} from "../creative-workshop/mibot-circuit-bubble";
 
 const Workshop = dynamic(() => import("../creative-workshop"), {
   ssr: false,
@@ -20,11 +25,30 @@ export function Practice() {
   } | null>(null);
   const [step, setStep] = useState(0);
   const [hint, setHint] = useState(false);
+  const [circuitAlert, setCircuitAlert] = useState<CircuitAlertBridge | null>(
+    null,
+  );
+  const handleCircuitAlert = useCallback((bridge: CircuitAlertBridge) => {
+    setCircuitAlert(bridge);
+    if (bridge.wireWarning || bridge.panelOpen) {
+      setHint(false);
+    }
+  }, []);
   const drawer = useRef<HTMLDialogElement>(null);
   const [savedDraft, setSavedDraft] = useState(0);
   const current = selection && homework[selection.session]?.[selection.task];
   const session = selection?.session ?? "Tự do";
   const task = selection?.task ?? -1;
+  const totalCircuitWarnings = circuitAlert?.diagnosis.warnings.length ?? 0;
+  const hasCircuitDanger = (circuitAlert?.diagnosis.dangerCount ?? 0) > 0;
+  const showingCircuitBubble = Boolean(
+    circuitAlert && (circuitAlert.wireWarning || circuitAlert.panelOpen),
+  );
+  const mibotMood = circuitAlert?.wireWarning
+    ? circuitAlert.wireWarning.severity === "danger"
+      ? "angry"
+      : "warn"
+    : undefined;
   function openDrawer() {
     try {
       setSavedDraft(
@@ -42,30 +66,77 @@ export function Practice() {
       <div ref={host} className="homework-coach">
         <button
           className="bot-trigger"
+          /* Unused class: (circuitAlert?.wireWarning ? " has-circuit-alert" : "") */
           aria-label="MIBOT · Mở bài tập"
           aria-haspopup="dialog"
           {...events}
           title="Chạm để mở bài tập, kéo để di chuyển MIBOT"
           onClick={(e) => {
-            if (!e.detail || !moved.current) openDrawer();
+            if (!e.detail || !moved.current) {
+              circuitAlert?.closePanel();
+              circuitAlert?.dismissWireWarning();
+              openDrawer();
+            }
           }}
         >
-          {!current && <span>Hãy chạm tôi để mở bài tập</span>}
-          <Image
-            src="/microbit/mibot-idle-animated-v1.webp"
-            alt="MIBOT"
-            draggable={false}
-            width={80}
-            height={80}
-            unoptimized
-          />
+          {!current && !showingCircuitBubble && totalCircuitWarnings === 0 && (
+            <span>Hãy chạm tôi để mở bài tập</span>
+          )}
+          <span
+            key={mibotMood ? (circuitAlert?.alertSeq ?? 0) : 0}
+            className="mibot-avatar-stage"
+            data-mood={mibotMood}
+          >
+            {mibotMood && <MibotMoodOverlay mood={mibotMood} />}
+            <Image
+              src="/microbit/mibot-idle-animated-v1.webp"
+              alt="MIBOT"
+              draggable={false}
+              width={80}
+              height={80}
+              unoptimized
+            />
+            {totalCircuitWarnings > 0 && (
+              <i
+                className="bot-alert-badge"
+                data-severity={hasCircuitDanger ? "danger" : "warning"}
+                aria-label={`${totalCircuitWarnings} cảnh báo mạch`}
+              >
+                {totalCircuitWarnings}
+              </i>
+            )}
+          </span>
         </button>
-        {current && !hint && (
-          <button className="resume-hint" onClick={() => setHint(true)}>
-            Xem hướng dẫn
+        {!showingCircuitBubble && totalCircuitWarnings > 0 && (
+          <button
+            type="button"
+            className="bot-alert-pill"
+            data-severity={hasCircuitDanger ? "danger" : "warning"}
+            onClick={() => {
+              setHint(false);
+              circuitAlert?.openPanel();
+            }}
+          >
+            {hasCircuitDanger
+              ? `MIBOT: ${circuitAlert?.diagnosis.dangerCount} lỗi nguy hiểm!`
+              : `MIBOT: Kiểm tra ${totalCircuitWarnings} chỗ nối dây nhé!`}
           </button>
         )}
-        {current && hint && (
+        {current &&
+          !hint &&
+          !showingCircuitBubble &&
+          totalCircuitWarnings === 0 && (
+            <button className="resume-hint" onClick={() => setHint(true)}>
+              Xem hướng dẫn
+            </button>
+          )}
+        {circuitAlert && (
+          <MibotCircuitBubble
+            alert={circuitAlert}
+            onShowHomeworkHint={current ? () => setHint(true) : undefined}
+          />
+        )}
+        {current && hint && !showingCircuitBubble && (
           <aside className="bot-hint" aria-live="polite">
             <button
               className="hint-close"
@@ -193,6 +264,7 @@ export function Practice() {
           sessionId={session}
           homework={{ task, kit: current?.kit }}
           onSession={() => {}}
+          onCircuitAlert={handleCircuitAlert}
         />
       </div>
     </main>

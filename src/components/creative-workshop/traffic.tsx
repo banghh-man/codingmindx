@@ -1,6 +1,13 @@
 import { homeworkCircuit } from "./homework-circuit";
 import type { Kit } from "../microbit/homework";
-import { useState, useEffect, useRef, type CSSProperties } from "react";
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  type CSSProperties,
+} from "react";
+import Image from "next/image";
 import { course } from "./course";
 import { initialBoard, instructions } from "./workshop";
 import { lessonActivities } from "./lesson-activities";
@@ -23,6 +30,8 @@ import {
   Maximize2,
   Minimize2,
   MoveHorizontal,
+  ShieldAlert,
+  TriangleAlert,
 } from "lucide-react";
 const Bench = dynamic(() => import("./bench"), { ssr: false });
 const MindBlocks = dynamic(() => import("./mindblocks"), { ssr: false });
@@ -38,6 +47,18 @@ import {
   type Output,
   type Cable,
 } from "./circuit";
+import {
+  diagnoseCircuit,
+  validateWireAttempt,
+  type CircuitAlertBridge,
+  type WireWarning,
+} from "./circuit-warnings";
+import { MibotCircuitBubble, MibotMoodOverlay } from "./mibot-circuit-bubble";
+import {
+  recordCircuitReady,
+  recordCodeRun,
+  recordWireMistake,
+} from "../microbit/student-telemetry";
 function BenchUtilities({
   popup,
   children,
@@ -110,6 +131,7 @@ export default function Traffic({
   homework,
   fullscreen = false,
   onFullscreen,
+  onCircuitAlert,
 }: {
   sessionId: string;
   onSession: (id: string) => void;
@@ -118,6 +140,7 @@ export default function Traffic({
   homework?: { task: number; kit?: Kit };
   fullscreen?: boolean;
   onFullscreen?: () => void;
+  onCircuitAlert?: (bridge: CircuitAlertBridge) => void;
 }) {
   const activity = activityId ? lessonActivities[activityId] : undefined;
   const trafficActivity = activity ? activity.id === "den" : sessionId === "04";
@@ -179,8 +202,12 @@ export default function Traffic({
   const [from, pick] = useState(""),
     [selected, select] = useState(0),
     [target, aim] = useState(0);
+  const [wireWarning, setWireWarning] = useState<WireWarning | null>(null);
+  const [alertSeq, setAlertSeq] = useState(0);
+  const [warningsOpen, setWarningsOpen] = useState(false);
   const [undo, recover] = useState<Circuit | null>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
+  const mibotHostRef = useRef<HTMLDivElement>(null);
   const [split, setSplit] = useState(homework ? 55 : 75);
   const [layout, setLayout] = useState(homework ? "custom" : "code");
   const [resizing, setResizing] = useState(false);
@@ -194,6 +221,26 @@ export default function Traffic({
     const timeout = setTimeout(() => say(""), 4000);
     return () => clearTimeout(timeout);
   }, [msg, from, undo]);
+  useEffect(() => {
+    if (!warningsOpen || onCircuitAlert) return;
+    function closeOnOutside(event: PointerEvent) {
+      if (
+        mibotHostRef.current &&
+        !mibotHostRef.current.contains(event.target as Node)
+      ) {
+        setWarningsOpen(false);
+      }
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setWarningsOpen(false);
+    }
+    window.addEventListener("pointerdown", closeOnOutside);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      window.removeEventListener("pointerdown", closeOnOutside);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [warningsOpen, onCircuitAlert]);
   const [states, write] = useState<Record<number, Output>>({});
   const [fitRequest, fit] = useState(homework || sessionId === "07" ? 1 : 0);
   const [session, restart] = useState(0);
@@ -223,6 +270,56 @@ export default function Traffic({
         ? { [id]: { pins: [pins[current.pin]], display: "" } }
         : {};
   const { inputs, lights, faults, angles } = evaluate(design, outputs);
+  const diagnosis = useMemo(() => diagnoseCircuit(design), [design]);
+  const totalWarnings = diagnosis.warnings.length;
+  const showWarningsPanel = warningsOpen;
+  const circuitContext = useMemo(
+    () => ({
+      items: items.map((p) => label(p)),
+      linkCount: links.length,
+      activeSession: sessionId ? `Buổi ${sessionId}` : "Bàn tự do",
+    }),
+    [items, links.length, sessionId],
+  );
+  const prevCircuitReadyRef = useRef(false);
+  useEffect(() => {
+    const hasFunctionalParts = items.some((p) => p.kind >= 2 && p.kind <= 9);
+    const isNowReady = hasFunctionalParts && totalWarnings === 0;
+    if (isNowReady && !prevCircuitReadyRef.current) {
+      recordCircuitReady(items.map((p) => p.kind));
+    }
+    prevCircuitReadyRef.current = isNowReady;
+  }, [items, totalWarnings]);
+  const circuitBridge = useMemo<CircuitAlertBridge>(
+    () => ({
+      wireWarning,
+      alertSeq,
+      diagnosis,
+      circuitContext,
+      panelOpen: showWarningsPanel,
+      openPanel: () => {
+        setWireWarning(null);
+        setWarningsOpen(true);
+      },
+      closePanel: () => setWarningsOpen(false),
+      dismissWireWarning: () => setWireWarning(null),
+      selectItem: (itemId: number) => select(itemId),
+      removeWire: (wireIndex: number) => {
+        set((prev) => ({
+          ...prev,
+          links: prev.links.filter((_, n) => n !== wireIndex),
+        }));
+        recover(null);
+        run(-1);
+        pick("");
+        say("Đã tháo dây nối sai.");
+      },
+    }),
+    [wireWarning, alertSeq, diagnosis, circuitContext, showWarningsPanel],
+  );
+  useEffect(() => {
+    onCircuitAlert?.(circuitBridge);
+  }, [onCircuitAlert, circuitBridge]);
   const ready = !!board && items.some((p) => p.kind === 2);
   const active = items.find((p) => p.id === selected);
   function save() {
@@ -323,9 +420,9 @@ export default function Traffic({
     say("Đã xóa " + label(snapshot.items.find((t) => t.id === part)!) + ".");
   }
   function join(key: string, start = from) {
-    const [a, b] = [start, key].map((k) => k.split(":"));
     if (!start) {
       pick(key);
+      setWireWarning(null);
       say("Đã chọn #" + key + ". Chọn chân thứ hai hoặc bấm lại để hủy.");
       return;
     }
@@ -334,50 +431,20 @@ export default function Traffic({
     if (key === start) return;
     const old = links.find((w) => w.includes(start) && w.includes(key));
     if (old) {
+      setWireWarning(null);
       change({ links: links.filter((w) => w !== old) });
       say("Đã tháo dây.");
       return;
     }
-    const pair = (pairs: string[]) =>
-      pairs.some((t) => [a[1] + ":" + b[1], b[1] + ":" + a[1]].includes(t));
-    if (a[0] === b[0] && !pair(["D1:IN1", "D2:IN2", "Echo:R1"])) {
-      say("Chọn chân trên linh kiện khác.");
+    const attemptWarning = validateWireAttempt(design, start, key);
+    if (attemptWarning) {
+      setWarningsOpen(false);
+      setWireWarning(attemptWarning);
+      setAlertSeq((n) => n + 1);
+      recordWireMistake(attemptWarning);
       return;
     }
-    const bo = (pair: string[]) =>
-      items.find((p) => p.id === +pair[0])!.kind < 2;
-    if (bo(a) && bo(b)) {
-      say("Kéo micro:bit lên khe IObit để lắp.");
-      return;
-    }
-    if (!bo(a) && !bo(b) && a[0] !== b[0]) {
-      say("Nối linh kiện với bo điều khiển.");
-      return;
-    }
-    const power = ["3V", "5V", "GND"];
-    if (
-      (power.includes(a[1]) || power.includes(b[1])) &&
-      !pair(["3V:VCC", "5V:VCC", "GND:GND", "GND:R2"])
-    ) {
-      say("Kiểm tra lại chân nguồn và GND.");
-      return;
-    }
-    if ([a[1], b[1]].includes("Echo") && a[0] !== b[0]) {
-      say("Nối Echo qua R1 trên bộ chia áp giả lập.");
-      return;
-    }
-    if (
-      [start, key].some((k) => {
-        const pair = k.split(":");
-        return (
-          !(bo(pair) && power.includes(pair[1])) &&
-          links.some((l) => l.includes(k))
-        );
-      })
-    ) {
-      say("Chân đã có dây. Tháo dây cũ trước khi nối lại.");
-      return;
-    }
+    setWireWarning(null);
     const wire: Cable = [start, key];
     change({ links: [...links, wire] });
   }
@@ -418,6 +485,8 @@ export default function Traffic({
   function reset(next: Design) {
     restart((n) => n + 1);
     if (embedded) fit((n) => n + 1);
+    setWireWarning(null);
+    setWarningsOpen(false);
     change(next);
     select(0);
     aim(0);
@@ -608,6 +677,7 @@ export default function Traffic({
         hidden={mode === 1 || (mode === 2 && step < 0)}
         onClick={() => {
           say("");
+          if (step < 0) recordCodeRun();
           run(step < 0 ? 0 : -1);
         }}
       >
@@ -720,14 +790,114 @@ export default function Traffic({
               <Box />
               MicroLAB 3D
             </h2>
-            <span className={Object.keys(faults).length ? "incomplete" : ""}>
-              {Object.keys(faults).length
-                ? "Kiểm tra dây"
-                : items.length
-                  ? "Sẵn sàng"
-                  : "Bàn trống"}
-            </span>
+            {totalWarnings > 0 ? (
+              <button
+                type="button"
+                className={
+                  "station-status-btn " +
+                  (diagnosis.dangerCount > 0 ? "has-danger" : "has-warning")
+                }
+                aria-expanded={showWarningsPanel}
+                title="Nhờ MIBOT kiểm tra dây nối trên mạch"
+                onClick={() => {
+                  setWireWarning(null);
+                  setWarningsOpen((open) => !open);
+                }}
+              >
+                {diagnosis.dangerCount > 0 ? (
+                  <ShieldAlert aria-hidden="true" />
+                ) : (
+                  <TriangleAlert aria-hidden="true" />
+                )}
+                {diagnosis.dangerCount > 0
+                  ? `${diagnosis.dangerCount} lỗi nguy hiểm` +
+                    (diagnosis.warningCount > 0
+                      ? ` · ${diagnosis.warningCount} lưu ý`
+                      : "")
+                  : `Kiểm tra dây (${totalWarnings})`}
+              </button>
+            ) : (
+              <span>{items.length ? "Sẵn sàng" : "Bàn trống"}</span>
+            )}
           </header>
+          {!onCircuitAlert &&
+            (wireWarning || totalWarnings > 0 || showWarningsPanel) && (
+            <div
+              ref={mibotHostRef}
+              className="workshop-mibot"
+              /* Unused attr: data-active={wireWarning || showWarningsPanel ? "true" : undefined} */
+              data-severity={
+                wireWarning?.severity ??
+                (diagnosis.dangerCount > 0 ? "danger" : "warning")
+              }
+            >
+              <button
+                type="button"
+                className="workshop-mibot-trigger"
+                /* Unused class: (wireWarning ? " has-circuit-alert" : "") */
+                aria-label="MIBOT · Kiểm tra mạch 3D"
+                aria-expanded={Boolean(wireWarning || showWarningsPanel)}
+                onClick={() => {
+                  if (wireWarning) {
+                    setWireWarning(null);
+                    if (totalWarnings > 0) setWarningsOpen(true);
+                  } else {
+                    setWarningsOpen((open) => !open);
+                  }
+                }}
+              >
+                {!wireWarning && !showWarningsPanel && totalWarnings > 0 && (
+                  <span className="workshop-mibot-pill">
+                    {diagnosis.dangerCount > 0
+                      ? `MIBOT: ${diagnosis.dangerCount} lỗi nguy hiểm!`
+                      : `MIBOT: Kiểm tra ${totalWarnings} dây nhé!`}
+                  </span>
+                )}
+                <span
+                  key={wireWarning ? alertSeq : 0}
+                  className="mibot-avatar-stage"
+                  data-mood={
+                    wireWarning
+                      ? wireWarning.severity === "danger"
+                        ? "angry"
+                        : "warn"
+                      : undefined
+                  }
+                >
+                  {wireWarning && (
+                    <MibotMoodOverlay
+                      mood={
+                        wireWarning.severity === "danger" ? "angry" : "warn"
+                      }
+                    />
+                  )}
+                  <Image
+                    src="/microbit/mibot-idle-animated-v1.webp"
+                    alt="MIBOT"
+                    draggable={false}
+                    width={48}
+                    height={48}
+                    unoptimized
+                  />
+                  {totalWarnings > 0 && (
+                    <i
+                      className="bot-alert-badge"
+                      data-severity={
+                        diagnosis.dangerCount > 0 ? "danger" : "warning"
+                      }
+                      aria-hidden="true"
+                    >
+                      {totalWarnings}
+                    </i>
+                  )}
+                </span>
+              </button>
+              <MibotCircuitBubble
+                alert={circuitBridge}
+                className="workshop-mibot-bubble"
+              />
+            </div>
+          )}
           <Bench
             compact={embedded}
             actions={homework ? actions : undefined}
@@ -745,6 +915,8 @@ export default function Traffic({
             from={from}
             join={join}
             press={(p, n) => value(p, p.value === n ? 0 : n)}
+            itemSeverity={diagnosis.itemSeverity}
+            badLinks={diagnosis.badLinks}
           />
           <BenchUtilities popup={!!homework}>
             {homework && (
@@ -1079,7 +1251,18 @@ export default function Traffic({
                   active
                   controls={embedded ? editorTarget : undefined}
                   initialBlocks={homework ? blankBlocks : activity?.blocks}
-                  output={(state) => write((prev) => ({ ...prev, [n]: state }))}
+                  output={(state) => {
+                    if (
+                      state.pins.length > 0 ||
+                      state.display ||
+                      (state.servos && Object.keys(state.servos).length > 0)
+                    ) {
+                      if (!states[n]?.pins.length && !states[n]?.display) {
+                        recordCodeRun();
+                      }
+                    }
+                    write((prev) => ({ ...prev, [n]: state }));
+                  }}
                 />
               </div>
             ))}{" "}

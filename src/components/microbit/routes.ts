@@ -1,6 +1,6 @@
 export const courseRoot = "/forstudent/scratch/microbit";
 const lessonIds = ["ketnoi", "den", "mua", "hongngoai", "sieum"];
-const pages = ["projects", "homework", "studio"];
+const pages = ["projects", "homework", "studio", "ai-coach"];
 export type CourseLocation = {
   view?: string;
   lesson?: string;

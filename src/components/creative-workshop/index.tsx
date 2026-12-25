@@ -1,5 +1,6 @@
 "use client";
 import type { Kit } from "../microbit/homework";
+import type { CircuitAlertBridge } from "./circuit-warnings";
 
 import Traffic from "./traffic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -10,12 +11,14 @@ export default function CreativeWorkshop({
   embedded = false,
   activityId,
   homework,
+  onCircuitAlert,
 }: {
   sessionId: string;
   onSession: (id: string) => void;
   embedded?: boolean;
   activityId?: string;
   homework?: { task: number; kit?: Kit };
+  onCircuitAlert?: (bridge: CircuitAlertBridge) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const nativeFullscreen = useRef(false);
@@ -127,6 +130,7 @@ export default function CreativeWorkshop({
         homework={homework}
         fullscreen={fullscreen}
         onFullscreen={embedded ? toggleFullscreen : undefined}
+        onCircuitAlert={onCircuitAlert}
       />
     </div>
   );

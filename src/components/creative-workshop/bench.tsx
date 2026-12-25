@@ -11,6 +11,7 @@ import {
   Minimize2,
   Hand,
   LayoutGrid,
+  TriangleAlert,
 } from "lucide-react";
 import { useEffect, useRef, useState, useId, type PointerEvent } from "react";
 import * as T from "three";
@@ -30,6 +31,7 @@ import {
   type Item,
   type Output,
 } from "./circuit";
+import type { WarningSeverity } from "./circuit-warnings";
 
 const home = Math.asin(0.93);
 const leds = ["R", "Y", "G"];
@@ -50,6 +52,8 @@ type Props = {
   join: (key: string, from?: string) => void;
   from: string;
   press: (p: Item, n: number) => void;
+  itemSeverity?: Record<number, WarningSeverity>;
+  badLinks?: number[];
 };
 export default function Bench({
   compact = false,
@@ -67,6 +71,8 @@ export default function Bench({
   from,
   join,
   press,
+  itemSeverity,
+  badLinks,
 }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const [size, resize] = useState({ w: 600, h: 520 });
@@ -237,9 +243,13 @@ export default function Bench({
       stage.current = null;
     };
   }, []);
+  const badLinksKey = badLinks?.length ? badLinks.join(",") : "";
   useEffect(() => {
     const s = stage.current;
     if (!s) return;
+    const badSet = new Set(
+      badLinksKey ? badLinksKey.split(",").map(Number) : [],
+    );
     const group = new T.Group();
     const pt = (key: string) => {
       const [id, name] = key.split(":");
@@ -255,13 +265,16 @@ export default function Bench({
       const start = pt(a),
         end = pt(b);
       if (!start || !end) return;
-      const color = [a, b].some((k) => k.endsWith("GND"))
-        ? "#283444"
-        : [a, b].some((k) => k.endsWith("VCC"))
-          ? "#d71b44"
-          : ["#089863", "#e39213", "#dc3556", "#715ac4"][
-              Number((a + b).match(/P(\d+)/)?.[1] ?? 3) % 4
-            ];
+      const isBadLink = badSet.has(i);
+      const color = isBadLink
+        ? "#e11d48"
+        : [a, b].some((k) => k.endsWith("GND"))
+          ? "#283444"
+          : [a, b].some((k) => k.endsWith("VCC"))
+            ? "#d71b44"
+            : ["#089863", "#e39213", "#dc3556", "#715ac4"][
+                Number((a + b).match(/P(\d+)/)?.[1] ?? 3) % 4
+              ];
       const mid = start.clone().lerp(end, 0.5);
       mid.y = 1.65 + (i % 5) * 0.16;
       mid.z = Math.max(start.z, end.z) + 0.9 + (i % 5) * 0.29;
@@ -294,7 +307,7 @@ export default function Bench({
       s.scene.remove(group);
       disposeAssembly(group);
     };
-  }, [c.links, c.items]);
+  }, [c.links, c.items, badLinksKey]);
   useEffect(() => {
     const s = stage.current;
     if (!s) return;
@@ -748,15 +761,26 @@ export default function Bench({
             p.z -
               [1.95, 2.65, 3.1, 3.65, 2.9, 3.2, 1.52, 1.15, 2.62, 1.64][p.kind],
           );
+          const severity = itemSeverity?.[p.id];
           return (
             <div key={p.id}>
               {!(p.kind === 0 && c.items.some((b) => b.dock === p.id)) &&
                 !(p.kind === 6 && c.items.some((b) => b.drive === p.id)) && (
                   <div
-                    className={"parttag " + (selected === p.id ? "chosen" : "")}
+                    className={
+                      "parttag" +
+                      (selected === p.id ? " chosen" : "") +
+                      (severity ? ` has-${severity}` : "")
+                    }
                     style={{ left: pos.x, top: pos.y }}
                     data-item={p.id}
                   >
+                    {severity && (
+                      <TriangleAlert
+                        className="parttag-alert-icon"
+                        aria-hidden="true"
+                      />
+                    )}
                     {label(p)}
                     {p.kind === 1 && c.items.some((m) => m.kind === 7)
                       ? " · " + magneticField(p, c.items) + " µT"

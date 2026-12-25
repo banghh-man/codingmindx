@@ -1,0 +1,710 @@
+/* MIBOT-powered circuit reminders and MicroLAB 3D faulty-part highlights. */
+#creative-workshop .workstation {
+  position: relative;
+}
+
+#creative-workshop .stationtitle button.station-status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+#creative-workshop .stationtitle button.station-status-btn.has-warning {
+  background: #fff3d6;
+  border-color: #f6c978;
+  color: #9a5104;
+}
+
+#creative-workshop .stationtitle button.station-status-btn.has-warning:hover {
+  background: #ffe7b3;
+}
+
+#creative-workshop .stationtitle button.station-status-btn.has-danger {
+  background: #ffe4e8;
+  border-color: #fda4af;
+  color: #be123c;
+}
+
+#creative-workshop .stationtitle button.station-status-btn.has-danger:hover {
+  background: #fecdd3;
+}
+
+#creative-workshop .stationtitle button.station-status-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* Homework MIBOT enhancements (reuses .homework-coach in practice.tsx) */
+.homework-coach .bot-trigger {
+  position: relative;
+}
+
+/* Reset `.bot-trigger span` speech-pill rules from course-workspaces.css */
+.homework-coach .bot-trigger span.mibot-avatar-stage,
+.homework-coach .bot-trigger span.mibot-mood-overlay,
+.homework-coach .bot-trigger span.mibot-mood-ring,
+.homework-coach .bot-trigger span.mibot-warn-mark {
+  position: static;
+  left: auto;
+  right: auto;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-weight: inherit;
+  line-height: 1;
+}
+
+.mibot-avatar-stage,
+.homework-coach .bot-trigger span.mibot-avatar-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+}
+
+#creative-workshop .workshop-mibot-trigger .mibot-avatar-stage {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+@keyframes mibot-angry-hop {
+  0% {
+    transform: translateY(0) scale(1, 1) rotate(0deg);
+  }
+  10% {
+    transform: translateY(2px) scale(1.13, 0.85) rotate(0deg);
+  }
+  26% {
+    transform: translateY(-15px) scale(0.92, 1.12) rotate(-8deg);
+  }
+  42% {
+    transform: translateY(1px) scale(1.1, 0.88) rotate(2deg);
+  }
+  58% {
+    transform: translateY(-12px) scale(0.94, 1.09) rotate(8deg);
+  }
+  74% {
+    transform: translateY(2px) scale(1.09, 0.89) rotate(-3deg);
+  }
+  88% {
+    transform: translateY(-6px) scale(0.97, 1.04) rotate(3deg);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1) rotate(0deg);
+  }
+}
+
+@keyframes mibot-warn-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1) rotate(0deg);
+  }
+  15% {
+    transform: translateY(1px) scale(1.07, 0.92) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-9px) scale(0.96, 1.06) rotate(-5deg);
+  }
+  55% {
+    transform: translateY(0) scale(1.04, 0.96) rotate(2deg);
+  }
+  75% {
+    transform: translateY(-6px) scale(0.98, 1.04) rotate(5deg);
+  }
+}
+
+@keyframes mibot-ring-pulse {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.78;
+  }
+  70% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+@keyframes mibot-comic-pop {
+  0%,
+  100% {
+    transform: scale(1) rotate(-10deg);
+  }
+  50% {
+    transform: scale(1.24) rotate(6deg);
+  }
+}
+
+@keyframes mibot-bubble-pop-shake {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.02) translateX(-4px);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) translateX(0);
+  }
+}
+
+@keyframes mibot-bubble-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.95);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mibot-avatar-stage[data-mood="angry"] {
+  animation: mibot-angry-hop 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+}
+
+.mibot-avatar-stage[data-mood="angry"] img {
+  filter: drop-shadow(0 0 11px rgba(225, 29, 72, 0.65)) saturate(1.25);
+}
+
+.mibot-avatar-stage[data-mood="warn"] {
+  animation: mibot-warn-hop 1.05s ease-in-out infinite;
+}
+
+.mibot-avatar-stage[data-mood="warn"] img {
+  filter: drop-shadow(0 0 9px rgba(217, 119, 6, 0.5));
+}
+
+.mibot-mood-overlay,
+.homework-coach .bot-trigger span.mibot-mood-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mibot-mood-ring,
+.homework-coach .bot-trigger span.mibot-mood-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2.5px solid #e11d48;
+  animation: mibot-ring-pulse 0.95s ease-out infinite;
+}
+
+.mibot-mood-overlay[data-mood="warn"] .mibot-mood-ring {
+  border-color: #d97706;
+  animation-duration: 1.2s;
+}
+
+.mibot-comic-mark {
+  position: absolute;
+  top: -10px;
+  left: -8px;
+  width: 22px;
+  height: 22px;
+  background: #fff1f2;
+  border: 1.5px solid #fda4af;
+  border-radius: 7px;
+  padding: 2px;
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.28);
+  animation: mibot-comic-pop 0.55s ease-in-out infinite;
+}
+
+.mibot-warn-mark,
+.homework-coach .bot-trigger span.mibot-warn-mark {
+  position: absolute;
+  top: -9px;
+  left: -6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #d97706;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35);
+  animation: mibot-comic-pop 0.75s ease-in-out infinite;
+}
+
+.bot-hint.bot-circuit-alert.is-live[data-severity="danger"] {
+  animation: mibot-bubble-pop-shake 0.42s ease-out;
+}
+
+.bot-hint.bot-circuit-alert.is-live[data-severity="warning"] {
+  animation: mibot-bubble-pop 0.3s ease-out;
+}
+
+.bot-alert-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: #d97706;
+  color: #fff;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+  pointer-events: none;
+}
+
+.bot-alert-badge[data-severity="danger"] {
+  background: #e11d48;
+}
+
+.homework-coach .bot-alert-pill {
+  position: absolute;
+  right: calc(100% + 8px);
+  width: max-content;
+  max-width: calc(60vw - 38px);
+  padding: 7px 12px;
+  border-radius: 16px 16px 3px 16px;
+  border: 1px solid #f6c978;
+  background: #fffbeb;
+  color: #9a5104;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  box-shadow: 0 6px 20px rgba(55, 15, 32, 0.12);
+  cursor: pointer;
+}
+
+.homework-coach .bot-alert-pill[data-severity="danger"] {
+  border-color: #fda4af;
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.homework-coach .bot-alert-pill:hover {
+  filter: brightness(0.97);
+}
+
+.homework-coach[data-side="right"] .bot-alert-pill {
+  left: calc(100% + 8px);
+  right: auto;
+  border-radius: 16px 16px 16px 3px;
+}
+
+@media (max-width: 760px) {
+  .homework-coach .bot-alert-pill {
+    font-size: 12px;
+    max-width: 170px;
+    padding: 5px 9px;
+  }
+}
+
+/* MIBOT circuit reminder speech bubble (shared by Homework & Studio/Classwork) */
+.bot-hint.bot-circuit-alert {
+  background: #fff;
+  color: #202126;
+  border: 1.5px solid #f6c978;
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: 0 12px 32px rgba(32, 16, 28, 0.16);
+  padding: 16px 18px;
+  text-align: left;
+  font-weight: 400;
+}
+
+.bot-hint.bot-circuit-alert[data-severity="danger"] {
+  border-color: #fda4af;
+  border-top: 4px solid #e11d48;
+}
+
+.bot-hint.bot-circuit-alert[data-severity="warning"] {
+  border-top: 4px solid #d97706;
+}
+
+.bot-hint.bot-circuit-alert .hint-close {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #52525b;
+  cursor: pointer;
+}
+
+.bot-hint.bot-circuit-alert .hint-close:hover {
+  background: #f4f4f5;
+  color: #18181b;
+}
+
+.bot-hint.bot-circuit-alert .hint-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bot-hint.bot-circuit-alert .mibot-alert-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #b45309;
+  font-size: 12.5px;
+  font-weight: 750;
+}
+
+.bot-hint.bot-circuit-alert[data-severity="danger"] .mibot-alert-eyebrow {
+  color: #be123c;
+}
+
+.bot-hint.bot-circuit-alert .mibot-alert-eyebrow svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.bot-hint.bot-circuit-alert strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 750;
+  color: #18181b;
+}
+
+.bot-hint.bot-circuit-alert > p {
+  margin: 6px 0 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #3f3f46;
+}
+
+.bot-hint.bot-circuit-alert .mibot-fix-hint {
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #7c2d12;
+}
+
+.bot-hint.bot-circuit-alert[data-severity="danger"] .mibot-fix-hint {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #881337;
+}
+
+.bot-hint.bot-circuit-alert .mibot-fix-hint b {
+  color: inherit;
+  font-weight: 750;
+}
+
+.bot-hint.bot-circuit-alert .mibot-alert-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.bot-hint.bot-circuit-alert .mibot-alert-footer button.mibot-secondary-btn {
+  padding: 7px 11px;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #27272a;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.bot-hint.bot-circuit-alert
+  .mibot-alert-footer
+  button.mibot-secondary-btn:hover {
+  background: #f4f4f5;
+}
+
+.bot-hint.bot-circuit-alert .mibot-alert-footer button.mibot-primary-btn {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #e90036;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bot-hint.bot-circuit-alert .mibot-alert-footer button.mibot-primary-btn:hover {
+  background: #c7002f;
+}
+
+/* Diagnostics list inside MIBOT bubble */
+.bot-hint.bot-circuit-alert .mibot-warning-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-item {
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-item[data-severity="danger"] {
+  border-color: #fda4af;
+  border-left: 4px solid #e11d48;
+  background: #fff1f2;
+  color: #881337;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.bot-hint.bot-circuit-alert
+  .mibot-warning-item[data-severity="danger"]
+  .mibot-warning-pill {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-part {
+  font-size: 12px;
+  font-weight: 700;
+  color: #27272a;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-title {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+  color: inherit;
+  margin-bottom: 2px;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-item p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: inherit;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-item small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: #3f3f46;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-actions button,
+.bot-hint.bot-circuit-alert .mibot-warning-actions button:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid #d4d4d8;
+  border-radius: 7px;
+  background: #fff;
+  color: #27272a;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-actions button:hover {
+  background: #f4f4f5;
+  border-color: #a1a1aa;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-actions button.remove-bad-wire,
+.bot-hint.bot-circuit-alert
+  .mibot-warning-actions
+  button.remove-bad-wire:last-child {
+  border-color: #fda4af;
+  background: #fff;
+  color: #be123c;
+}
+
+.bot-hint.bot-circuit-alert
+  .mibot-warning-actions
+  button.remove-bad-wire:hover {
+  background: #ffe4e6;
+}
+
+.bot-hint.bot-circuit-alert .mibot-warning-actions button svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Inline MIBOT inside Studio & Classwork (when Practice's floating MIBOT is absent) */
+#creative-workshop .workshop-mibot {
+  position: absolute;
+  top: 52px;
+  right: 14px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+#creative-workshop .workshop-mibot-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+#creative-workshop .workshop-mibot-trigger img {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  filter: drop-shadow(0 4px 8px rgba(99, 2, 30, 0.2));
+}
+
+#creative-workshop .workshop-mibot-pill {
+  padding: 6px 11px;
+  border-radius: 14px 14px 3px 14px;
+  border: 1px solid #f6c978;
+  background: #fffbeb;
+  color: #9a5104;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+}
+
+#creative-workshop
+  .workshop-mibot[data-severity="danger"]
+  .workshop-mibot-pill {
+  border-color: #fda4af;
+  background: #fff1f2;
+  color: #be123c;
+}
+
+#creative-workshop .bot-hint.bot-circuit-alert.workshop-mibot-bubble {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(370px, calc(100vw - 36px));
+  max-height: min(400px, 58dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Highlight faulty component tags directly on the 3D bench */
+#creative-workshop .instrument .parttag.has-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-color: #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+#creative-workshop .instrument .parttag.has-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-color: #e11d48;
+  background: #fff1f2;
+  color: #be123c;
+}
+
+#creative-workshop .instrument .parttag.chosen.has-warning,
+#creative-workshop .instrument .parttag.chosen.has-danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+#creative-workshop .instrument .parttag .parttag-alert-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #creative-workshop .stationtitle button.station-status-btn,
+  .mibot-avatar-stage[data-mood],
+  .mibot-mood-ring,
+  .mibot-comic-mark,
+  .mibot-warn-mark,
+  .bot-hint.bot-circuit-alert.is-live {
+    transition: none;
+    animation: none;
+  }
+}

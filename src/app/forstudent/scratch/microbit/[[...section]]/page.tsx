@@ -9,8 +9,11 @@ import "../../../../catalog-refresh.css";
 import "../../../../connection-refresh.css";
 import "../../../../lesson-coach.css";
 import "../../../../lesson-mode.css";
+import "../../../../safety-checklist.css";
+import "../../../../mibot-ai-coach.css";
 import "../../../../creative-workshop.css";
 import "../../../../classwork-workshop.css";
+import "../../../../circuit-warnings.css";
 import "../../../../course-workspaces.css";
 import "../../../../project-library.css";
 
