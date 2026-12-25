@@ -1,9 +1,30 @@
 import { tracks } from "@/app/roadmap/curriculum";
 import { homework, taskTypes } from "@/components/microbit/homework";
 import type { AdminData, Fields } from "./model";
+import { additionalPractice } from "./curriculum-practice";
 const entry = (id: string, fields: Fields) => ({ id, version: 1, fields });
-export function initialData(): AdminData {
+const practiceRevision = 1;
+export function withAdditionalPractice(data: AdminData): AdminData {
+  if ((data.practiceRevision ?? 0) >= practiceRevision) return data;
+  const knownIds = new Set(data.exercises.map((item) => item.id));
+  const additionalEntries = Object.entries(additionalPractice).flatMap(
+    ([session, items]) =>
+      items.map(({ id, ...fields }) =>
+        entry("si-" + session + "-" + id, { session, ...fields }),
+      ),
+  );
   return {
+    ...data,
+    practiceRevision,
+    exercises: [
+      ...data.exercises,
+      ...additionalEntries.filter((item) => !knownIds.has(item.id)),
+    ],
+  };
+}
+
+export function initialData(): AdminData {
+  return withAdditionalPractice({
     accounts: [],
     exercises: Object.entries(homework).flatMap(([session, items]) =>
       items.map((item, i) =>
@@ -43,5 +64,5 @@ export function initialData(): AdminData {
         ),
       }),
     ),
-  };
+  });
 }

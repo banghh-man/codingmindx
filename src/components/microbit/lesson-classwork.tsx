@@ -1,14 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { WorkshopLoading } from "@/components/loading-skeleton";
 
 const CreativeWorkshop = dynamic(() => import("../creative-workshop"), {
   ssr: false,
-  loading: () => (
-    <div className="lab-stage loading" role="status">
-      Đang mở bài thực hành…
-    </div>
-  ),
+  loading: WorkshopLoading,
 });
 
 export function LessonClasswork({

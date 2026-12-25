@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/components/visit-tracker";
 import {
   useEffect,
   useId,
@@ -563,7 +564,10 @@ export function LessonPage({
   const [mode, setMode] = useState<Mode>("guide");
   const [classworkOpened, setClassworkOpened] = useState(false);
   function selectMode(next: Mode) {
-    if (next === "classwork") setClassworkOpened(true);
+    if (next === "classwork") {
+      if (mode !== next) trackEvent("Mở bài tập");
+      setClassworkOpened(true);
+    }
     setMode(next);
   }
   const tabId = useId();

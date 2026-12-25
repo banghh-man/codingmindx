@@ -2,11 +2,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-export function AuthAccount() {
+import { AccountLoading } from "./loading-skeleton";
+export function AuthAccount({ hideGuest = false }: { hideGuest?: boolean }) {
   const router = useRouter();
-  const [user, setUser] = useState<{ name: string; role?: string } | null>(
-    null,
-  );
+  const [user, setUser] = useState<
+    { name: string; role?: string } | null | undefined
+  >(undefined);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -14,9 +15,12 @@ export function AuthAccount() {
     fetch("/api/auth/session", { cache: "no-store", signal: controller.signal })
       .then((r) => r.json())
       .then((d) => setUser(d.user))
-      .catch(() => {});
+      .catch(() => {
+        if (!controller.signal.aborted) setUser(null);
+      });
     return () => controller.abort();
   }, []);
+  if (user === undefined) return hideGuest ? null : <AccountLoading />;
   return user ? (
     <span className="auth-account">
       {user.role === "admin" && <Link href="/admin">Trang quản trị</Link>}
@@ -43,7 +47,7 @@ export function AuthAccount() {
       </button>
       {error && <span role="alert">{error}</span>}
     </span>
-  ) : (
+  ) : hideGuest ? null : (
     <Link className="auth-login-link" href="/formentor">
       Đăng nhập
     </Link>

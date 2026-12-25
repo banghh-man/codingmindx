@@ -133,3 +133,26 @@ export const course = [
     note: "Các nút thay cho nhãn do AI gửi. Em không cần camera hoặc Bluetooth.",
   },
 ];
+
+export const practiceSessions = [
+  ...course.map(({ n, title, short }) => ({ n, title, short })),
+  { n: "05", title: "Ôn tập và dự án giữa khóa", short: "Ôn tập giữa khóa" },
+  {
+    n: "09",
+    title: "Ôn tập và lên ý tưởng dự án cuối khóa",
+    short: "Lập kế hoạch dự án",
+  },
+  { n: "10", title: "Thực hiện dự án · Buổi 1", short: "Thiết kế nguyên mẫu" },
+  { n: "11", title: "Thực hiện dự án · Buổi 2", short: "Hoàn thiện chức năng" },
+  {
+    n: "12",
+    title: "Thực hiện dự án · Buổi 3",
+    short: "Kiểm thử và hoàn thiện",
+  },
+  { n: "13", title: "Chuẩn bị thuyết trình dự án", short: "Tổng duyệt" },
+  {
+    n: "14",
+    title: "Triển lãm và tổng kết khóa học",
+    short: "Triển lãm dự án",
+  },
+].sort((a, b) => a.n.localeCompare(b.n));

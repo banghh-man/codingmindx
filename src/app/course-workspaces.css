@@ -1044,18 +1044,6 @@ body:has(.homework-drawer[open]) {
   margin-left: auto;
   color: #d60032;
 }
-.video-placeholder {
-  aspect-ratio: 1.1;
-  border-radius: 16px;
-  background: linear-gradient(
-    #efedf1 56%,
-    #fff 56% 63%,
-    #f3f2f5 63% 69%,
-    white 69% 75%,
-    #f3f2f5 75% 85%,
-    white 85%
-  );
-}
 @media (prefers-reduced-motion: no-preference) {
   .videos .video-card,
   .videos .poster img {

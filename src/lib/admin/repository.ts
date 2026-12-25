@@ -11,29 +11,52 @@ import {
   type Entry,
   type Fields,
 } from "./model";
-import { initialData } from "./seed";
+import { initialData, withAdditionalPractice } from "./seed";
+import {
+  hashPassword,
+  verifyPassword,
+  type PasswordHash,
+} from "../password-hash";
+
+type StoredAdminData = AdminData & {
+  localCredentials?: Record<string, PasswordHash>;
+};
 
 const directory =
   process.env.MICROLAB_DATA_DIR || path.join(process.cwd(), ".microlab-data");
 const filename = path.join(directory, "system-v1.json");
 export class AdminError extends Error {}
-export async function readSystem(): Promise<AdminData> {
+async function readStoredSystem(): Promise<StoredAdminData> {
   try {
-    return JSON.parse(await readFile(filename, "utf8")) as AdminData;
+    return withAdditionalPractice(
+      JSON.parse(await readFile(filename, "utf8")) as StoredAdminData,
+    ) as StoredAdminData;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT")
       return initialData();
     throw error;
   }
 }
-async function transact<T>(apply: (data: AdminData) => T): Promise<T> {
+function publicData(data: StoredAdminData): AdminData {
+  return {
+    accounts: data.accounts,
+    exercises: data.exercises,
+    slides: data.slides,
+    tracks: data.tracks,
+    practiceRevision: data.practiceRevision,
+  };
+}
+export async function readSystem(): Promise<AdminData> {
+  return publicData(await readStoredSystem());
+}
+async function transact<T>(apply: (data: StoredAdminData) => T): Promise<T> {
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const release = await lock(directory, {
     retries: { retries: 12, minTimeout: 25, maxTimeout: 300 },
   });
   const temporary = filename + "." + randomUUID() + ".tmp";
   try {
-    const data = await readSystem();
+    const data = await readStoredSystem();
     const result = apply(data);
     await writeFile(temporary, JSON.stringify(data), { mode: 0o600 });
     await rename(temporary, filename);
@@ -54,6 +77,10 @@ function bootstrapUid(id: string) {
 }
 export async function resolveAccount(user: Identity, login = false) {
   const existing = (await readSystem()).accounts.find((a) => a.id === user.id);
+  if (existing?.fields.provider === "local")
+    throw new AdminError(
+      "Tài khoản này sử dụng phương thức đăng nhập cá nhân.",
+    );
   if (
     existing &&
     !login &&
@@ -63,6 +90,10 @@ export async function resolveAccount(user: Identity, login = false) {
     return existing;
   return transact((data) => {
     let account = data.accounts.find((a) => a.id === user.id);
+    if (account?.fields.provider === "local")
+      throw new AdminError(
+        "Tài khoản này sử dụng phương thức đăng nhập cá nhân.",
+      );
     if (!account) {
       const bootstrap = bootstrapUid(user.id);
       account = {
@@ -72,6 +103,7 @@ export async function resolveAccount(user: Identity, login = false) {
           uid: user.id,
           title: user.name,
           email: user.email,
+          provider: "lms",
           role: bootstrap ? "admin" : "mentor",
           status: "active",
         },
@@ -89,6 +121,71 @@ export async function resolveAccount(user: Identity, login = false) {
     return account;
   });
 }
+export async function findLocalAccount(id: string) {
+  return (await readSystem()).accounts.find(
+    (account) => account.id === id && account.fields.provider === "local",
+  );
+}
+
+export async function registerLocalAccount(
+  name: string,
+  email: string,
+  password: string,
+) {
+  const credential = await hashPassword(password);
+  return transact((data) => {
+    if (
+      data.accounts.some(
+        (account) =>
+          account.fields.provider === "local" && account.fields.email === email,
+      )
+    ) {
+      throw new AdminError("Email này đã được đăng ký tài khoản cá nhân.");
+    }
+    const id = "local-" + randomUUID();
+    const account: Entry = {
+      id,
+      version: 1,
+      fields: {
+        uid: id,
+        title: name,
+        email,
+        provider: "local",
+        role: "student",
+        status: "active",
+        lastLogin: new Date().toISOString(),
+      },
+    };
+    (data.localCredentials ??= {})[id] = credential;
+    data.accounts.push(account);
+    return account;
+  });
+}
+
+export async function signInLocalAccount(email: string, password: string) {
+  const data = await readStoredSystem();
+  const account = data.accounts.find(
+    (item) => item.fields.provider === "local" && item.fields.email === email,
+  );
+  const credential = account && data.localCredentials?.[account.id];
+  const verified = await verifyPassword(password, credential);
+  if (!account || !verified) return null;
+  return transact((latest) => {
+    const current = latest.accounts.find(
+      (item) => item.id === account.id && item.fields.provider === "local",
+    );
+    if (
+      !current ||
+      latest.localCredentials?.[account.id]?.hash !== credential?.hash
+    )
+      return null;
+    if (current.fields.status === "active") {
+      current.fields.lastLogin = new Date().toISOString();
+    }
+    return current;
+  });
+}
+
 export async function changeSystem(
   actorId: string,
   change: Change,
@@ -117,7 +214,7 @@ export async function changeSystem(
       if (collection === "accounts")
         throw new AdminError("Hãy khóa tài khoản để thu hồi quyền truy cập.");
       rows.splice(rows.indexOf(current!), 1);
-      return data;
+      return publicData(data);
     }
     const fields: Fields = {};
     for (const spec of formFields[collection]) {
@@ -184,6 +281,6 @@ export async function changeSystem(
       current!.fields = { ...current!.fields, ...fields };
       current!.version++;
     }
-    return data;
+    return publicData(data);
   });
 }

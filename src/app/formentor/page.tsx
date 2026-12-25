@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getExercises } from "@/lib/admin/public-content";
 import { currentUser } from "@/lib/auth-session";
 import { LoginForm } from "@/components/login-form";
@@ -29,6 +30,7 @@ export default async function Mentor({
 }) {
   const user = await currentUser();
   if (!user) return <LoginForm />;
+  if (user.role !== "mentor" && user.role !== "admin") redirect("/forstudent");
   const params = await searchParams;
   return (
     <MentorWorkspace

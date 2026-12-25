@@ -299,3 +299,22 @@
 .preview:hover {
   text-decoration: underline;
 }
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .headerActions {
+    gap: 8px;
+  }
+  .headerActions .back span {
+    display: none;
+  }
+  .headerActions :global(.auth-account > span) {
+    max-width: 85px;
+  }
+}

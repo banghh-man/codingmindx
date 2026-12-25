@@ -162,6 +162,12 @@ html:has(.adm-dialog[open]) {
 .adm-nav-group button[aria-current="page"] .adm-nav-artwork {
   background: #ffffff36;
 }
+.adm-nav-group
+  button[aria-current="page"]
+  .adm-nav-artwork
+  img[src$="analytics-v1.svg"] {
+  filter: brightness(0) invert(1);
+}
 .adm-nav-artwork img {
   display: block;
   width: 100%;
@@ -492,6 +498,222 @@ html:has(.adm-dialog[open]) {
   color: var(--adm-red);
   flex: none;
 }
+/* Dashboard layouts share the same panel and metric styles. */
+.adm-overview {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.adm-overview .adm-panel,
+.adm-overview .adm-metric {
+  border-radius: 10px;
+  border-color: #e1e4ea;
+  background: #fff;
+  box-shadow: 0 2px 7px #20242e07;
+}
+.adm-overview .adm-card-header {
+  min-height: 64px;
+  padding: 14px 18px;
+}
+.adm-overview .adm-card-header h2 {
+  color: #252b37;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adm-overview .adm-card-header h2 svg {
+  color: var(--adm-red);
+  flex: none;
+}
+.adm-overview .adm-card-header p {
+  margin-top: 4px;
+  color: #737d8b;
+  font-size: 12px;
+}
+.adm-overview-content {
+  min-width: 0;
+}
+.adm-overview-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.adm-overview-section-heading h2 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #252b37;
+}
+.adm-overview-quick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 182px;
+  padding: 8px 12px;
+  border: 1px solid #e1e4ea;
+  border-radius: 9px;
+  background: #fff;
+  text-align: left;
+  transition:
+    border-color 0.16s,
+    color 0.16s;
+}
+.adm-overview-quick:hover {
+  color: var(--adm-red);
+  border-color: #efbdc8;
+}
+.adm-overview-quick-art {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  object-fit: contain;
+}
+.adm-overview-quick > span {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+.adm-overview-quick strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.adm-overview-quick small {
+  font-size: 11px;
+  color: #737d8b;
+}
+.adm-overview-quick > svg {
+  margin-left: 6px;
+  color: var(--adm-red);
+  flex: none;
+}
+.adm-overview .adm-metrics {
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.adm-overview .adm-metric-main {
+  min-height: 92px;
+  padding: 14px 16px;
+}
+.adm-overview .adm-metric-artwork {
+  width: 54px;
+  height: 54px;
+}
+.adm-overview .adm-metric-value {
+  gap: 6px;
+}
+.adm-overview .adm-metric-value strong {
+  font-size: 27px;
+}
+.adm-overview .adm-metric-bottom {
+  min-height: 39px;
+  padding: 10px 16px;
+  background: #fafbfc;
+  font-size: 11px;
+}
+.adm-overview .adm-panels {
+  gap: 16px;
+  align-items: stretch;
+}
+.adm-overview .adm-chart,
+.adm-overview .adm-access,
+.adm-overview .adm-activity,
+.adm-overview .adm-track-summary {
+  overflow: hidden;
+}
+.adm-overview .adm-chart-body {
+  padding: 18px;
+  overflow-x: auto;
+}
+.adm-overview .adm-chart-area {
+  min-width: 480px;
+  height: 188px;
+}
+.adm-overview .adm-chart-summary strong {
+  font-size: 25px;
+}
+.adm-overview .adm-bar-fill {
+  background: #e90036;
+}
+.adm-overview .adm-access {
+  display: flex;
+  flex-direction: column;
+}
+.adm-overview .adm-access-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 122px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 22px 18px;
+}
+.adm-overview .adm-donut {
+  width: 122px;
+  max-width: 100%;
+}
+.adm-overview .adm-donut strong {
+  font-size: 26px;
+}
+.adm-overview .adm-access-list {
+  gap: 13px;
+}
+.adm-overview .adm-activity-table th {
+  background: #f8f9fb;
+}
+.adm-overview .adm-activity {
+  align-self: stretch;
+}
+.adm-overview .adm-track-rows > div {
+  padding: 8px 0;
+}
+.adm-overview .adm-track-rows .adm-course-artwork {
+  width: 38px;
+  height: 38px;
+}
+@media (max-width: 750px) {
+  .adm-overview .adm-card-header {
+    min-height: 57px;
+    padding: 13px;
+  }
+  .adm-overview .adm-metric-main {
+    min-height: 80px;
+    padding: 12px;
+  }
+  .adm-overview .adm-metric-artwork {
+    width: 43px;
+    height: 43px;
+  }
+  .adm-overview .adm-metric-bottom {
+    padding: 9px 10px;
+  }
+  .adm-overview-section-heading h2 {
+    font-size: 15px;
+  }
+  .adm-overview-quick {
+    min-width: 0;
+    padding: 6px 9px;
+    gap: 6px;
+  }
+  .adm-overview-quick strong {
+    font-size: 12px;
+  }
+  .adm-overview-quick-art {
+    width: 28px;
+    height: 28px;
+  }
+  .adm-overview .adm-chart-body {
+    padding: 14px;
+  }
+}
+@media (max-width: 400px) {
+  .adm-overview .adm-access-body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+}
 .adm-text-link {
   display: flex;
   align-items: center;
@@ -675,6 +897,9 @@ html:has(.adm-dialog[open]) {
 }
 .adm-access-mentor {
   background: #343945;
+}
+.adm-access-student {
+  background: #8292a8;
 }
 .adm-access-disabled {
   background: #dce0e7;

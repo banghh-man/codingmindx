@@ -1,4 +1,5 @@
 "use client";
+import { trackEvent } from "@/components/visit-tracker";
 import { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
@@ -7,12 +8,18 @@ import {
   ChevronRight,
   FolderOpen,
   Layers,
+  Maximize2,
+  Minimize2,
   X,
 } from "lucide-react";
 import type { Lesson } from "../microbit/lessons";
 import { extraAnswers } from "./teaching-data";
 import type { Exercise } from "@/lib/admin/model";
-import { course } from "../microbit/course";
+import { practiceSessions } from "../microbit/course";
+import {
+  getExerciseArtwork,
+  getExtensionArtwork,
+} from "../microbit/practice-artwork";
 
 type AnswerDetail = {
   category: string;
@@ -23,36 +30,13 @@ type AnswerDetail = {
   test: string;
   image?: string;
 };
-const practiceImages = [
-  "/microbit/practice/two-buttons-v1.webp",
-  "/microbit/practice/heartbeat-v1.webp",
-  "/microbit/practice/dice-v1.webp",
-  "/microbit/practice/expressions-v1.webp",
-  "/microbit/practice/name-tag-v1.webp",
-];
-const kitImages: Record<string, string> = {
-  board: "/catalog/covers/microbit-v2.webp",
-  sensors: "/catalog/covers/microbit-v2.webp",
-  traffic: "/catalog/covers/traffic-v2.webp",
-  rain: "/catalog/covers/rain-v2.webp",
-  sonar: "/microbit/practice/distance-ruler-v1.webp",
-  smart: "/microbit/practice/distance-alert-v1.webp",
-  parking: "/microbit/practice/distance-alert-v1.webp",
+const lessonSessions: Record<string, string> = {
+  ketnoi: "01",
+  den: "04",
+  mua: "07",
+  hongngoai: "07",
+  sieum: "07",
 };
-const extensionImages: Record<string, string[]> = {
-  ketnoi: [practiceImages[0], practiceImages[3]],
-  den: [kitImages.traffic, kitImages.traffic],
-  mua: [kitImages.rain, kitImages.rain],
-  hongngoai: [
-    "/catalog/covers/infrared-v2.webp",
-    "/catalog/covers/infrared-v2.webp",
-  ],
-  sieum: [
-    "/microbit/practice/distance-ruler-v1.webp",
-    "/microbit/practice/distance-alert-v1.webp",
-  ],
-};
-
 export function MentorAnswers({
   lesson,
   exercises,
@@ -60,11 +44,14 @@ export function MentorAnswers({
   lesson: Lesson | null;
   exercises: Exercise[];
 }) {
-  const [session, setSession] = useState("01");
+  const [session, setSession] = useState(
+    () => lessonSessions[lesson?.id ?? ""] ?? "01",
+  );
   const [selected, setSelected] = useState<AnswerDetail | null>(null);
+  const [imageExpanded, setImageExpanded] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const extensions = lesson ? (extraAnswers[lesson.id] ?? []) : [];
-  const currentSession = course.find((item) => item.n === session);
+  const currentSession = practiceSessions.find((item) => item.n === session);
   useLayoutEffect(() => {
     // Commit the selected answer before the browser measures and opens the dialog.
     if (selected && dialog.current && !dialog.current.open) {
@@ -72,6 +59,8 @@ export function MentorAnswers({
     }
   }, [selected]);
   function open(answer: AnswerDetail) {
+    trackEvent("Xem đáp án");
+    setImageExpanded(false);
     setSelected(answer);
   }
   return (
@@ -87,8 +76,7 @@ export function MentorAnswers({
         </h3>
         <div className="answers-extension-grid">
           {extensions.map((item, i) => {
-            const image =
-              extensionImages[lesson?.id ?? ""]?.[i] ?? kitImages.board;
+            const image = getExtensionArtwork(lesson?.id ?? "", i);
             return (
               <button
                 type="button"
@@ -105,6 +93,7 @@ export function MentorAnswers({
               >
                 <span className="answers-extension-visual">
                   <Image
+                    unoptimized
                     src={image}
                     alt=""
                     width={240}
@@ -113,10 +102,9 @@ export function MentorAnswers({
                   />
                 </span>
                 <span>{item.title}</span>
-                <ChevronRight
-                  className="answers-extension-arrow"
-                  aria-hidden="true"
-                />
+                <span className="answers-extension-arrow" aria-hidden="true">
+                  <ChevronRight />
+                </span>
               </button>
             );
           })}
@@ -141,7 +129,7 @@ export function MentorAnswers({
               value={session}
               onChange={(e) => setSession(e.target.value)}
             >
-              {course.map((item) => (
+              {practiceSessions.map((item) => (
                 <option value={item.n} key={item.n}>
                   Buổi {item.n} · {item.title}
                 </option>
@@ -153,15 +141,12 @@ export function MentorAnswers({
           {exercises
             .filter((item) => item.session === session)
             .map((item) => {
-              const image =
-                session === "01"
-                  ? (practiceImages[Number(item.id.split("-")[1])] ??
-                    kitImages.board)
-                  : (kitImages[item.kit] ?? kitImages.board);
+              const image = getExerciseArtwork(item.id, item.kit);
               return (
                 <article className="answers-library-card" key={item.id}>
                   <span className="answers-library-visual">
                     <Image
+                      unoptimized
                       src={image}
                       alt=""
                       width={480}
@@ -202,6 +187,7 @@ export function MentorAnswers({
       <dialog
         ref={dialog}
         className="answer-detail-dialog"
+        data-image-expanded={imageExpanded}
         aria-labelledby="answer-detail-title"
         onClick={(event) => {
           if (event.target === event.currentTarget) {
@@ -217,29 +203,24 @@ export function MentorAnswers({
         }}
       >
         <header>
+          {selected?.image && (
+            <div className="answer-detail-header-art" aria-hidden="true">
+              <Image
+                unoptimized
+                src={selected.image}
+                alt=""
+                width={640}
+                height={480}
+                sizes="320px"
+                loading="eager"
+              />
+            </div>
+          )}
           <div className="answer-detail-heading">
-            <span
-              className={
-                selected?.image
-                  ? "answer-detail-thumbnail"
-                  : "answer-detail-icon"
-              }
-              aria-hidden="true"
-            >
-              {selected?.image ? (
-                <Image
-                  src={selected.image}
-                  alt=""
-                  width={120}
-                  height={80}
-                  sizes="80px"
-                />
-              ) : (
-                <BookOpen />
-              )}
-            </span>
             <div>
-              <p className="answer-detail-eyebrow">Đáp án tham khảo</p>
+              <p className="answer-detail-eyebrow">
+                <BookOpen aria-hidden="true" /> Đáp án tham khảo
+              </p>
               <h3 id="answer-detail-title">{selected?.title}</h3>
               <p className="answer-detail-category">{selected?.category}</p>
             </div>
@@ -252,31 +233,86 @@ export function MentorAnswers({
             <X aria-hidden="true" />
           </button>
         </header>
-        <div className="answer-detail-content">
-          {selected &&
-            [
-              ["Đề bài", selected.task],
-              ["Gợi ý giải", selected.solution],
-              ...(selected.expected
-                ? [["Kết quả mong muốn", selected.expected]]
-                : []),
-              [
-                selected.expected ? "Cách kiểm thử" : "Kết quả và kiểm thử",
-                selected.test,
-              ],
-            ].map(([title, text], index) => (
-              <section key={title}>
-                <span className="answer-detail-number" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h4>{title}</h4>
-                  <p>{text}</p>
-                </div>
-              </section>
-            ))}
+        <div
+          className="answer-detail-content"
+          data-has-image={Boolean(selected?.image)}
+        >
+          {selected?.image && (
+            <>
+              <div className="answer-detail-body-art" aria-hidden="true">
+                <Image
+                  unoptimized
+                  src={selected.image}
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  loading="eager"
+                />
+              </div>
+              <div className="answer-detail-visual">
+                <Image
+                  unoptimized
+                  src={selected.image}
+                  alt={selected.title}
+                  width={960}
+                  height={640}
+                  sizes="(max-width: 900px) 90vw, 52vw"
+                  loading="eager"
+                />
+                <button
+                  type="button"
+                  className="answer-detail-zoom"
+                  aria-pressed={imageExpanded}
+                  onClick={() => setImageExpanded((value) => !value)}
+                >
+                  {imageExpanded ? (
+                    <Minimize2 aria-hidden="true" />
+                  ) : (
+                    <Maximize2 aria-hidden="true" />
+                  )}
+                  {imageExpanded ? "Thu nhỏ" : "Phóng to"}
+                </button>
+              </div>
+            </>
+          )}
+          <div className="answer-detail-steps">
+            {selected && (
+              <table aria-label="Nội dung đáp án">
+                <thead>
+                  <tr>
+                    <th scope="col">Thông tin</th>
+                    <th scope="col">Chi tiết</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["Đề bài", selected.task],
+                    ["Gợi ý giải", selected.solution],
+                    ...(selected.expected
+                      ? [["Kết quả mong muốn", selected.expected]]
+                      : []),
+                    [
+                      selected.expected
+                        ? "Cách kiểm thử"
+                        : "Kết quả và kiểm thử",
+                      selected.test,
+                    ],
+                  ].map(([title, text]) => (
+                    <tr key={title}>
+                      <th scope="row">{title}</th>
+                      <td>{text}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         </div>
         <footer>
+          <span className="answer-detail-footer-label">
+            <BookOpen aria-hidden="true" />
+            Thư viện luyện tập
+          </span>
           <button type="button" onClick={() => dialog.current?.close()}>
             Đóng
           </button>

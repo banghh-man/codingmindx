@@ -115,7 +115,7 @@ const GET_CUSTOM_TOKEN_MUTATION = `
 	}
 `;
 
-async function graphql<TData>(
+export async function graphql<TData>(
   endpoint: string,
   operationName: string,
   query: string,
@@ -352,7 +352,7 @@ function signInMindxCredentials(username: string, password: string) {
     : signInWithMindxUsername(username, password);
 }
 
-async function openMindxBaseSession(idToken: string) {
+export async function openMindxBaseSession(idToken: string) {
   const result = await graphqlDetailed<LoginWithTokenResponse>(
     BASE_API_ENDPOINT,
     "loginWithToken",
@@ -402,10 +402,20 @@ export async function signInMindxIdentity(username: string, password: string) {
   }
   if (customToken) {
     try {
-      return await signInWithFirebaseCustomToken(customToken);
+      const identity = await signInWithFirebaseCustomToken(customToken);
+      return {
+        ...identity,
+        lmsIdToken: idToken || identity.idToken,
+        lmsCustomToken: customToken,
+      };
     } catch (error) {
       if (!idToken) throw error;
     }
   }
-  return { idToken, refreshToken };
+  return {
+    idToken,
+    refreshToken,
+    lmsIdToken: idToken,
+    lmsCustomToken: customToken,
+  };
 }

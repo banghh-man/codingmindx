@@ -1,8 +1,10 @@
+import { trackEvent, trackFeature } from "@/components/visit-tracker";
 import { useState, useEffect, useRef } from "react";
 import { course } from "./course";
 import { LearningBreadcrumb } from "./learning-breadcrumb";
 import { initialBoard, instructions, starterCode } from "./workshop";
 import dynamic from "next/dynamic";
+import { BenchLoading, EditorLoading } from "@/components/loading-skeleton";
 import {
   Play,
   Square,
@@ -22,9 +24,18 @@ import {
   Settings2,
   Construction,
 } from "lucide-react";
-const Bench = dynamic(() => import("./bench"), { ssr: false });
-const MakeCode = dynamic(() => import("./makecode"), { ssr: false });
-const MindBlocks = dynamic(() => import("./mindblocks"), { ssr: false });
+const Bench = dynamic(() => import("./bench"), {
+  ssr: false,
+  loading: BenchLoading,
+});
+const MakeCode = dynamic(() => import("./makecode"), {
+  ssr: false,
+  loading: EditorLoading,
+});
+const MindBlocks = dynamic(() => import("./mindblocks"), {
+  ssr: false,
+  loading: EditorLoading,
+});
 import {
   demo,
   mount,
@@ -122,6 +133,17 @@ export default function Traffic({
     [step, run] = useState(-1),
     [fast, speed] = useState(false);
   const inventory = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    trackFeature(
+      (
+        [
+          "Trình lập trình: Khối đèn",
+          "Trình lập trình: Scratch",
+          "Trình lập trình: MakeCode",
+        ] as const
+      )[mode],
+    );
+  }, [mode]);
   useEffect(() => {
     const el = inventory.current;
     if (!el) return;
@@ -412,7 +434,11 @@ export default function Traffic({
           {lesson && (
             <button onClick={() => reset(initial)}>Lắp lại mẫu</button>
           )}
-          <button onClick={save}>
+          <button
+            onClick={() => {
+              if (save()) trackEvent("Lưu bài");
+            }}
+          >
             <Save /> Lưu bài
           </button>
           <button
@@ -484,6 +510,7 @@ export default function Traffic({
                 aria-pressed={i === mode}
                 onClick={() => {
                   if (i === mode) return;
+                  trackEvent("Đổi chế độ lập trình");
                   choose(i);
                   run(-1);
                   write({});

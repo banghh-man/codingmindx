@@ -13,8 +13,6 @@ import appProducerLogo from "../../../public/admin/courses/app-producer.webp";
 import webDeveloperLogo from "../../../public/admin/courses/web-developer.webp";
 import computerScienceLogo from "../../../public/admin/courses/computer-science.webp";
 import {
-  Activity,
-  ArrowRight,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -29,15 +27,19 @@ import {
   Pencil,
   Plus,
   Search,
-  ShieldCheck,
   Trash2,
   X,
 } from "lucide-react";
 import { AuthAccount } from "../auth-account";
+import { SystemActivity } from "./analytics-dashboard";
+import { trackEvent } from "../visit-tracker";
+import { getExerciseArtwork } from "../microbit/practice-artwork";
+import type { Kit } from "../microbit/homework";
 import {
   collections,
   formFields,
   labels,
+  roleNames,
   type AdminData,
   type Change,
   type Collection,
@@ -45,6 +47,7 @@ import {
   type Fields,
 } from "@/lib/admin/model";
 import { saveAdminChange } from "@/app/admin/actions";
+import type { Analytics } from "@/lib/admin/analytics";
 
 const moduleArtwork: Record<View, StaticImageData> = {
   overview: dashboardArtwork,
@@ -62,26 +65,6 @@ const courseArtwork = new Map([
   ["computer-science", computerScienceLogo],
 ]);
 
-const practiceArtwork = new Map([
-  ["01-0", "/microbit/practice/two-buttons-v1.webp"],
-  ["01-1", "/microbit/practice/heartbeat-v1.webp"],
-  ["01-2", "/microbit/practice/dice-v1.webp"],
-  ["01-3", "/microbit/practice/expressions-v1.webp"],
-  ["01-4", "/microbit/practice/name-tag-v1.webp"],
-]);
-
-const kitArtwork = new Map([
-  ["board", "/catalog/covers/microbit-v2.webp"],
-  ["sensors", "/catalog/covers/microbit-v2.webp"],
-  ["traffic", "/catalog/covers/traffic-v2.webp"],
-  ["rain", "/catalog/covers/rain-v2.webp"],
-  ["magnet", "/catalog/covers/microbit-v2.webp"],
-  ["door", "/catalog/covers/microbit-v2.webp"],
-  ["sonar", "/catalog/covers/ultrasonic-v2.webp"],
-  ["smart", "/microbit/practice/distance-alert-v1.webp"],
-  ["parking", "/microbit/practice/distance-ruler-v1.webp"],
-]);
-
 function trackImage(track: Entry) {
   return (
     courseArtwork.get(track.fields.slug) ??
@@ -91,11 +74,7 @@ function trackImage(track: Entry) {
 }
 
 function exerciseImage(exercise: Entry) {
-  return (
-    practiceArtwork.get(exercise.id) ??
-    kitArtwork.get(exercise.fields.kit) ??
-    moduleArtwork.exercises
-  );
+  return getExerciseArtwork(exercise.id, exercise.fields.kit as Kit);
 }
 
 function ModuleArtwork({
@@ -159,7 +138,7 @@ const names = {
   tracks: "Quản lý lộ trình",
 };
 const descriptions: Record<View, string> = {
-  overview: "Theo dõi tài khoản, học liệu và nội dung trên Coding Space.",
+  overview: "Theo dõi truy cập, hoạt động tài khoản và tài nguyên hệ thống.",
   accounts: "Quản lý tài khoản LMS, vai trò và quyền truy cập hệ thống.",
   exercises: "Quản lý nội dung thực hành và đáp án theo từng buổi học.",
   slides: "Quản lý hình ảnh và thứ tự hiển thị trên trang chủ.",
@@ -178,23 +157,13 @@ type Editor = {
   entry?: Entry;
 };
 const pageSize = 10;
-function when(date: string) {
-  return new Intl.DateTimeFormat("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Asia/Ho_Chi_Minh",
-  }).format(new Date(date));
-}
 function Info({ row, collection }: { row: Entry; collection: Collection }) {
   const f = row.fields;
   switch (collection) {
     case "accounts":
       return (
         <>
-          <td>{f.role === "admin" ? "Quản trị viên" : "Giáo viên"}</td>
+          <td>{roleNames[f.role] ?? f.role}</td>
           <td>
             <span
               className="adm-status"
@@ -233,263 +202,44 @@ function Info({ row, collection }: { row: Entry; collection: Collection }) {
 function Overview({
   data,
   navigate,
+  analytics,
 }: {
   data: AdminData;
   navigate: (v: View) => void;
+  analytics: Analytics | null;
 }) {
-  const recent = data.accounts
-    .filter((account) => account.fields.lastLogin)
-    .sort((a, b) => b.fields.lastLogin.localeCompare(a.fields.lastLogin))
-    .slice(0, 5);
-  const sessions = Array.from(
-    new Set(data.exercises.map((entry) => entry.fields.session)),
-  )
-    .sort()
-    .map((session) => ({
-      session,
-      count: data.exercises.filter((entry) => entry.fields.session === session)
-        .length,
-    }));
-  const scaleMax = Math.max(
-    5,
-    Math.ceil(Math.max(0, ...sessions.map((session) => session.count)) / 5) * 5,
-  );
   const active = data.accounts.filter(
     (account) => account.fields.status === "active",
   ).length;
-  const admins = data.accounts.filter(
-    (account) =>
-      account.fields.role === "admin" && account.fields.status === "active",
-  ).length;
-  const total = data.accounts.length;
-  const adminPercent = total ? (admins / total) * 100 : 0;
-  const activePercent = total ? (active / total) * 100 : 0;
-  const details = {
-    accounts: active + " đang hoạt động",
-    exercises: sessions.length + " buổi có bài tập",
-    slides: "Ảnh trên trang chủ",
-    tracks: "Khóa học trong lộ trình",
-  };
   return (
-    <>
-      <div className="adm-metrics">
-        {collections.map((collection) => (
-          <button
-            key={collection}
-            onClick={() => navigate(collection)}
-            className="adm-metric"
-          >
-            <span className="adm-metric-main">
-              <ModuleArtwork view={collection} className="adm-metric-artwork" />
-              <span className="adm-metric-value">
+    <div className="adm-overview" data-view="overview">
+      <SystemActivity data={data} analytics={analytics} />
+      <section aria-labelledby="system-resources-heading">
+        <div className="adm-overview-section-heading">
+          <h2 id="system-resources-heading">Tài nguyên hệ thống</h2>
+        </div>
+        <div className="adm-system-resources">
+          {collections.map((collection) => (
+            <button key={collection} onClick={() => navigate(collection)}>
+              <ModuleArtwork
+                view={collection}
+                className="adm-resource-artwork"
+              />
+              <span>
                 <span>{labels[collection]}</span>
                 <strong>
                   {data[collection].length.toLocaleString("vi-VN")}
                 </strong>
+                {collection === "accounts" && (
+                  <small>{active} đang hoạt động</small>
+                )}
               </span>
-            </span>
-            <span className="adm-metric-bottom">
-              {details[collection]} <ArrowRight size={15} />
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className="adm-panels">
-        <section className="adm-panel adm-chart">
-          <div className="adm-card-header">
-            <div>
-              <h2>Bài tập theo buổi</h2>
-              <p>Phân bố nội dung thực hành</p>
-            </div>
-            <button
-              className="adm-text-link"
-              onClick={() => navigate("exercises")}
-            >
-              Xem bài tập <ChevronRight size={15} />
+              <ChevronRight size={16} aria-hidden="true" />
             </button>
-          </div>
-          <div className="adm-chart-body">
-            <div className="adm-chart-summary">
-              <strong>{data.exercises.length}</strong>
-              <span>Tổng số bài tập</span>
-              <span className="adm-chart-legend">
-                <i /> Bài tập
-              </span>
-            </div>
-            {sessions.length ? (
-              <div className="adm-chart-area">
-                <div className="adm-chart-scale" aria-hidden="true">
-                  {[5, 4, 3, 2, 1, 0].map((tick) => (
-                    <span key={tick}>{(scaleMax * tick) / 5}</span>
-                  ))}
-                </div>
-                <div className="adm-chart-plot">
-                  <div className="adm-chart-lines" aria-hidden="true">
-                    {[0, 1, 2, 3, 4, 5].map((line) => (
-                      <i key={line} />
-                    ))}
-                  </div>
-                  <div
-                    className="adm-bars"
-                    role="list"
-                    aria-label="Số bài tập từng buổi"
-                  >
-                    {sessions.map(({ session, count }) => (
-                      <div
-                        key={session}
-                        role="listitem"
-                        aria-label={
-                          "Buổi " + session + ", " + count + " bài tập"
-                        }
-                      >
-                        <div className="adm-bar-track">
-                          <div
-                            className="adm-bar-fill"
-                            style={{ height: (count / scaleMax) * 100 + "%" }}
-                            title={
-                              "Buổi " + session + " · " + count + " bài tập"
-                            }
-                          >
-                            <b>{count}</b>
-                          </div>
-                        </div>
-                        <span>Buổi {session}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <p className="adm-empty">Chưa có bài tập.</p>
-            )}
-          </div>
-        </section>
-        <section className="adm-panel adm-access">
-          <div className="adm-card-header">
-            <div>
-              <h2>Phân quyền tài khoản</h2>
-              <p>Trạng thái truy cập hiện tại</p>
-            </div>
-            <ShieldCheck size={20} />
-          </div>
-          <div className="adm-access-body">
-            <div
-              className="adm-donut"
-              role="img"
-              aria-label={total + " tài khoản, " + active + " đang hoạt động"}
-              style={{
-                background: total
-                  ? `conic-gradient(#e90036 0% ${adminPercent}%, #343945 ${adminPercent}% ${activePercent}%, #dce0e7 ${activePercent}% 100%)`
-                  : "#e8eaf0",
-              }}
-            >
-              <div>
-                <strong>{total}</strong>
-                <small>Tài khoản</small>
-              </div>
-            </div>
-            <div className="adm-access-list">
-              <div>
-                <i className="adm-dot adm-access-admin" />
-                Quản trị viên <b>{admins}</b>
-              </div>
-              <div>
-                <i className="adm-dot adm-access-mentor" />
-                Giáo viên hoạt động <b>{active - admins}</b>
-              </div>
-              <div>
-                <i className="adm-dot adm-access-disabled" />
-                Tài khoản đã khóa <b>{total - active}</b>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section className="adm-panel adm-activity">
-          <div className="adm-card-header">
-            <h2>Đăng nhập gần đây</h2>
-            <button
-              className="adm-text-link"
-              onClick={() => navigate("accounts")}
-            >
-              Xem tài khoản <ChevronRight size={15} />
-            </button>
-          </div>
-          {recent.length ? (
-            <div className="adm-table-scroll">
-              <table className="adm-activity-table">
-                <thead>
-                  <tr>
-                    <th>Tài khoản</th>
-                    <th>Vai trò</th>
-                    <th>Lần đăng nhập</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recent.map((account) => (
-                    <tr key={account.id}>
-                      <td>
-                        <div className="adm-item">
-                          <span className="adm-initial">
-                            {account.fields.title
-                              .trim()
-                              .slice(0, 1)
-                              .toLocaleUpperCase("vi")}
-                          </span>
-                          <b>{account.fields.title}</b>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="adm-tag">
-                          {account.fields.role === "admin"
-                            ? "Quản trị viên"
-                            : "Giáo viên"}
-                        </span>
-                      </td>
-                      <td>
-                        <time dateTime={account.fields.lastLogin}>
-                          {when(account.fields.lastLogin)}
-                        </time>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="adm-empty">
-              <Activity size={23} />
-              Chưa ghi nhận lượt đăng nhập.
-            </p>
-          )}
-        </section>
-        <section className="adm-panel adm-track-summary">
-          <div className="adm-card-header">
-            <h2>Lộ trình hiện có</h2>
-            <button
-              className="adm-text-link"
-              onClick={() => navigate("tracks")}
-            >
-              Xem tất cả <ChevronRight size={15} />
-            </button>
-          </div>
-          <div className="adm-track-rows">
-            {data.tracks.slice(0, 5).map((track) => (
-              <div key={track.id}>
-                <RecordArtwork collection="tracks" row={track} />
-                <div>
-                  <b>{track.fields.title}</b>
-                  <small>{track.fields.program}</small>
-                </div>
-                <span className="adm-tag">{track.fields.age} tuổi</span>
-              </div>
-            ))}
-            {!data.tracks.length && (
-              <p className="adm-empty">Chưa có lộ trình.</p>
-            )}
-          </div>
-        </section>
-      </div>
-    </>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }
 const columns: Record<Collection, string[]> = {
@@ -696,7 +446,12 @@ function Entries({
                       <div>
                         <b>{row.fields.title}</b>
                         {collection === "accounts" && (
-                          <small>{row.fields.email || row.id}</small>
+                          <small>
+                            {row.fields.email || row.id} ·{" "}
+                            {row.fields.provider === "local"
+                              ? "Cá nhân"
+                              : "LMS MindX"}
+                          </small>
                         )}
                         {collection === "tracks" && (
                           <small>/roadmap?course={row.fields.slug}</small>
@@ -940,9 +695,11 @@ function EditDialog({
 export function AdminWorkspace({
   initial,
   user,
+  analytics,
 }: {
   initial: AdminData;
   user: { name: string; id: string };
+  analytics: Analytics | null;
 }) {
   const [data, setData] = useState(initial),
     [view, setView] = useState<View>("overview"),
@@ -951,6 +708,7 @@ export function AdminWorkspace({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = (v: View) => {
+    if (v !== view) trackEvent("Xem mục quản trị");
     setView(v);
     setNotice("");
     setMobileOpen(false);
@@ -1010,7 +768,10 @@ export function AdminWorkspace({
         <nav aria-label="Quản trị hệ thống">
           {(
             [
-              { label: "Hệ thống", items: ["overview", "accounts"] },
+              {
+                label: "Hệ thống",
+                items: ["overview", "accounts"],
+              },
               { label: "Nội dung", items: ["exercises", "slides", "tracks"] },
             ] as const
           ).map((group) => (
@@ -1127,7 +888,7 @@ export function AdminWorkspace({
             </p>
           )}
           {view === "overview" ? (
-            <Overview data={data} navigate={navigate} />
+            <Overview data={data} navigate={navigate} analytics={analytics} />
           ) : (
             <Entries
               key={view}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, BookOpen, Box, Clock3 } from "lucide-react";
 import Brand from "@/components/brand";
+import { AuthAccount } from "@/components/auth-account";
 import { courseRoot } from "@/components/microbit/routes";
 import styles from "./courses.module.css";
 
@@ -15,10 +16,13 @@ export default async function StudentCourses() {
           <Link href="/" aria-label="mindX Coding Space · Trang chủ">
             <Brand variant="coding-space" priority />
           </Link>
-          <Link href="/" className={styles.back} aria-label="Về trang chủ">
-            <ArrowLeft size={18} />
-            <span>Trang chủ</span>
-          </Link>
+          <div className={styles.headerActions}>
+            <AuthAccount hideGuest />
+            <Link href="/" className={styles.back} aria-label="Về trang chủ">
+              <ArrowLeft size={18} />
+              <span>Trang chủ</span>
+            </Link>
+          </div>
         </nav>
       </header>
       <main className={styles.main}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/components/visit-tracker";
 import { courseUrl, courseRoot, readSection } from "./routes";
 import Brand from "@/components/brand";
 import {
@@ -26,6 +27,12 @@ import { LessonPage } from "./intro-lesson";
 import { LessonCoach } from "./lesson-coach";
 import { lessonPresentations } from "./lesson-presentation";
 import dynamic from "next/dynamic";
+import {
+  AnswersLoading,
+  SupportLoading,
+  ViewerLoading,
+  WorkshopLoading,
+} from "@/components/loading-skeleton";
 import { ArrowRight, ChevronRight, ShieldCheck, BookOpen } from "lucide-react";
 import {
   Dialog,
@@ -37,27 +44,23 @@ import {
 import { lessons, type Lesson } from "./lessons";
 const CreativeWorkshop = dynamic(() => import("../creative-workshop"), {
   ssr: false,
-  loading: () => (
-    <div className="lab-stage loading" role="status">
-      Đang mở xưởng sáng tạo…
-    </div>
-  ),
+  loading: WorkshopLoading,
 });
-const MentorAnswers = dynamic(() =>
-  import("../mentor/lesson-answers").then((module) => module.MentorAnswers),
+const MentorAnswers = dynamic(
+  () =>
+    import("../mentor/lesson-answers").then((module) => module.MentorAnswers),
+  { loading: AnswersLoading },
 );
-const MentorTeachingSupport = dynamic(() =>
-  import("../mentor/teaching-support").then(
-    (module) => module.MentorTeachingSupport,
-  ),
+const MentorTeachingSupport = dynamic(
+  () =>
+    import("../mentor/teaching-support").then(
+      (module) => module.MentorTeachingSupport,
+    ),
+  { loading: SupportLoading },
 );
 const Viewer = dynamic(() => import("./viewer"), {
   ssr: false,
-  loading: () => (
-    <div className="lab-stage loading" role="status">
-      Đang dựng mô hình 3D…
-    </div>
-  ),
+  loading: ViewerLoading,
 });
 const lessonIconNames = ["ketnoi", "den", "mua", "hongngoai", "sieum"] as const;
 function CourseTrafficIcon(props: SVGProps<SVGSVGElement>) {
@@ -217,6 +220,7 @@ export default function Guide({
     setStep(i);
   }
   function choose(i: number) {
+    if (i >= 0) trackEvent("Mở bài học");
     updateAddress(i === -1 ? { view: "catalog" } : { lesson: lessons[i].id });
     show("");
     if (i === -1) {
@@ -236,6 +240,7 @@ export default function Guide({
   const horizontalCoursePage = extra !== "Xưởng nghiên cứu";
   const courseIcons = [Cable, CourseTrafficIcon, CloudRain, Radio, Ruler];
   function openHomework() {
+    trackEvent("Mở bài tập");
     updateAddress({ view: "homework" });
     show("");
     setCatalog(false);
@@ -542,7 +547,11 @@ export default function Guide({
         ) : (
           <LessonPage
             key={lesson.id}
-            answers={mentor ? <MentorAnswers lesson={lesson} exercises={exercises} /> : undefined}
+            answers={
+              mentor ? (
+                <MentorAnswers lesson={lesson} exercises={exercises} />
+              ) : undefined
+            }
             teachingSupport={
               mentor ? <MentorTeachingSupport lesson={lesson} /> : undefined
             }

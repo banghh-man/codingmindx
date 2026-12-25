@@ -1,16 +1,17 @@
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { WorkshopLoading } from "@/components/loading-skeleton";
 import Image from "next/image";
 import { X, ChevronRight, Download, ChevronLeft } from "lucide-react";
 import { useCoachPosition } from "./use-coach-position";
-import { course } from "./course";
+import { practiceSessions } from "./course";
 import type { Exercise } from "@/lib/admin/model";
 import { kits } from "./homework";
 import { LearningBreadcrumb } from "./learning-breadcrumb";
 
 const Workshop = dynamic(() => import("../creative-workshop"), {
   ssr: false,
-  loading: () => <p role="status">Đang mở bàn thực hành…</p>,
+  loading: WorkshopLoading,
 });
 
 export function Practice({ exercises }: { exercises: Exercise[] }) {
@@ -146,7 +147,7 @@ export function Practice({ exercises }: { exercises: Exercise[] }) {
             Mở bàn tự do đã lưu
           </button>
         )}
-        {course.map((lesson) => (
+        {practiceSessions.map((lesson) => (
           <details
             key={lesson.n}
             open={selection ? session === lesson.n : lesson.n === "01"}
@@ -179,7 +180,7 @@ export function Practice({ exercises }: { exercises: Exercise[] }) {
         ))}
         <a href="/microbit/bai-tap-microLAB.md" download>
           <Download />
-          Tải 35 bài thực hành 3D
+          Tải 35 bài thực hành 3D gốc
         </a>
         <a href="/microbit/bai-thuc-hanh.zip" download>
           <Download />

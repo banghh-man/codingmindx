@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/components/loading-skeleton";
 import { courseUrl } from "@/components/microbit/routes";
 import {
   ArrowRight,
@@ -178,8 +179,12 @@ function PartPhoto({
   return (
     <div className={`catalog-photo ${loaded ? "is-loaded" : ""}`}>
       {!loaded && !failed && (
-        <span className="catalog-image-loading" role="status">
-          Đang tải ảnh…
+        <span
+          className="catalog-image-loading"
+          role="status"
+          aria-label="Đang tải ảnh"
+        >
+          <Skeleton className="sk-catalog-placeholder" />
         </span>
       )}
       {failed ? (

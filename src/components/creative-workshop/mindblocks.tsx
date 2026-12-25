@@ -1,3 +1,4 @@
+import { trackEvent } from "@/components/visit-tracker";
 import { makeGroups, groups, palette, colorOf, register } from "./library";
 import { workshopBlocks } from "./workshop-blocks";
 import { scrollFrames, pixels, digits } from "./pixels";
@@ -847,7 +848,13 @@ export default function Studio({
           <option value="4">Đếm từ 1 đến 9</option>
           <option value="2">Tự sáng tạo</option>
         </select>
-        <button className="primary" onClick={play}>
+        <button
+          className="primary"
+          onClick={() => {
+            trackEvent("Chạy chương trình");
+            play();
+          }}
+        >
           {makecode ? (
             "▶ Chạy"
           ) : (

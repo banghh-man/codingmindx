@@ -1,3 +1,4 @@
+import { trackEvent, trackFeature } from "@/components/visit-tracker";
 import { homeworkCircuit } from "./homework-circuit";
 import type { Kit } from "../microbit/homework";
 import { useState, useEffect, useRef, type CSSProperties } from "react";
@@ -5,6 +6,7 @@ import { course } from "./course";
 import { initialBoard, instructions } from "./workshop";
 import { lessonActivities } from "./lesson-activities";
 import dynamic from "next/dynamic";
+import { BenchLoading, EditorLoading } from "@/components/loading-skeleton";
 import {
   Play,
   Square,
@@ -24,8 +26,14 @@ import {
   Minimize2,
   MoveHorizontal,
 } from "lucide-react";
-const Bench = dynamic(() => import("./bench"), { ssr: false });
-const MindBlocks = dynamic(() => import("./mindblocks"), { ssr: false });
+const Bench = dynamic(() => import("./bench"), {
+  ssr: false,
+  loading: BenchLoading,
+});
+const MindBlocks = dynamic(() => import("./mindblocks"), {
+  ssr: false,
+  loading: EditorLoading,
+});
 import {
   demo,
   mount,
@@ -189,6 +197,17 @@ export default function Traffic({
     setSplit(Math.max(25, Math.min(80, value)));
     setLayout("custom");
   }
+  useEffect(() => {
+    trackFeature(
+      (
+        [
+          "Trình lập trình: Khối đèn",
+          "Trình lập trình: Scratch",
+          "Trình lập trình: MakeCode",
+        ] as const
+      )[mode],
+    );
+  }, [mode]);
   useEffect(() => {
     if (!msg || from || undo) return;
     const timeout = setTimeout(() => say(""), 4000);
@@ -524,6 +543,7 @@ export default function Traffic({
               aria-pressed={i === mode}
               onClick={() => {
                 if (i === mode) return;
+                trackEvent("Đổi chế độ lập trình");
                 choose(i);
                 run(-1);
                 write({});
@@ -574,7 +594,11 @@ export default function Traffic({
       {!homework && (lesson || activity) && (
         <button onClick={() => reset(initial)}>Lắp lại mẫu</button>
       )}
-      <button onClick={save}>
+      <button
+        onClick={() => {
+          if (save()) trackEvent("Lưu bài");
+        }}
+      >
         <Save /> Lưu bài
       </button>
       {embedded && onFullscreen && (

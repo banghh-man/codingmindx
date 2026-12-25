@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { VideoCardLoading } from "@/components/loading-skeleton";
 import { Button } from "@/components/ui/button";
 import { LearningBreadcrumb } from "./learning-breadcrumb";
 import Image from "next/image";
@@ -324,12 +325,10 @@ export function Projects() {
           </button>
         </p>
       )}
-      <div className="video-grid" key={query}>
+      <div className="video-grid" key={query} aria-busy={loading}>
         {loading &&
           !results.length &&
-          Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="video-placeholder" aria-hidden="true" />
-          ))}
+          Array.from({ length: 4 }, (_, i) => <VideoCardLoading key={i} />)}
         {results.map(([id, title, channel, category, component]) => (
           <Dialog key={id}>
             <DialogTrigger className="video-card">

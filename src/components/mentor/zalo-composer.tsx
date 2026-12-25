@@ -1,4 +1,5 @@
 "use client";
+import { trackEvent } from "@/components/visit-tracker";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import {
   BookOpen,
@@ -12,6 +13,8 @@ import {
 import { ZaloPreview, copyZaloMessage } from "./zalo-preview";
 import plan from "./lesson-plan.json";
 import { zaloLessonFocus } from "./zalo-lesson-focus";
+import { SiClassPicker } from "./si-class-picker";
+import type { SiClass } from "@/lib/lms/class-types";
 type Draft = {
   summary?: string;
   goals?: string;
@@ -30,13 +33,15 @@ export function ZaloComposer({ teacherName }: { teacherName: string }) {
   const [editorTab, setEditorTab] = useState<"content" | "feedback">("content");
   const [index, setIndex] = useState(0);
   const [teacher, setTeacher] = useState(teacherName);
-  const [className, setClassName] = useState("");
-  const [drafts, setDrafts] = useState<Record<number, Draft>>({});
+  const [selectedClass, setSelectedClass] = useState<SiClass | null>(null);
+  const className = selectedClass?.name ?? "";
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [status, setStatus] = useState("");
   const copied = status.startsWith("Đã");
   const lesson = plan.lessons[index];
   const focus = zaloLessonFocus[lesson.number];
-  const draft = drafts[index] ?? {};
+  const draftKey = `${selectedClass?.id ?? "unassigned"}/${index}`;
+  const draft = drafts[draftKey] ?? {};
   useLayoutEffect(() => {
     if (!focusCommentEnd.current) return;
     focusCommentEnd.current = false;
@@ -45,7 +50,7 @@ export function ZaloComposer({ teacherName }: { teacherName: string }) {
     if (field) field.setSelectionRange(field.value.length, field.value.length);
   }, [draft.comments]);
   function change(key: keyof Draft, value: string) {
-    setDrafts({ ...drafts, [index]: { ...draft, [key]: value } });
+    setDrafts({ ...drafts, [draftKey]: { ...draft, [key]: value } });
     setStatus("");
   }
   const summary =
@@ -141,6 +146,7 @@ export function ZaloComposer({ teacherName }: { teacherName: string }) {
       }
     try {
       const format = await copyZaloMessage(message, previewRef.current);
+      trackEvent("Sao chép nhận xét Zalo");
       setStatus(
         format === "formatted"
           ? "Đã sao chép tin nhắn có định dạng."
@@ -197,18 +203,13 @@ export function ZaloComposer({ teacherName }: { teacherName: string }) {
             placeholder="Tên giáo viên"
           />
         </label>
-        <label>
-          <span>Lớp</span>
-          <input
-            aria-label="Lớp"
-            value={className}
-            onChange={(e) => {
-              setClassName(e.target.value);
-              setStatus("");
-            }}
-            placeholder="Ví dụ: SI-01"
-          />
-        </label>
+        <SiClassPicker
+          value={selectedClass}
+          onChange={(value) => {
+            setSelectedClass(value);
+            setStatus("");
+          }}
+        />
       </section>
       <div className="zalo-composer-grid">
         <section className="zalo-editor" aria-label="Soạn nội dung tin nhắn">

@@ -35,7 +35,8 @@
 }
 .zalo-information-bar {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.7fr);
+  align-items: start;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 20px;
   padding: 18px 20px;
   margin-bottom: 20px;
@@ -47,6 +48,83 @@
   display: grid;
   gap: 7px;
   min-width: 0;
+}
+.zalo-class-field {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+}
+.zalo-class-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 19px;
+}
+.zalo-class-heading label {
+  font-size: 12px;
+  font-weight: 650;
+  color: #5d6472;
+}
+.zalo-class-heading button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #697181;
+  padding: 2px;
+  border-radius: 4px;
+}
+.zalo-class-heading button:hover {
+  color: #e90036;
+  background: transparent;
+}
+.zalo-class-heading button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.zalo-class-notice {
+  color: #737d8b;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+.zalo-class-notice p {
+  margin: 0 0 5px;
+}
+.zalo-class-notice a {
+  color: #d00030;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.zalo-class-loading {
+  display: grid;
+  gap: 7px;
+}
+.zalo-class-manual {
+  display: grid;
+  gap: 5px;
+}
+.zalo-class-manual input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #dfe3ea;
+  border-radius: 7px;
+  background: #fff;
+  color: #333b4a;
+  font: inherit;
+  font-size: 14px;
+}
+.zalo-class-manual input:focus {
+  outline: 2px solid #e9003630;
+  border-color: #e90036;
+}
+.zalo-class-manual small {
+  color: #737d8b;
+  font-size: 11px;
 }
 .zalo-workspace label > span {
   font-size: 12px;

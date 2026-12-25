@@ -1,4 +1,4 @@
-import { course } from "@/components/microbit/course";
+import { practiceSessions } from "@/components/microbit/course";
 import { kits, taskTypes } from "@/components/microbit/homework";
 
 export const collections = [
@@ -10,7 +10,9 @@ export const collections = [
 export type Collection = (typeof collections)[number];
 export type Fields = Record<string, string>;
 export type Entry = { id: string; version: number; fields: Fields };
-export type AdminData = Record<Collection, Entry[]>;
+export type AdminData = Record<Collection, Entry[]> & {
+  practiceRevision?: number;
+};
 export type Change = {
   collection: Collection;
   action: "create" | "edit" | "delete";
@@ -40,13 +42,17 @@ export const labels: Record<Collection, string> = {
   slides: "Carousel",
   tracks: "Lộ trình",
 };
-export const roleNames = { mentor: "Giáo viên", admin: "Quản trị viên" };
+export const roleNames: Record<string, string> = {
+  mentor: "Giáo viên",
+  student: "Học viên",
+  admin: "Quản trị viên",
+};
 export const formFields: Record<Collection, FieldSpec[]> = {
   accounts: [
     {
       key: "uid",
-      label: "UID tài khoản MindX",
-      hint: "Mã định danh của tài khoản LMS.",
+      label: "Mã tài khoản (UID)",
+      hint: "Mã định danh của tài khoản LMS hoặc tài khoản cá nhân.",
     },
     { key: "title", label: "Tên hiển thị" },
     { key: "role", label: "Vai trò", options: Object.entries(roleNames) },
@@ -64,7 +70,10 @@ export const formFields: Record<Collection, FieldSpec[]> = {
     {
       key: "session",
       label: "Buổi học",
-      options: course.map((c) => [c.n, "Buổi " + c.n + " · " + c.short]),
+      options: practiceSessions.map((c) => [
+        c.n,
+        "Buổi " + c.n + " · " + c.short,
+      ]),
     },
     {
       key: "category",
